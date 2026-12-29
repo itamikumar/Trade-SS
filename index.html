@@ -403,7 +403,8 @@ function makeImportedTrades(){
  const cashRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='cashflow'),fundRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='funding');
  const DELTA_MAKER_FEE_RATE=0.0001,DELTA_TAKER_FEE_RATE=0.0001,usedCash=new Set(),usedFunding=new Set(),queue=[],created=[];
  const nearest=(rows,time,used)=>{let best=-1,delta=2500;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(importedTime(r.Date)-time);if(Number.isFinite(d)&&d<delta){best=i;delta=d}});return best};
- const feeFor=(fill,qty,price)=>{const raw=fill.raw||{},notionalUsd=Math.abs(importedNumber(raw['Value Notional']))||Math.abs(price*qty*XAUT_LOT_SIZE),side=String(raw['Liquidity']||raw['Liquidity Type']||raw['Maker/Taker']||'').toLowerCase(),rate=side.includes('maker')?DELTA_MAKER_FEE_RATE:DELTA_TAKER_FEE_RATE;return notionalUsd*rate*85};
+ const DELTA_POSITION_VALUE_PER_LOT_USD=300/82;
+ const feeFor=(fill,qty,price)=>{const raw=fill.raw||{},side=String(raw['Liquidity']||raw['Liquidity Type']||raw['Maker/Taker']||'').toLowerCase(),rate=side.includes('maker')?DELTA_MAKER_FEE_RATE:DELTA_TAKER_FEE_RATE,notionalUsd=Math.abs(qty)*DELTA_POSITION_VALUE_PER_LOT_USD;return notionalUsd*rate*85};
  for(const fill of fills){
   const r=fill.raw,t=importedTime(r.Time),qty=importedNumber(r['Filled Qty']),price=importedNumber(r['Exec.Price'])/100,sign=String(r.Side).toLowerCase()==='buy'?1:-1;
   if(!Number.isFinite(t)||!(qty>0)||!(price>0))continue;
