@@ -847,10 +847,42 @@ const NUM=['lots','entry','stop_loss','take_profit','exit_price','gross','fees',
 function localExchangeKey(){return 'tradess-delta-imports-v1-'+(user?.id||'local')}
 function readLocalExchangeRows(){try{const v=JSON.parse(localStorage.getItem(localExchangeKey())||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function writeLocalExchangeRows(rows){localStorage.setItem(localExchangeKey(),JSON.stringify(rows))}
+async function syncExchangeRowsToCloud(rows){
+ if(!user)throw new Error('Sign in before syncing exchange records.');
+ const unique=new Map();(rows||[]).forEach(x=>{if(x&&x.source&&x.row_hash)unique.set(x.source+'|'+x.row_hash,x)});
+ const all=[...unique.values()];if(!all.length)return 0;
+ const existing=await sb.from('exchange_import_rows').select('source,row_hash');
+ if(existing.error)throw existing.error;
+ const have=new Set((existing.data||[]).map(x=>x.source+'|'+x.row_hash));
+ const pending=all.filter(x=>!have.has(x.source+'|'+x.row_hash));if(!pending.length)return 0;
+ const fills=pending.filter(x=>x.source==='fill_history'),assets=pending.filter(x=>x.source==='asset_history');
+ const batch=await sb.from('exchange_import_batches').insert({user_id:user.id,fill_filename:fills[0]?.filename||'Fill History CSV',asset_filename:assets[0]?.filename||'Asset History CSV',fill_rows:fills.length,asset_rows:assets.length}).select('id').single();
+ if(batch.error)throw batch.error;
+ const payload=pending.map(x=>({user_id:user.id,batch_id:batch.data.id,source:x.source,row_number:Number(x.row_number)||0,row_data:x.row_data||{},row_hash:x.row_hash}));
+ for(let i=0;i<payload.length;i+=500){
+  const saved=await sb.from('exchange_import_rows').upsert(payload.slice(i,i+500),{onConflict:'user_id,source,row_hash',ignoreDuplicates:true});
+  if(saved.error)throw saved.error;
+ }
+ return pending.length;
+}
+async function fetchCloudExchangeRows(){
+ const r=await sb.from('exchange_import_rows').select('source,row_number,row_data,row_hash,created_at').order('created_at',{ascending:true});
+ if(r.error)throw r.error;
+ return (r.data||[]).map(x=>({source:x.source,row_number:x.row_number,row_data:x.row_data,row_hash:x.row_hash,filename:'',imported_at:x.created_at}));
+}
 async function load(){
  const[a,b,c,d]=await Promise.all([sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('cashflow').select('*').order('flow_date',{ascending:false}),sb.from('notes').select('*').order('note_date',{ascending:false}),sb.from('settings').select('data').maybeSingle()]);
  const er=a.error||b.error||c.error||d.error;if(er)toast('Load error: '+er.message+' (check import-table permissions)');
- S.x=readLocalExchangeRows();S.c=b.data||[];S.n=c.data||[];
+ S.c=b.data||[];S.n=c.data||[];
+ try{
+  const localRows=readLocalExchangeRows();
+  if(localRows.length)await syncExchangeRowsToCloud(localRows);
+  S.x=await fetchCloudExchangeRows();
+  writeLocalExchangeRows(S.x);
+ }catch(exchangeError){
+  S.x=readLocalExchangeRows();
+  toast('Exchange sync error: '+(exchangeError.message||exchangeError));
+ }
  const sd=d.data?.data||{};S.s={...DEF,...sd,instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,plan:{...DEF.plan,...(sd.plan||{})},importedScreenshots:{...(sd.importedScreenshots||{})}};
  const manualTrades=(a.data||[]).map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t});const importedTrades=makeImportedTrades().map(t=>({...t,image_path:S.s.importedScreenshots[String(t.id)]||null}));S.t=[...manualTrades,...importedTrades];
  urls={};const paths=S.t.map(t=>t.image_path).filter(Boolean);
@@ -930,7 +962,7 @@ let deltaFillFile=null,deltaAssetFile=null,deltaFillRows=[],deltaAssetRows=[];
 function openDeltaImport(){
  const old=document.getElementById('deltaImportModal');if(old)old.remove();
  const el=document.createElement('div');el.id='deltaImportModal';el.className='modal open';
- el.innerHTML='<div class="panel" style="max-width:820px"><div class="row"><h2>Import Delta Exchange data</h2><button type="button" onclick="closeDeltaImport()">Close</button></div><p class="muted">Upload both original CSV exports. Their rows are kept in this browser and displayed without recalculating or altering exchange values.</p><label>1. Fill History CSV</label><input id="deltaFillCsv" type="file" accept=".csv,text/csv"><div id="deltaFillInfo" class="calc">No Fill History selected.</div><label>2. Asset History CSV</label><input id="deltaAssetCsv" type="file" accept=".csv,text/csv"><div id="deltaAssetInfo" class="calc">No Asset History selected.</div><div id="deltaImportStatus" class="calc">Choose both files to preview.</div><div id="deltaImportPreview" class="scroll"></div><div class="actions"><button id="deltaImportSave" class="primary" type="button" disabled onclick="saveDeltaImport()">Import both files</button></div></div>';
+ el.innerHTML='<div class="panel" style="max-width:820px"><div class="row"><h2>Import Delta Exchange data</h2><button type="button" onclick="closeDeltaImport()">Close</button></div><p class="muted">Upload both original CSV exports. Their original rows are saved to your account and synced across your devices.</p><label>1. Fill History CSV</label><input id="deltaFillCsv" type="file" accept=".csv,text/csv"><div id="deltaFillInfo" class="calc">No Fill History selected.</div><label>2. Asset History CSV</label><input id="deltaAssetCsv" type="file" accept=".csv,text/csv"><div id="deltaAssetInfo" class="calc">No Asset History selected.</div><div id="deltaImportStatus" class="calc">Choose both files to preview.</div><div id="deltaImportPreview" class="scroll"></div><div class="actions"><button id="deltaImportSave" class="primary" type="button" disabled onclick="saveDeltaImport()">Import both files</button></div></div>';
  document.body.appendChild(el);deltaFillFile=null;deltaAssetFile=null;deltaFillRows=[];deltaAssetRows=[];
  document.getElementById('deltaFillCsv').addEventListener('change',e=>readExchangeFile(e.target.files&&e.target.files[0],'fill'));
  document.getElementById('deltaAssetCsv').addEventListener('change',e=>readExchangeFile(e.target.files&&e.target.files[0],'asset'));
@@ -972,7 +1004,7 @@ function exchangeRowHash(source,row){
 function renderDeltaImportPreview(){
  const status=document.getElementById('deltaImportStatus'),preview=document.getElementById('deltaImportPreview'),save=document.getElementById('deltaImportSave');if(!status||!preview||!save)return;
  const ready=!!deltaFillFile&&!!deltaAssetFile;
- status.textContent=ready?'Ready to import into this website '+deltaFillRows.length+' Fill History rows and '+deltaAssetRows.length+' Asset History rows. Original records will be kept on this device.':'Select both CSV files to continue.';
+ status.textContent=ready?'Ready to import '+deltaFillRows.length+' Fill History rows and '+deltaAssetRows.length+' Asset History rows into your account. They will sync across devices.':'Select both CSV files to continue.';
  const sample=(label,rows)=>rows.length?'<h3>'+label+' · '+rows.length+' rows</h3><p class="muted">Detected columns: '+esc(Object.keys(rows[0]).filter(k=>k!=='__source_row_number').join(' · '))+'</p><table class="tbl"><tr>'+Object.keys(rows[0]).filter(k=>k!=='__source_row_number').slice(0,6).map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,3).map(r=>'<tr>'+Object.keys(r).filter(k=>k!=='__source_row_number').slice(0,6).map(k=>'<td>'+esc(String(r[k]??''))+'</td>').join('')+'</tr>').join('')+'</table>':'';
  preview.innerHTML=sample('Fill History',deltaFillRows)+sample('Asset History',deltaAssetRows);
  save.disabled=!ready;
@@ -993,7 +1025,8 @@ async function saveDeltaImport(){
   const combined=[...existing,...add];
   writeLocalExchangeRows(combined);
   S.x=combined;
-  toast(add.length+' new exchange rows added. Completed trades are updated automatically.');closeDeltaImport();await load();
+  const synced=await syncExchangeRowsToCloud(combined);
+  toast(add.length+' new rows added; '+synced+' rows synced to your account.');closeDeltaImport();await load();
  }catch(err){
   status.textContent='Could not save in this browser: '+(err.message||String(err))+' · Check available device storage and retry.';
   save.disabled=false;save.textContent='Retry import';
