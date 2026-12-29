@@ -902,13 +902,11 @@ function scheduleLiveTradeOverlay(){if(!liveChartActive)return;cancelAnimationFr
 function drawLiveTradeOverlay(){
  if(!liveChartActive||!liveChart||!liveCandleSeries||!liveTradeOverlay)return;
  const host=$('liveChartCanvas'),ts=liveChart.timeScale();
- // Anchor the drawing layer to the actual candlestick pane, not the full chart
- // container (which also contains price/time axes and other chart panes).
- const paneCanvas=host.querySelector('canvas');
- if(!paneCanvas)return;
- const hostRect=host.getBoundingClientRect(),paneRect=paneCanvas.getBoundingClientRect();
- const paneLeft=paneRect.left-hostRect.left,paneTop=paneRect.top-hostRect.top,w=paneRect.width,h=paneRect.height;
- liveTradeOverlay.style.left=paneLeft+'px';liveTradeOverlay.style.top=paneTop+'px';
+ // Lightweight Charts v4 returns time/price coordinates relative to the plot
+ // pane origin. Keep the overlay at that same origin; offsetting it to an
+ // arbitrary first canvas double-shifts drawings into the chart's blank area.
+ const w=host.clientWidth,h=host.clientHeight;
+ liveTradeOverlay.style.left='0px';liveTradeOverlay.style.top='0px';
  liveTradeOverlay.style.right='auto';liveTradeOverlay.style.bottom='auto';
  liveTradeOverlay.style.width=w+'px';liveTradeOverlay.style.height=h+'px';liveTradeOverlay.innerHTML='';
  const step=LIVE_SECONDS[liveResolution]||300;
