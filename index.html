@@ -280,7 +280,7 @@ async function deleteSelectedEntries(kind){
 const net=t=>t.gross!=null?t.gross-(t.fees||0):(t.pnl||0);
 const XAUT_LOT_SIZE=0.001,USD_INR=85,LEVERAGE=100,XAUT_TICK=0.01;
 const risk=t=>t.lots&&t.entry!=null&&t.stop_loss!=null?Math.abs(t.entry-t.stop_loss)*t.lots*XAUT_LOT_SIZE*USD_INR:null;
-const rr=t=>{if(!(t.entry>0)||!(t.stop_loss>0)||!(t.take_profit>0)||t.entry===t.stop_loss)return null;const isShort=t.side==='Sell'||t.side==='Short',riskSide=isShort?t.stop_loss>t.entry:t.stop_loss<t.entry,rewardSide=isShort?t.take_profit<t.entry:t.take_profit>t.entry;return riskSide&&rewardSide?Math.abs(t.take_profit-t.entry)/Math.abs(t.entry-t.stop_loss):null};
+const rr=t=>(t.entry!=null&&t.stop_loss!=null&&t.take_profit!=null&&t.entry!=t.stop_loss)?Math.abs(t.take_profit-t.entry)/Math.abs(t.entry-t.stop_loss):null;
 const R=t=>{const k=risk(t);return k?net(t)/k:null};
 const out=t=>{const n=net(t);return n>0?'Win':n<0?'Loss':'BE'};
 const cs=x=>x.type==='Deposit'?+x.amount:-x.amount;
@@ -310,20 +310,6 @@ const tbl=(h,rows)=>`<div class="scroll"><table class="tbl"><tr>${h.map(x=>`<th>
 
 /* ---------- views ---------- */
 
-
-function riskComparisonPanel(a,plannedRR,avgRR,rValues,avgR){
- const rows=a.slice().reverse().slice(0,20).map(t=>{
-  const pr=rr(t),ar=R(t),ra=risk(t),capture=pr>0&&ar!=null?ar/pr*100:null;
-  return '<tr><td>'+esc(t.trade_date||'')+'</td><td>'+esc(t.strategy||'—')+'</td><td>'+esc(t.side||'—')+'</td><td>'+(pr!=null?'1 : '+pr.toFixed(2):'—')+'</td><td class="'+(ar>0?'positive':ar<0?'negative':'')+'">'+(ar!=null?ar.toFixed(2)+'R':'—')+'</td><td>'+(capture!=null?capture.toFixed(1)+'%':'—')+'</td><td>'+(ra!=null?f(ra):'—')+'</td><td>'+cl(net(t))+'</td></tr>';
- }).join('');
- const beating=a.filter(t=>rr(t)!=null&&R(t)!=null&&R(t)>=rr(t)).length;
- return '<article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">PLAN VS EXECUTION</span><h3>Planned Risk / Reward vs actual result</h3><p>Planned R:R uses saved SL and TP. Actual R uses net realised P/L divided by initial risk.</p></div></div><div class="quant-grid">'+
- '<div class="quant-metric"><span>AVERAGE PLANNED R:R</span><strong>'+(plannedRR.length?'1 : '+avgRR.toFixed(2):'—')+'</strong><small>'+plannedRR.length+' trades with SL and TP</small></div>'+
- '<div class="quant-metric"><span>AVERAGE REALISED R</span><strong>'+(rValues.length?avgR.toFixed(2)+'R':'—')+'</strong><small>'+rValues.length+' trades with valid stop-loss</small></div>'+
- '<div class="quant-metric"><span>TRADES BEATING TARGET</span><strong>'+beating+'</strong><small>Actual R at or above planned reward</small></div></div>'+
- '<div class="scroll"><table class="tbl"><tr><th>Date</th><th>Strategy</th><th>Side</th><th>Planned R:R</th><th>Actual R</th><th>Target captured</th><th>Planned risk</th><th>Actual net P/L</th></tr>'+
- (rows||'<tr><td colspan="8">Add trades with SL and TP to compare planned and actual performance.</td></tr>')+'</table></div></article>';
-}
 function analyticsView(){
  const periods={'All time':'all','Last 90 days':'90','Last 30 days':'30','This year':'year'};
  const now=today(),cut=n=>{const d=new Date(now+'T00:00:00');d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
@@ -351,7 +337,7 @@ function analyticsView(){
  '<div class="quant-grid dashboard-snapshot">'+metric('Current account balance',f(bal('9999')),'Includes recorded deposits, withdrawals and net trade P/L')+metric('Year-to-date net P/L',cl(per(now.slice(0,4)+'-01-01',(Number(now.slice(0,4))+1)+'-01-01').net),'Selected calendar year')+metric('This month net P/L',cl(per(...mr(+now.slice(0,4),+now.slice(5,7))).net),'Current calendar month')+metric('Today net P/L',cl(sum(S.t.filter(t=>t.trade_date===now).map(net))),'Closed trades recorded today')+metric('Total deposits',f(sum(S.c.filter(x=>x.type==='Deposit').map(x=>+x.amount))),'All recorded deposits')+metric('Total withdrawals',f(sum(S.c.filter(x=>x.type!=='Deposit').map(x=>+x.amount))),'All recorded withdrawals')+'</div>'+
  '<div class="analytics-hero"><div class="hero-copy"><span class="eyebrow">NET TRADING P/L</span><div class="hero-value '+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</div><div class="hero-foot"><span class="status-dot"></span>'+s.n+' closed trades analysed <i>·</i> '+pc(s.wr)+' win rate</div></div><div class="hero-side"><div><span>PROFIT FACTOR</span><b>'+s.pf.toFixed(2)+'</b></div><div><span>EXPECTANCY / TRADE</span><b>'+cl(expectancy)+'</b></div><div><span>AVERAGE R</span><b>'+avgR.toFixed(2)+'R</b></div></div></div>'+
  '<div class="quant-grid">'+metric('Win rate',pc(s.wr),s.w+' winners · '+s.l+' losers')+metric('Payoff ratio',payoff?payoff.toFixed(2):'—','Average win / average loss')+metric('Max drawdown',f(maxDD),'Peak-to-trough trade P/L')+metric('Avg winning trade',f(s.aw),'Net of recorded fees','positive')+metric('Avg losing trade',f(s.al),'Net of recorded fees','negative')+metric('Longest win streak',maxWinRun,'Consecutive winning trades')+metric('Longest loss streak',maxLossRun,'Consecutive losing trades')+metric('Trades with R data',rValues.length,'Valid entry and stop-loss')+metric('Gross profit',f(grossWin),'Before fees','positive')+metric('Gross loss',f(grossLoss),'Before fees','negative')+metric('Total fees / funding',f(fees),'Recorded charges')+metric('Average risk / trade',f(avgRisk),'Entry-to-stop risk in INR')+metric('Average planned RR',plannedRR.length?'1 : '+avgRR.toFixed(2):'—',plannedRR.length+' trades with valid SL and TP')+metric('Net return on estimated margin',pc(marginReturn),'Net P/L ÷ cumulative estimated margins')+metric('Total lots traded',totalLots.toFixed(2),(totalLots*XAUT_LOT_SIZE).toFixed(4)+' XAUT cumulative')+metric('Fee drag',pc(feeDrag),'Fees ÷ gross profit + gross loss')+'</div>'+
- '+riskComparisonPanel(a,plannedRR,avgRR,rValues,avgR)+'<div class="analytics-chart-grid"><article class="analytics-panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">CUMULATIVE PERFORMANCE</span><h3>Trade equity curve</h3><p>Running total of net trade P/L. Excludes deposits and withdrawals.</p></div><span class="panel-chip">'+a.length+' trades</span></div>'+(curve.length?lines(a.map((t,i)=>i+1),curve):'<div class="chart-empty">Your equity curve will appear after you record closed trades.</div>')+'</article><article class="analytics-panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">MONTHLY BREAKDOWN</span><h3>Monthly P/L</h3><p>Last 12 active months</p></div></div>'+(months.length?bars(months.map(x=>x[0]),months.map(x=>x[1])):'<div class="chart-empty">No monthly data yet.</div>')+'</article></div>'+
+ '<div class="analytics-chart-grid"><article class="analytics-panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">CUMULATIVE PERFORMANCE</span><h3>Trade equity curve</h3><p>Running total of net trade P/L. Excludes deposits and withdrawals.</p></div><span class="panel-chip">'+a.length+' trades</span></div>'+(curve.length?lines(a.map((t,i)=>i+1),curve):'<div class="chart-empty">Your equity curve will appear after you record closed trades.</div>')+'</article><article class="analytics-panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">MONTHLY BREAKDOWN</span><h3>Monthly P/L</h3><p>Last 12 active months</p></div></div>'+(months.length?bars(months.map(x=>x[0]),months.map(x=>x[1])):'<div class="chart-empty">No monthly data yet.</div>')+'</article></div>'+
  '<div class="analytics-chart-grid"><article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">POSITION DIRECTION</span><h3>Long vs short activity</h3><p>Compare number of trades and cumulative lots.</p></div></div>'+bars(['Long trades','Short trades'],[long.z.n,short.z.n])+bars(['Long lots','Short lots'],[long.lots,short.lots])+'</article><article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">CAPITAL DEPLOYMENT</span><h3>Long vs short exposure</h3><p>Estimated cumulative notional and margin, converted to INR.</p></div></div>'+bars(['Long notional','Short notional'],[long.notional,short.notional])+bars(['Long margin','Short margin'],[long.margin,short.margin])+'</article></div>'+
  '<article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">DIRECTIONAL EDGE</span><h3>Long vs short performance matrix</h3><p>Exposure totals are summed across completed trades; they are not simultaneous open exposure.</p></div></div>'+tbl(['Side','Trades','Lots','Notional (INR)','Est. margin (INR)','Win rate','Profit factor','Net P/L','Expectancy'],sideRows||'<tr><td colspan="9">No trades yet.</td></tr>')+'<div class="insight-strip"><span>LONG SHARE OF TRADED LOTS</span><b>'+pc(sideShare)+'</b><span class="insight-muted">Short share '+pc(shortShare)+'</span><strong>Total estimated margin '+f(totalMargin)+'</strong></div></article>'+
  '<div class="analytics-chart-grid"><article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">RISK PROFILE</span><h3>Drawdown curve</h3><p>Distance below the previous equity peak, based on closed-trade P/L.</p></div></div>'+(drawdown.length?lines(a.map((t,i)=>i+1),drawdown):'<div class="chart-empty">Drawdown appears after your first closed trade.</div>')+'</article><article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">TRADE QUALITY</span><h3>Rolling 5-trade expectancy</h3><p>Average net P/L of each rolling group of up to five trades.</p></div></div>'+(rolling.length?lines(a.map((t,i)=>i+1),rolling):'<div class="chart-empty">Rolling expectancy appears after you record trades.</div>')+'</article></div>'+
@@ -361,7 +347,7 @@ function analyticsView(){
 }
 const V={
 Dashboard(){return analyticsView()},
-Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screenshots, or paste or drop them here</div><button class="primary" onclick="openModal(null,null)">+ Add trade</button><button id="importDeltaBtn">⇧ Import Delta CSV</button><input type="file" id="deltaFile" accept=".csv,text/csv" hidden></div><input type="file" id="file" accept="image/*" multiple hidden>
+Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screenshots, or paste or drop them here</div><button class="primary" onclick="openModal(null,null)">+ Add trade</button></div><input type="file" id="file" accept="image/*" multiple hidden>
  <div class="bar"><input type="search" id="q" placeholder="Search strategy, notes..." value="${esc(q)}" oninput="q=this.value;$('grid').innerHTML=grid()"><select onchange="fo=this.value;$('grid').innerHTML=grid()"><option value="">All results</option>${['Win','Loss','BE'].map(o=>`<option ${fo===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div>
  <div class="selectbar"><label class="selectall"><input id="selectAllTrades" type="checkbox" onchange="toggleAllEntries('trade',this.checked)"> Select all trades</label><button class="danger" id="deleteSelectedTrades" onclick="deleteSelectedEntries('trade')" disabled>Delete selected (<span id="tradeSelectedCount">0</span>)</button></div>
@@ -408,7 +394,6 @@ function render(){
  if($('aPeriod'))$('aPeriod').onchange=e=>{analyticsPeriod=e.target.value;render()};
  if($('aStrategy'))$('aStrategy').onchange=e=>{analyticsStrategy=e.target.value;render()};
  updateSelectionUI();
- if($('importDeltaBtn'))$('importDeltaBtn').onclick=()=>$('deltaFile').click();if($('deltaFile'))$('deltaFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(file)await importDeltaCSV(file)};
  if($('drop')){$('drop').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
   ['dragover','dragenter'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.add('over')}));
   ['dragleave','drop'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.remove('over')}));
@@ -458,72 +443,6 @@ async function addN(){const t=$('nT').value.trim();if(!t)return toast('Write a n
 function editRow(k,id){if(k==='c')ec=S.c.find(x=>x.id===id);else en=S.n.find(x=>x.id===id);render();window.scrollTo(0,0)}
 async function delRow(tb,id){if(!confirm('Delete this entry?'))return;const{error}=await sb.from(tb).delete().eq('id',id);if(error)return toast(error.message);load()}
 
-
-/* Delta Exchange Fill History CSV importer */
-function parseDeltaCSV(text){
- const rows=[];let row=[],cell='',quoted=false;
- for(let i=0;i<text.length;i++){const c=text[i];
-  if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}
-  else if(c==='"')quoted=true;
-  else if(c===','){row.push(cell);cell=''}
-  else if(c.charCodeAt(0)===10){row.push(cell);rows.push(row);row=[];cell=''}
-  else if(c.charCodeAt(0)!==13)cell+=c;
- }
- if(cell.length||row.length){row.push(cell);rows.push(row)}
- return rows;
-}
-async function importDeltaCSV(file){
- try{
-  const rows=parseDeltaCSV(await file.text());
-  if(rows.length<2)throw new Error('The CSV has no transaction rows.');
-  const headers=rows.shift().map(x=>x.trim().toLowerCase()),col=n=>headers.indexOf(n.toLowerCase());
-  const required=['Time','Contract','Filled Qty','Exec.Price','Fill ID','Side','Fees paid'];
-  const missing=required.filter(n=>col(n)<0);
-  if(missing.length)throw new Error('Missing columns: '+missing.join(', '));
-  const fills=rows.filter(r=>r.some(x=>String(x||'').trim())).map(r=>({
-   time:r[col('Time')],date:String(r[col('Time')]||'').slice(0,10),
-   symbol:String(r[col('Contract')]||'').trim().toUpperCase(),
-   qty:Number(r[col('Filled Qty')]),price:Number(r[col('Exec.Price')])/USD_INR,
-   fee:Number(r[col('Fees paid')])||0,id:String(r[col('Fill ID')]||'').trim(),
-   side:String(r[col('Side')]||'').trim().toLowerCase()
-  })).filter(x=>x.symbol==='XAUTUSD'&&x.date&&x.qty>0&&x.price>0&&(x.side==='buy'||x.side==='sell'));
-  if(!fills.length)throw new Error('No valid XAUTUSD fills were found.');
-  fills.sort((a,b)=>a.time.localeCompare(b.time));
-  const made=[],seen=new Set();
-  let pos=0,avg=0,entryFee=0,entryDate='',cycleQty=0,cycleEntryValue=0,exitValue=0,exitFee=0,gross=0,cycleEntryFee=0,ids=[],posWasLong=true;
-  const commit=()=>{
-   if(cycleQty>0){
-    const entry=cycleEntryValue/cycleQty,exit=exitValue/cycleQty,side=posWasLong?'Buy':'Sell',lots=cycleQty,fees=cycleEntryFee+exitFee,g=gross;
-    const key=[entryDate,side,lots.toFixed(8),entry.toFixed(8),exit.toFixed(8),g.toFixed(6)].join('|');
-    const exists=S.t.some(t=>[t.trade_date,t.side,(+t.lots||0).toFixed(8),(+t.entry||0).toFixed(8),(+t.exit_price||0).toFixed(8),(+t.gross||0).toFixed(6)].join('|')===key||(ids.length&&ids.every(id=>String(t.notes||'').includes(id))));
-    if(!seen.has(key)&&!exists){
-     seen.add(key);
-     made.push({trade_date:entryDate,strategy:'Delta Import',side,lots,entry,stop_loss:null,take_profit:null,exit_price:exit,gross:g,fees,pnl:g-fees,result:g-fees>0?'Win':g-fees<0?'Loss':'BE',symbol:'XAUTUSD',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+ids.join(', ')});
-    }
-   }
-   cycleQty=0;cycleEntryValue=0;exitValue=0;exitFee=0;gross=0;cycleEntryFee=0;ids=[];
-  };
-  for(const x of fills){
-   const dir=x.side==='buy'?1:-1;let q=x.qty,feeLeft=x.fee;
-   if(pos===0){posWasLong=dir>0;pos=dir*q;avg=x.price;entryFee=feeLeft;entryDate=x.date;continue}
-   if(Math.sign(pos)===dir){const old=Math.abs(pos),next=old+q;avg=(avg*old+x.price*q)/next;pos+=dir*q;entryFee+=feeLeft;continue}
-   const closeQty=Math.min(Math.abs(pos),q),entryPart=entryFee*(closeQty/Math.abs(pos)),exitPart=feeLeft*(closeQty/q);
-   if(cycleQty===0){posWasLong=pos>0;entryDate=entryDate||x.date;cycleEntryFee=0}
-   cycleEntryFee+=entryPart;cycleQty+=closeQty;cycleEntryValue+=avg*closeQty;exitValue+=x.price*closeQty;exitFee+=exitPart;
-   gross+=(pos>0?x.price-avg:avg-x.price)*closeQty*XAUT_LOT_SIZE*USD_INR;
-   ids.push(x.id);pos+=dir*closeQty;entryFee-=entryPart;feeLeft-=exitPart;q-=closeQty;
-   if(Math.abs(pos)<1e-8){pos=0;commit();avg=0;entryFee=0;entryDate=''}
-   if(q>1e-8){pos=dir*q;avg=x.price;entryFee=feeLeft;entryDate=x.date;posWasLong=dir>0}
-  }
-  if(!made.length)throw new Error('No new completed trades found. Use an All Time export so opening fills are included, or check whether these trades were already imported.');
-  const {error}=await sb.from('trades').insert(made);
-  if(error)throw error;
-  toast('Imported '+made.length+' completed trades. Add SL and TP manually.');
-  await load();
-  if(Math.abs(pos)>1e-8)toast('Closed trades imported; any still-open position was skipped.');
- }catch(err){toast('Import failed: '+(err.message||err))}
-}
-
 /* ---------- screenshots + trade modal ---------- */
 async function compress(file){try{const b=await createImageBitmap(file),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||file),'image/jpeg',.85))}catch(e){return file}}
 function addFiles(fs){const im=[...fs].filter(x=>x.type.startsWith('image/'));if(!im.length)return;queue.push(...im);if(!$('modal').classList.contains('open'))nextQ()}
@@ -531,7 +450,7 @@ async function nextQ(){const x=queue.shift();if(!x){closeModal();return}openModa
 document.addEventListener('paste',e=>{if(!user||tab!=='Trades')return;const fs=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile());if(fs.length)addFiles(fs)});
 const MI=['mDate','mStrat','mDir','mLots','mEntry','mSL','mTP','mExit','mGross','mFees','mNotes'];
 function openModal(t,blob){cur={trade:t,blob};const x=t||{};
- $('mStrat').innerHTML=[...new Set([...S.s.strategies,'Delta Import'])].map(s=>`<option>${esc(s)}</option>`).join('');
+ $('mStrat').innerHTML=S.s.strategies.map(s=>`<option>${esc(s)}</option>`).join('');
  const src=t?urls[t.image_path]:blob?URL.createObjectURL(blob):'';$('mImg').hidden=!src;$('mImg').src=src||'';$('mFile').value='';
  $('mDate').value=x.trade_date||today();$('mStrat').value=x.strategy||S.s.strategies[0]||'';$('mDir').value=x.side==='Sell'||x.side==='Short'?'Sell':'Buy';
  [['mLots','lots'],['mEntry','entry'],['mSL','stop_loss'],['mTP','take_profit'],['mExit','exit_price'],['mGross','gross']].forEach(([i,k])=>$(i).value=x[k]!=null?x[k]:'');
