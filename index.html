@@ -355,7 +355,7 @@ Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screens
  <div class="bar"><input type="search" id="q" placeholder="Search strategy, notes..." value="${esc(q)}" oninput="q=this.value;$('grid').innerHTML=grid()"><select onchange="fo=this.value;$('grid').innerHTML=grid()"><option value="">All results</option>${['Win','Loss','BE'].map(o=>`<option ${fo===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div>
  <div class="selectbar"><label class="selectall"><input id="selectAllTrades" type="checkbox" onchange="toggleAllEntries('trade',this.checked)"> Select all trades</label><button class="danger" id="deleteSelectedTrades" onclick="deleteSelectedEntries('trade')" disabled>Delete selected (<span id="tradeSelectedCount">0</span>)</button></div>
- <div class="grid" id="grid">${grid()}</div>${importedExchangeView()}`},
+ <div class="grid" id="grid">${grid()}</div><div class="bar"><button class="primary" id="createImportedTrades" type="button" onclick="createTradesFromImport()">Create completed trades from imports</button><span class="muted">Uses realised P&amp;L, fees and funding from imported Asset History.</span></div>${importedExchangeView()}`},
 'Cash Flow'(){const e=ec||{},dep=sum(S.c.filter(x=>x.type==='Deposit').map(x=>+x.amount)),wd=sum(S.c.filter(x=>x.type!=='Deposit').map(x=>+x.amount));
  return `<div class="kpis">${kpi('Total deposits',f(dep))}${kpi('Withdrawals',f(wd))}${kpi('Net flow',f(dep-wd))}</div>
  <div class="box form"><div><label>Date</label><input id="cD" type="date" value="${e.flow_date||today()}"></div><div><label>Type</label><select id="cT"><option>Deposit</option><option ${e.type==='Withdrawal'?'selected':''}>Withdrawal</option></select></div><div><label>Amount</label><input id="cA" type="number" step="any" value="${e.amount!=null?e.amount:''}"></div><div><label>Note / method</label><input id="cN" value="${esc(e.note||'')}"></div><button class="primary" onclick="addC()">${ec?'Save changes':'Add'}</button>${ec?'<button onclick="ec=null;render()">Cancel</button>':''}</div>
@@ -387,6 +387,52 @@ Notes(){const e=en||{};return `<div class="box form"><div><label>Date</label><in
  <div style="grid-column:1/-1"><label>Strategy list (one per line, feeds the Strategy dropdown)</label><textarea rows="6" data-s="strategies" onchange="setS(this)">${esc(s.strategies.join('\n'))}</textarea></div></div>
  <p class="muted">XAUTUSD: 1 lot = 0.001 XAUT; price tick = $0.01. Gross P/L (INR) = price move (USD) × lots × 0.001 × ₹85. Risk uses the same formula with the entry-to-stop distance. Estimated margin = entry price × lots × 0.001 × ₹85 ÷ 100. Trading fees are entered in INR and deducted. Funding is entered separately in INR: positive means received, negative means paid. Entry, exit, stop-loss and take-profit prices are entered in USD.</p>`}
 };
+function importedNumber(v){const n=Number(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0}
+function importedTime(v){if(!v)return NaN;let s=String(v).replace(/ IST Asia\/Kolkata$/,'').trim().replace(' ','T').replace(/(\.\d{3})\d+/,'$1');return Date.parse(s)}
+function makeImportedTrades(){
+ const fills=S.x.filter(x=>x.source==='fill_history').map(x=>({raw:x.row_data||{},row:x.row_number})).filter(x=>String(x.raw.Contract||'').toUpperCase()==='XAUTUSD'&&String(x.raw.Status||'').toLowerCase()==='cleared'&&importedNumber(x.raw['Filled Qty'])>0).sort((a,b)=>importedTime(a.raw.Time)-importedTime(b.raw.Time));
+ const assets=S.x.filter(x=>x.source==='asset_history').map(x=>x.row_data||{});
+ const feeRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='trading fees'),cashRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='cashflow'),fundRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='funding');
+ const usedFees=new Set(),usedCash=new Set(),usedFunding=new Set(),queue=[],created=[];
+ const nearest=(rows,time,used)=>{let best=-1,delta=2500;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(importedTime(r.Date)-time);if(Number.isFinite(d)&&d<delta){best=i;delta=d}});return best};
+ const feeFor=(fill,time)=>{const i=nearest(feeRows,time,usedFees);if(i>=0){usedFees.add(i);return Math.abs(importedNumber(feeRows[i]['Amount with GST']))*85}return importedNumber(fill.raw['Fees paid'])};
+ for(const fill of fills){
+  const r=fill.raw,t=importedTime(r.Time),qty=importedNumber(r['Filled Qty']),price=importedNumber(r['Exec.Price'])/100,sign=String(r.Side).toLowerCase()==='buy'?1:-1;
+  if(!Number.isFinite(t)||!(qty>0)||!(price>0))continue;
+  let remaining=qty,matched=0,entryValue=0,openFee=0,openTime=t,openIds=[],openOrders=[];
+  const closeFee=feeFor(fill,t);
+  while(remaining>1e-8&&queue.length&&queue[0].sign!==sign){
+   const lot=queue[0],take=Math.min(remaining,lot.qty);
+   matched+=take;entryValue+=take*lot.price;openFee+=take*lot.feePerQty;
+   openTime=Math.min(openTime,lot.time);openIds.push(lot.fillId);openOrders.push(lot.orderId);
+   lot.qty-=take;remaining-=take;
+   if(lot.qty<=1e-8)queue.shift();
+  }
+  if(matched>1e-8){
+   const cashIndex=nearest(cashRows,t,usedCash);
+   if(cashIndex>=0){
+    usedCash.add(cashIndex);
+    let funding=0;fundRows.forEach((fr,i)=>{const ft=importedTime(fr.Date);if(!usedFunding.has(i)&&ft>openTime&&ft<=t){funding+=importedNumber(fr['Amount with GST'])*85;usedFunding.add(i)}});
+    const gross=importedNumber(cashRows[cashIndex]['Amount with GST'])*85,fees=openFee+closeFee*(matched/qty);
+    const netPnl=gross-fees+funding,fillIds=[...openIds,String(r['Fill ID']||'')].filter(Boolean),side=sign>0?'Sell':'Buy';
+    created.push({symbol:'XAUTUSD',trade_date:new Date(t).toISOString().slice(0,10),side,strategy:'Imported',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees,funding,pnl:netPnl,result:netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange files. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')});
+   }
+  }
+  if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,feePerQty:closeFee/qty,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||'')});
+ }
+ return created;
+}
+async function createTradesFromImport(){
+ const rows=makeImportedTrades();
+ if(!rows.length){toast('No completed trades with matching realised cash-flow records were found.');return}
+ const known=new Set(S.t.map(t=>String(t.notes||'').match(/Fill IDs: ([^;]+)/)?.[1]||''));
+ const fresh=rows.filter(r=>!known.has((r.notes.match(/Fill IDs: ([^;]+)/)||[])[1]||''));
+ if(!fresh.length){toast('These imported trades are already in your Trades list.');return}
+ const btn=document.getElementById('createImportedTrades');if(btn){btn.disabled=true;btn.textContent='Creating trades…'}
+ const res=await sb.from('trades').insert(fresh).select('*');
+ if(res.error){if(btn){btn.disabled=false;btn.textContent='Create completed trades from imports'}toast('Could not create trades: '+res.error.message);return}
+ toast(fresh.length+' completed trades added from exchange records');await load();render();
+}
 function importedExchangeView(){
  const fills=S.x.filter(x=>x.source==='fill_history').sort((a,b)=>a.row_number-b.row_number),assets=S.x.filter(x=>x.source==='asset_history').sort((a,b)=>a.row_number-b.row_number);
  const val=(o,k)=>esc(String(o?.[k]??'—'));
