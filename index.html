@@ -351,7 +351,7 @@ function analyticsView(){
 }
 const V={
 Dashboard(){return analyticsView()},
-Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screenshots, or paste or drop them here</div><button class="primary" onclick="openModal(null,null)">+ Add trade</button><button type="button" onclick="openDeltaImport()">⇧ Import Delta CSV</button></div><input type="file" id="file" accept="image/*" multiple hidden>
+Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screenshots, or paste or drop them here</div><button class="primary" onclick="openModal(null,null)">+ Add trade</button><button type="button" onclick="openDeltaImport()">⇧ Import Exchange Files</button></div><input type="file" id="file" accept="image/*" multiple hidden>
  <div class="bar"><input type="search" id="q" placeholder="Search strategy, notes..." value="${esc(q)}" oninput="q=this.value;$('grid').innerHTML=grid()"><select onchange="fo=this.value;$('grid').innerHTML=grid()"><option value="">All results</option>${['Win','Loss','BE'].map(o=>`<option ${fo===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div>
  <div class="selectbar"><label class="selectall"><input id="selectAllTrades" type="checkbox" onchange="toggleAllEntries('trade',this.checked)"> Select all trades</label><button class="danger" id="deleteSelectedTrades" onclick="deleteSelectedEntries('trade')" disabled>Delete selected (<span id="tradeSelectedCount">0</span>)</button></div>
@@ -480,89 +480,79 @@ $('mSave').onclick=async()=>{if(!cur)return;const o=form();if(o.gross==null){$('
  $('mSave').disabled=false};
 $('mDel').onclick=async()=>{if(!cur||!cur.trade||!confirm('Delete this trade and its screenshot?'))return;const t=cur.trade,{error}=await sb.from('trades').delete().eq('id',t.id);if(error){$('mErr').textContent=error.message;return}if(t.image_path)await sb.storage.from(BUCKET).remove([t.image_path]);closeModal();toast('Deleted');load()};
 
-/* Delta Exchange Fill History CSV import */
-let deltaImportRows = [];
+/* Delta Exchange dual-file raw import staging. Original CSV values are preserved; no P&L is inferred. */
+let deltaFillFile=null,deltaAssetFile=null,deltaFillRows=[],deltaAssetRows=[];
 function openDeltaImport(){
  const old=document.getElementById('deltaImportModal');if(old)old.remove();
  const el=document.createElement('div');el.id='deltaImportModal';el.className='modal open';
- el.innerHTML='<div class="panel" style="max-width:760px"><div class="row"><h2>Import Delta Exchange fills</h2><button type="button" onclick="closeDeltaImport()">Close</button></div><p class="muted">Select a Delta Exchange Fill History CSV. Completed XAUTUSD trades are matched FIFO. SL and TP are left blank for manual entry.</p><label>Fill History CSV</label><input id="deltaCsvFile" type="file" accept=".csv,text/csv"><div id="deltaImportStatus" class="calc">Choose your CSV file to preview.</div><div id="deltaImportPreview" class="scroll"></div><div class="actions"><button id="deltaImportSave" class="primary" type="button" disabled onclick="saveDeltaImport()">Import completed trades</button></div></div>';
- document.body.appendChild(el);
- document.getElementById('deltaCsvFile').addEventListener('change',async function(e){
-  const file=e.target.files&&e.target.files[0];if(!file)return;
-  try{deltaImportRows=buildDeltaImport(await file.text());renderDeltaImportPreview()}
-  catch(err){deltaImportRows=[];document.getElementById('deltaImportStatus').textContent='CSV error: '+err.message;document.getElementById('deltaImportSave').disabled=true}
- });
+ el.innerHTML='<div class="panel" style="max-width:820px"><div class="row"><h2>Import Delta Exchange data</h2><button type="button" onclick="closeDeltaImport()">Close</button></div><p class="muted">Upload both original CSV exports for the same date range. Values are preserved as exported; this importer does not calculate or alter trade P&amp;L.</p><label>1. Fill History CSV</label><input id="deltaFillCsv" type="file" accept=".csv,text/csv"><div id="deltaFillInfo" class="calc">No Fill History selected.</div><label>2. Asset History CSV</label><input id="deltaAssetCsv" type="file" accept=".csv,text/csv"><div id="deltaAssetInfo" class="calc">No Asset History selected.</div><div id="deltaImportStatus" class="calc">Choose both files to preview.</div><div id="deltaImportPreview" class="scroll"></div><div class="actions"><button id="deltaImportSave" class="primary" type="button" disabled onclick="saveDeltaImport()">Import both files</button></div></div>';
+ document.body.appendChild(el);deltaFillFile=null;deltaAssetFile=null;deltaFillRows=[];deltaAssetRows=[];
+ document.getElementById('deltaFillCsv').addEventListener('change',e=>readExchangeFile(e.target.files&&e.target.files[0],'fill'));
+ document.getElementById('deltaAssetCsv').addEventListener('change',e=>readExchangeFile(e.target.files&&e.target.files[0],'asset'));
 }
-function closeDeltaImport(){const el=document.getElementById('deltaImportModal');if(el)el.remove();deltaImportRows=[]}
-function parseDeltaCSV(text){
+function closeDeltaImport(){const el=document.getElementById('deltaImportModal');if(el)el.remove();deltaFillFile=null;deltaAssetFile=null;deltaFillRows=[];deltaAssetRows=[]}
+function parseExchangeCSV(source){
  const rows=[];let row=[],cell='',quoted=false;
- for(let i=0;i<text.length;i++){
-  const ch=text[i];
-  if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++}else if(ch==='"')quoted=false;else cell+=ch}
-  else if(ch==='"')quoted=true;
-  else if(ch===','){row.push(cell);cell=''}
+ for(let i=0;i<source.length;i++){const ch=source[i];
+  if(quoted){if(ch==='"'&&source[i+1]==='"'){cell+='"';i++}else if(ch==='"')quoted=false;else cell+=ch}
+  else if(ch==='"')quoted=true;else if(ch===','){row.push(cell);cell=''}
   else if(ch==='\n'){row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}
   else if(ch!=='\r')cell+=ch;
  }
  row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
- if(rows.length<2)throw new Error('No fill records found.');
- const headers=rows.shift().map(x=>x.trim().toLowerCase());
- function index(name){return headers.indexOf(name.toLowerCase())}
- const required=['time','contract','filled qty','exec.price','fill id','side','fees paid'];
- required.forEach(k=>{if(index(k)<0)throw new Error('Missing column: '+k)});
- return rows.map(r=>({
-  time:(r[index('time')]||'').trim(),contract:(r[index('contract')]||'').trim().toUpperCase(),
-  qty:Number(r[index('filled qty')]),rawPrice:Number(r[index('exec.price')]),
-  id:(r[index('fill id')]||'').trim(),side:(r[index('side')]||'').trim().toLowerCase(),
-  fee:Number(r[index('fees paid')])||0
- })).filter(x=>x.contract==='XAUTUSD'&&x.qty>0&&x.rawPrice>0&&x.id&&(x.side==='buy'||x.side==='sell'))
- .map(x=>({time:x.time,date:x.time.slice(0,10),qty:x.qty,price:x.rawPrice/100,id:x.id,side:x.side,fee:x.fee}))
- .sort((a,b)=>a.time.localeCompare(b.time));
+ if(rows.length<2)throw new Error('CSV has no data rows.');
+ const headers=rows.shift().map((h,i)=>(i===0?h.replace(/^\uFEFF/,''):h).trim());
+ if(headers.some(h=>!h))throw new Error('CSV contains an empty column heading.');
+ if(new Set(headers.map(h=>h.toLowerCase())).size!==headers.length)throw new Error('CSV contains duplicate column headings.');
+ return rows.map((r,i)=>{const obj={};headers.forEach((h,j)=>obj[h]=r[j]??'');obj.__source_row_number=i+2;return obj});
 }
-function buildDeltaImport(text){
- const fills=parseDeltaCSV(text),inventory=[],trades=[],seen=new Set();
- S.t.forEach(t=>{
-  const marker='DELTA_FILL_IDS:',p=(t.notes||'').indexOf(marker);
-  if(p>=0){const ids=(t.notes||'').slice(p+marker.length).split(' ')[0].split('|');ids.forEach(id=>seen.add(id))}
- });
- let skipped=0;
- fills.forEach(fill=>{
-  if(seen.has(fill.id)){skipped++;return}
-  let remaining=fill.qty,feeRemaining=fill.fee;
-  const sign=fill.side==='buy'?1:-1;
-  for(let i=0;i<inventory.length&&remaining>0.000000001;){
-   const lot=inventory[i];
-   if(lot.sign===sign){i++;continue}
-   const take=Math.min(remaining,lot.qty),openFee=lot.feePerUnit*take,closeFee=fill.fee*(take/fill.qty);
-   const isLong=lot.sign===1,entry=lot.price,exit=fill.price,move=isLong?exit-entry:entry-exit;
-   const usedIds=[lot.id,fill.id];
-   const gross=move*take*XAUT_LOT_SIZE*USD_INR;
-   trades.push({trade_date:lot.date,strategy:'Delta CSV Import',side:isLong?'Buy':'Sell',lots:take,entry:entry,stop_loss:null,take_profit:null,exit_price:exit,gross:gross,fees:openFee+closeFee,funding:0,pnl:gross-openFee-closeFee,symbol:'XAUTUSD',notes:'Imported from Delta Exchange Fill History. DELTA_FILL_IDS:'+usedIds.join('|')});
-   lot.qty-=take;remaining-=take;feeRemaining-=closeFee;
-   if(lot.qty<=0.000000001)inventory.splice(i,1);else i++;
-  }
-  if(remaining>0.000000001)inventory.push({qty:remaining,price:fill.price,feePerUnit:fill.fee/fill.qty,date:fill.date,id:fill.id,sign:sign});
- });
- trades.sort((a,b)=>a.trade_date.localeCompare(b.trade_date));
- trades.skipped=skipped;trades.openLots=inventory.reduce((n,x)=>n+x.qty,0);trades.fillCount=fills.length;
- return trades;
+async function readExchangeFile(file,kind){
+ if(!file)return;
+ try{
+  const rows=parseExchangeCSV(await file.text());
+  if(kind==='fill'){deltaFillFile=file;deltaFillRows=rows;document.getElementById('deltaFillInfo').textContent=file.name+' · '+rows.length+' data rows · '+Object.keys(rows[0]).filter(k=>k!=='__source_row_number').length+' columns'}
+  else{deltaAssetFile=file;deltaAssetRows=rows;document.getElementById('deltaAssetInfo').textContent=file.name+' · '+rows.length+' data rows · '+Object.keys(rows[0]).filter(k=>k!=='__source_row_number').length+' columns'}
+  renderDeltaImportPreview();
+ }catch(err){
+  if(kind==='fill'){deltaFillFile=null;deltaFillRows=[];document.getElementById('deltaFillInfo').textContent='CSV error: '+err.message}
+  else{deltaAssetFile=null;deltaAssetRows=[];document.getElementById('deltaAssetInfo').textContent='CSV error: '+err.message}
+  renderDeltaImportPreview();
+ }
+}
+function exchangeRowHash(source,row){
+ const s=source+'|'+JSON.stringify(row);let h=2166136261;
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+ return (h>>>0).toString(16).padStart(8,'0');
 }
 function renderDeltaImportPreview(){
- const status=document.getElementById('deltaImportStatus'),preview=document.getElementById('deltaImportPreview'),save=document.getElementById('deltaImportSave');
- if(!status||!preview||!save)return;
- status.textContent=deltaImportRows.length+' completed trade(s) detected from '+deltaImportRows.fillCount+' valid XAUTUSD fills. '+deltaImportRows.skipped+' previously imported fill(s) skipped. '+deltaImportRows.openLots.toFixed(4)+' unmatched/open lots excluded.';
- preview.innerHTML=deltaImportRows.length?'<table class="tbl"><tr><th>Date</th><th>Side</th><th>Lots</th><th>Entry USD</th><th>Exit USD</th><th>Gross P/L</th><th>Fees</th><th>Funding</th></tr>'+deltaImportRows.map(t=>'<tr><td>'+esc(t.trade_date)+'</td><td>'+t.side+'</td><td>'+t.lots+'</td><td>'+t.entry.toFixed(2)+'</td><td>'+t.exit_price.toFixed(2)+'</td><td>'+f(t.gross)+'</td><td>'+f(t.fees)+'</td><td>'+f(t.funding||0)+'</td></tr>').join('')+'</table>':'<p class="muted">No completed trades found. Export Fill History including the opening fills for these positions.</p>';
- save.disabled=!deltaImportRows.length;
+ const status=document.getElementById('deltaImportStatus'),preview=document.getElementById('deltaImportPreview'),save=document.getElementById('deltaImportSave');if(!status||!preview||!save)return;
+ const ready=!!deltaFillFile&&!!deltaAssetFile;
+ status.textContent=ready?'Ready to archive '+deltaFillRows.length+' Fill History rows and '+deltaAssetRows.length+' Asset History rows. Original records will be preserved.':'Select both CSV files to continue.';
+ const sample=(label,rows)=>rows.length?'<h3>'+label+' · '+rows.length+' rows</h3><p class="muted">Detected columns: '+esc(Object.keys(rows[0]).filter(k=>k!=='__source_row_number').join(' · '))+'</p><table class="tbl"><tr>'+Object.keys(rows[0]).filter(k=>k!=='__source_row_number').slice(0,6).map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,3).map(r=>'<tr>'+Object.keys(r).filter(k=>k!=='__source_row_number').slice(0,6).map(k=>'<td>'+esc(String(r[k]??''))+'</td>').join('')+'</tr>').join('')+'</table>':'';
+ preview.innerHTML=sample('Fill History',deltaFillRows)+sample('Asset History',deltaAssetRows);
+ save.disabled=!ready;
 }
 async function saveDeltaImport(){
- if(!deltaImportRows.length)return;
+ if(!deltaFillFile||!deltaAssetFile)return;
  const save=document.getElementById('deltaImportSave');save.disabled=true;save.textContent='Importing…';
- const payload=deltaImportRows.map(t=>({trade_date:t.trade_date,strategy:t.strategy,side:t.side,lots:t.lots,entry:t.entry,stop_loss:null,take_profit:null,exit_price:t.exit_price,gross:t.gross,fees:t.fees,funding:t.funding||0,pnl:t.pnl,symbol:t.symbol,notes:t.notes}));
- const result=await sb.from('trades').insert(payload);
- if(result.error){save.disabled=false;save.textContent='Import completed trades';document.getElementById('deltaImportStatus').textContent='Import failed: '+result.error.message;return}
- toast('Imported '+payload.length+' completed trade(s)');closeDeltaImport();await load();
+ const status=document.getElementById('deltaImportStatus');
+ try{
+  const batchResult=await sb.from('exchange_import_batches').insert({fill_filename:deltaFillFile.name,asset_filename:deltaAssetFile.name,fill_rows:deltaFillRows.length,asset_rows:deltaAssetRows.length}).select('id').single();
+  if(batchResult.error)throw batchResult.error;
+  const batchId=batchResult.data.id;
+  for(const [source,rows] of [['fill_history',deltaFillRows],['asset_history',deltaAssetRows]]){
+   const records=rows.map(row=>({batch_id:batchId,source,row_number:row.__source_row_number,row_data:Object.fromEntries(Object.entries(row).filter(([k])=>k!=='__source_row_number')),row_hash:exchangeRowHash(source,row)}));
+   for(let i=0;i<records.length;i+=300){
+    const result=await sb.from('exchange_import_rows').upsert(records.slice(i,i+300),{onConflict:'user_id,source,row_hash',ignoreDuplicates:true});
+    if(result.error)throw result.error;
+   }
+  }
+  toast('Saved both exchange files to your private import archive');closeDeltaImport();await load();
+ }catch(err){
+  status.textContent='Import failed: '+(err.message||String(err))+' · You can retry; duplicate rows are protected.';
+  save.disabled=false;save.textContent='Retry importing both files';
+ }
 }
-
 // ---- Live XAUTUSD market chart ----
 let liveResolution='5m',liveChart=null,liveCandleSeries=null,liveVolumeSeries=null,liveChartSocket=null,liveReconnectTimer=null,liveResizeObserver=null,liveChartActive=false,liveLastCandle=null;
 const LIVE_WS='wss://public-socket.india.delta.exchange',LIVE_REST='https://api.india.delta.exchange/v2/history/candles';
