@@ -255,7 +255,7 @@ let user=null,S={t:[],c:[],n:[],x:[],s:DEF},urls={},tab='Dashboard',analyticsPer
 const selectedTrades=new Set(),selectedCash=new Set();
 function toggleEntry(kind,id,checked){const set=kind==='trade'?selectedTrades:selectedCash;checked?set.add(String(id)):set.delete(String(id));updateSelectionUI()}
 function toggleAllEntries(kind,checked){
- const rows=kind==='trade'?S.t.filter(t=>(!fo||out(t)===fo)&&(!q||[t.strategy,t.notes,t.symbol].join(' ').toLowerCase().includes(q.toLowerCase()))):S.c;
+ const rows=kind==='trade'?S.t.filter(t=>!t.is_imported&&(!fo||out(t)===fo)&&(!q||[t.strategy,t.notes,t.symbol].join(' ').toLowerCase().includes(q.toLowerCase()))):S.c;
  const set=kind==='trade'?selectedTrades:selectedCash;rows.forEach(x=>checked?set.add(String(x.id)):set.delete(String(x.id)));render();
 }
 function updateSelectionUI(){
@@ -263,7 +263,7 @@ function updateSelectionUI(){
  if(t)t.textContent=selectedTrades.size;if(c)c.textContent=selectedCash.size;
  if(td)td.disabled=!selectedTrades.size;if(cd)cd.disabled=!selectedCash.size;
  const ta=$('selectAllTrades'),ca=$('selectAllCash');
- if(ta){const a=S.t.filter(x=>(!fo||out(x)===fo)&&(!q||[x.strategy,x.notes,x.symbol].join(' ').toLowerCase().includes(q.toLowerCase())));ta.checked=a.length>0&&a.every(x=>selectedTrades.has(String(x.id)));ta.indeterminate=a.some(x=>selectedTrades.has(String(x.id)))&&!ta.checked}
+ if(ta){const a=S.t.filter(x=>!x.is_imported&&(!fo||out(x)===fo)&&(!q||[x.strategy,x.notes,x.symbol].join(' ').toLowerCase().includes(q.toLowerCase())));ta.checked=a.length>0&&a.every(x=>selectedTrades.has(String(x.id)));ta.indeterminate=a.some(x=>selectedTrades.has(String(x.id)))&&!ta.checked}
  if(ca){ca.checked=S.c.length>0&&S.c.every(x=>selectedCash.has(String(x.id)));ca.indeterminate=S.c.some(x=>selectedCash.has(String(x.id)))&&!ca.checked}
 }
 async function deleteSelectedEntries(kind){
