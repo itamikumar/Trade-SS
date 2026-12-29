@@ -251,7 +251,7 @@ const PER=['Dashboard','Daily','Monthly','Strategies','Plan'];
 const DEF={account:'My Delta Account',instrument:'XAUTUSD',currency:'INR',initcap:5000,start:'2026-01-01',firstYear:2026,contract:0.001,
  strategies:['Breakout','Trend Pullback','Support / Resistance','News Trading','Scalping'],
  plan:{primary:'Trend pullback at key levels',secondary:'Breakout of Asian range',htf:'Daily / H4 trend direction',etf:'M15 / M5',sessions:'London open & New York overlap',indicators:'EMA 50/200, previous day high/low, round numbers, order blocks',entry:'1) HTF trend agrees  2) Price reacts at key level  3) Candle confirmation on entry TF',exit:'SL beyond structure. Move to break-even at 1R. Partial profit at 1.5R, rest at TP.',riskPct:1,dailyLossPct:3,weeklyLossPct:6,maxTrades:3,minRR:2,slDist:5,dailyTgt:1,monthlyTgt:5,yearlyTgt:60}};
-let user=null,S={t:[],c:[],n:[],s:DEF},urls={},tab='Dashboard',analyticsPeriod='all',analyticsStrategy='all',Y=+today().slice(0,4),M=+today().slice(5,7),queue=[],cur=null,q='',fo='',ec=null,en=null;
+let user=null,S={t:[],c:[],n:[],x:[],s:DEF},urls={},tab='Dashboard',analyticsPeriod='all',analyticsStrategy='all',Y=+today().slice(0,4),M=+today().slice(5,7),queue=[],cur=null,q='',fo='',ec=null,en=null;
 const selectedTrades=new Set(),selectedCash=new Set();
 function toggleEntry(kind,id,checked){const set=kind==='trade'?selectedTrades:selectedCash;checked?set.add(String(id)):set.delete(String(id));updateSelectionUI()}
 function toggleAllEntries(kind,checked){
@@ -355,7 +355,7 @@ Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screens
  <div class="bar"><input type="search" id="q" placeholder="Search strategy, notes..." value="${esc(q)}" oninput="q=this.value;$('grid').innerHTML=grid()"><select onchange="fo=this.value;$('grid').innerHTML=grid()"><option value="">All results</option>${['Win','Loss','BE'].map(o=>`<option ${fo===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div>
  <div class="selectbar"><label class="selectall"><input id="selectAllTrades" type="checkbox" onchange="toggleAllEntries('trade',this.checked)"> Select all trades</label><button class="danger" id="deleteSelectedTrades" onclick="deleteSelectedEntries('trade')" disabled>Delete selected (<span id="tradeSelectedCount">0</span>)</button></div>
- <div class="grid" id="grid">${grid()}</div>`},
+ <div class="grid" id="grid">${grid()}</div>${importedExchangeView()}`},
 'Cash Flow'(){const e=ec||{},dep=sum(S.c.filter(x=>x.type==='Deposit').map(x=>+x.amount)),wd=sum(S.c.filter(x=>x.type!=='Deposit').map(x=>+x.amount));
  return `<div class="kpis">${kpi('Total deposits',f(dep))}${kpi('Withdrawals',f(wd))}${kpi('Net flow',f(dep-wd))}</div>
  <div class="box form"><div><label>Date</label><input id="cD" type="date" value="${e.flow_date||today()}"></div><div><label>Type</label><select id="cT"><option>Deposit</option><option ${e.type==='Withdrawal'?'selected':''}>Withdrawal</option></select></div><div><label>Amount</label><input id="cA" type="number" step="any" value="${e.amount!=null?e.amount:''}"></div><div><label>Note / method</label><input id="cN" value="${esc(e.note||'')}"></div><button class="primary" onclick="addC()">${ec?'Save changes':'Add'}</button>${ec?'<button onclick="ec=null;render()">Cancel</button>':''}</div>
@@ -387,6 +387,13 @@ Notes(){const e=en||{};return `<div class="box form"><div><label>Date</label><in
  <div style="grid-column:1/-1"><label>Strategy list (one per line, feeds the Strategy dropdown)</label><textarea rows="6" data-s="strategies" onchange="setS(this)">${esc(s.strategies.join('\n'))}</textarea></div></div>
  <p class="muted">XAUTUSD: 1 lot = 0.001 XAUT; price tick = $0.01. Gross P/L (INR) = price move (USD) × lots × 0.001 × ₹85. Risk uses the same formula with the entry-to-stop distance. Estimated margin = entry price × lots × 0.001 × ₹85 ÷ 100. Trading fees are entered in INR and deducted. Funding is entered separately in INR: positive means received, negative means paid. Entry, exit, stop-loss and take-profit prices are entered in USD.</p>`}
 };
+function importedExchangeView(){
+ const fills=S.x.filter(x=>x.source==='fill_history').sort((a,b)=>a.row_number-b.row_number),assets=S.x.filter(x=>x.source==='asset_history').sort((a,b)=>a.row_number-b.row_number);
+ const val=(o,k)=>esc(String(o?.[k]??'—'));
+ const fr=fills.map(x=>{const r=x.row_data||{};return '<tr><td>'+val(r,'Time')+'</td><td>'+val(r,'Contract')+'</td><td>'+val(r,'Side')+'</td><td>'+val(r,'Filled Qty')+'</td><td>'+val(r,'Exec.Price')+'</td><td>'+val(r,'Value Notional')+'</td><td>'+val(r,'Fees paid')+'</td><td>'+val(r,'Fill ID')+'</td></tr>'}).join('');
+ const ar=assets.map(x=>{const r=x.row_data||{};return '<tr><td>'+val(r,'Date')+'</td><td>'+val(r,'Transaction type')+'</td><td>'+val(r,'Contract/Fund')+'</td><td>'+val(r,'Asset Symbol')+'</td><td>'+val(r,'Amount with GST')+'</td><td>'+val(r,'Balance')+'</td></tr>'}).join('');
+ return '<section class="box" style="margin-top:18px"><h2 style="margin-top:0">Imported exchange records</h2><p class="muted">Original values from your CSV files. Fill rows are executions; Asset History rows are account-ledger entries. No P&amp;L is calculated or inferred here.</p><div class="row"><b>Fill History</b><span class="muted">'+fills.length+' records</span></div>'+tbl(['Time','Contract','Side','Filled qty','Exec. price (raw)','Notional (raw)','Fees paid (raw)','Fill ID'],fr||'<tr><td colspan="8">No Fill History records.</td></tr>')+'<div class="row"><b>Asset History</b><span class="muted">'+assets.length+' records</span></div>'+tbl(['Date','Transaction type','Contract / Fund','Asset','Amount with GST (raw)','Balance (raw)'],ar||'<tr><td colspan="6">No Asset History records.</td></tr>')+'</section>';
+}
 function grid(){const k=q.toLowerCase(),a=S.t.filter(t=>(!fo||out(t)===fo)&&(!k||[t.strategy,t.notes,t.symbol].join(' ').toLowerCase().includes(k)));
  return a.length?a.map(t=>{const r=R(t),id=String(t.id);return `<div class="card" data-id="${esc(id)}"><label class="trade-pick" onclick="event.stopPropagation()"><input type="checkbox" data-trade-select="${esc(id)}" onchange="toggleEntry('trade','${esc(id)}',this.checked)" ${selectedTrades.has(id)?'checked':''} aria-label="Select trade"></label>${urls[t.image_path]?`<img loading="lazy" src="${esc(urls[t.image_path])}" alt="">`:'<div class="ph"></div>'}<div class="in"><div class="row"><span class="sym">${esc(t.strategy||'No strategy')}</span><span class="${out(t)}">${out(t)}</span></div><div class="row muted"><span>${esc(t.trade_date)} ${esc(t.side||'')} ${t.lots||''}</span><span>${cl(net(t))}${r!=null?' | '+r.toFixed(2)+'R':''}</span></div><button style="margin-top:8px;padding:3px 12px">Edit</button></div></div>`}).join(''):'<div class="empty">No trades yet. Add your first one above.</div>'}
 
@@ -433,9 +440,9 @@ $('logout').onclick=()=>sb.auth.signOut();
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
 const NUM=['lots','entry','stop_loss','take_profit','exit_price','gross','fees','pnl'];
 async function load(){
- const[a,b,c,d]=await Promise.all([sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('cashflow').select('*').order('flow_date',{ascending:false}),sb.from('notes').select('*').order('note_date',{ascending:false}),sb.from('settings').select('data').maybeSingle()]);
- const er=a.error||b.error||c.error||d.error;if(er)toast('Load error: '+er.message+' (did you run the new SQL?)');
- S.t=(a.data||[]).map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t});S.c=b.data||[];S.n=c.data||[];
+ const[a,b,c,d,x]=await Promise.all([sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('cashflow').select('*').order('flow_date',{ascending:false}),sb.from('notes').select('*').order('note_date',{ascending:false}),sb.from('settings').select('data').maybeSingle(),sb.from('exchange_import_rows').select('id,source,row_number,row_data,created_at').order('created_at',{ascending:false}).limit(1500)]);
+ const er=a.error||b.error||c.error||d.error||x.error;if(er)toast('Load error: '+er.message+' (check import-table permissions)');
+ S.t=(a.data||[]).map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t});S.c=b.data||[];S.n=c.data||[];S.x=x.data||[];
  const sd=d.data?.data||{};S.s={...DEF,...sd,instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,plan:{...DEF.plan,...(sd.plan||{})}};
  urls={};const paths=S.t.map(t=>t.image_path).filter(Boolean);
  if(paths.length){const{data:sg}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(sg||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}
