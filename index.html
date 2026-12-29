@@ -472,7 +472,6 @@ button:active:not(:disabled),.tabs button:active:not(:disabled){
 .trade-details-notes{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:13px}
 .trade-details-footnote{font-size:10px;color:var(--muted);margin:10px 0 0}
 @media(max-width:560px){.trade-details-panel{margin:8px 0}.trade-details-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-details-head h2{font-size:20px}}
-.trade-details-edit-grid label{margin:0}.trade-details-edit-grid input{width:100%;margin-top:5px}.trade-details-section textarea{width:100%;margin:5px 0 10px;resize:vertical}.trade-details-section #saveTradeDetails{margin-top:10px}
 </style>
 </head>
 <body>
@@ -721,19 +720,16 @@ function importedTime(v){if(!v)return NaN;let s=String(v).replace(/ IST Asia\/Ko
 function makeImportedTrades(){
  const fills=S.x.filter(x=>x.source==='fill_history').map(x=>({raw:x.row_data||{},row:x.row_number})).filter(x=>String(x.raw.Contract||'').toUpperCase()==='XAUTUSD'&&String(x.raw.Status||'').toLowerCase()==='cleared'&&importedNumber(x.raw['Filled Qty'])>0).sort((a,b)=>importedTime(a.raw.Time)-importedTime(b.raw.Time));
  const assets=S.x.filter(x=>x.source==='asset_history').map(x=>x.row_data||{});
- const typeOf=x=>String(x['Transaction type']||'').trim().toLowerCase();
- const cashRows=assets.filter(x=>typeOf(x)==='cashflow'),fundRows=assets.filter(x=>typeOf(x)==='funding'),feeRows=assets.filter(x=>typeOf(x).includes('trading fees'));
- const usedCash=new Set(),usedFunding=new Set(),usedFees=new Set(),usedFillFees=new Set(),queue=[],created=[];
+ const cashRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='cashflow'),fundRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='funding');
+ const usedCash=new Set(),usedFunding=new Set(),queue=[],created=[];
  const nearest=(rows,time,used)=>{let best=-1,delta=2500;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(importedTime(r.Date)-time);if(Number.isFinite(d)&&d<delta){best=i;delta=d}});return best};
- const executionFee=(fill,time)=>{const ai=nearest(feeRows,time,usedFees);if(ai>=0){usedFees.add(ai);return Math.abs(importedNumber(feeRows[ai]['Amount with GST']))*85}const raw=fill.raw||{},v=raw['Fees paid'];if(v!==undefined&&v!==''&&!usedFillFees.has(fill.row)){usedFillFees.add(fill.row);return Math.abs(importedNumber(v))*85}return 0};
  for(const fill of fills){
   const r=fill.raw,t=importedTime(r.Time),qty=importedNumber(r['Filled Qty']),price=importedNumber(r['Exec.Price'])/100,sign=String(r.Side).toLowerCase()==='buy'?1:-1;
   if(!Number.isFinite(t)||!(qty>0)||!(price>0))continue;
-  let remaining=qty,matched=0,entryValue=0,entryFees=0,openTime=t,openIds=[],openOrders=[];
-  const thisFillFee=executionFee(fill,t);
+  let remaining=qty,matched=0,entryValue=0,openTime=t,openIds=[],openOrders=[];
   while(remaining>1e-8&&queue.length&&queue[0].sign!==sign){
    const lot=queue[0],take=Math.min(remaining,lot.qty);
-   matched+=take;entryValue+=take*lot.price;entryFees+=take*lot.feePerUnit;openTime=Math.min(openTime,lot.time);openIds.push(lot.fillId);openOrders.push(lot.orderId);
+   matched+=take;entryValue+=take*lot.price;openTime=Math.min(openTime,lot.time);openIds.push(lot.fillId);openOrders.push(lot.orderId);
    lot.qty-=take;remaining-=take;if(lot.qty<=1e-8)queue.shift();
   }
   if(matched>1e-8){
@@ -741,13 +737,12 @@ function makeImportedTrades(){
    let gross=null,funding=0;
    if(cashIndex>=0){usedCash.add(cashIndex);gross=importedNumber(cashRows[cashIndex]['Amount with GST'])*85}
    fundRows.forEach((fr,i)=>{const ft=importedTime(fr.Date);if(!usedFunding.has(i)&&ft>openTime&&ft<=t+2500){funding+=importedNumber(fr['Amount with GST'])*85;usedFunding.add(i)}});
-   const exitFees=thisFillFee*(matched/qty),fees=entryFees+exitFees;
    const fillIds=[...openIds,String(r['Fill ID']||'')].filter(Boolean),identity=fillIds.join('|')||String(fill.row);
    const id='delta-'+exchangeRowHash('completed_trade',identity);
-   const side=sign>0?'Sell':'Buy',netPnl=gross==null?null:gross-fees+funding;
-   created.push({id,is_imported:true,symbol:'XAUTUSD',trade_date:new Date(openTime).toISOString().slice(0,10),trade_time:new Date(openTime).toISOString(),close_time:new Date(t).toISOString(),side,strategy:'Delta import',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees,funding,pnl:netPnl,result:netPnl==null?'Imported':netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')+(gross==null?' · Realised cash-flow row not matched; P/L unavailable.':'')});
+   const side=sign>0?'Sell':'Buy',netPnl=gross==null?null:gross+funding;
+   created.push({id,is_imported:true,symbol:'XAUTUSD',trade_date:new Date(openTime).toISOString().slice(0,10),trade_time:new Date(openTime).toISOString(),close_time:new Date(t).toISOString(),side,strategy:'Delta import',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees:0,funding,pnl:netPnl,result:netPnl==null?'Imported':netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')+(gross==null?' · Realised cash-flow row not matched; P/L unavailable.':' · Fees are not estimated.')});
   }
-  if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,feePerUnit:thisFillFee/qty,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||'')});
+  if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||'')});
  }
  // Keep unmatched FIFO lots as open positions so they can be drawn on the live chart.
  queue.forEach(lot=>{
@@ -769,374 +764,8 @@ function grid(){const a=filteredTrades();
 
 function openTradeDetails(id){
  const t=S.t.find(x=>String(x.id)===String(id));if(!t)return;
- const manual=(S.s.tradeDetails||{})[String(t.id)]||{},view={...t,...manual},name=(S.s.tradeNames||{})[String(t.id)]||t.strategy||'Trade',image=urls[t.image_path]||'',n=net(t),k=risk(view),reward=rr(view),multiple=k?net(t)/k:null;
- const money=v=>v==null?'Not available':f(v),price=v=>v==null?'Not available':'
- const field=(label,value)=>'<div class="trade-detail-field"><span>'+label+'</span><b>'+value+'</b></div>';
- const result=t.gross==null&&t.pnl==null?'P/L unavailable':out(t);
- let old=document.getElementById('tradeDetailsModal');if(old)old.remove();
- const modal=document.createElement('div');modal.id='tradeDetailsModal';modal.className='modal open';
- const parts=[];
- parts.push('<div class="panel trade-details-panel"><div class="trade-details-head"><div><span class="eyebrow">TRADE DETAILS</span><h2>'+esc(name)+'</h2><p>'+esc(t.trade_date||'Not available')+' · '+esc(t.symbol||'XAUTUSD')+'</p></div><button type="button" class="icon-action" id="closeTradeDetails" aria-label="Close">×</button></div>');
- parts.push(image?'<img class="trade-details-image" src="'+esc(image)+'" alt="Trade screenshot">':'<div class="trade-details-no-image">No screenshot attached to this trade</div>');
- parts.push('<div class="trade-details-section"><h3>Trade information</h3><div class="trade-details-grid">');
- parts.push(field('Direction',esc(t.side||'Not available')),field('Lots',esc(t.lots??'Not available')),field('Entry price',price(t.entry)),field('Exit price',price(t.exit_price)),field('Stop loss',price(view.stop_loss)),field('Take profit',price(view.take_profit)),field('Trade date',esc(t.trade_date||'Not available')),field('Trade time',esc(t.trade_time||t.entry_time||'Not available')),field('Status',t.is_imported?'Imported · read-only':esc(t.result||'Not available')));
- parts.push('</div></div><div class="trade-details-section"><h3>Profit &amp; loss</h3><div class="trade-details-grid">');
- parts.push(field('Gross P/L',money(t.gross??t.pnl)),field('Trading fees',t.fees==null?'Not available':money(-Math.abs(t.fees))),field('Funding',money(t.funding)),field('Net P/L',t.gross==null&&t.pnl==null?'Not available':money(n)),field('Outcome',esc(result)),field('Result in R',multiple==null?'Not available':multiple.toFixed(2)+'R'));
- parts.push('</div></div><div class="trade-details-section"><h3>Risk management</h3><div class="trade-details-grid">');
- parts.push(field('Risk to stop loss',money(k)),field('Planned risk / reward',reward==null?'Not available':'1 : '+reward.toFixed(2)),field('Stop-loss distance',view.entry==null||view.stop_loss==null?'Not available':price(Math.abs(view.entry-view.stop_loss))),field('Take-profit distance',view.entry==null||view.take_profit==null?'Not available':price(Math.abs(view.entry-view.take_profit))));
- parts.push('</div></div>');
- parts.push('<div class="trade-details-section"><h3>Complete missing details</h3><p class="muted">Add your own stop loss, take profit and notes. These personal details are saved separately and do not change the imported exchange records.</p><div class="trade-details-grid trade-details-edit-grid"><label>Stop loss (USD)<input id="detailStopLoss" type="number" step="any" value="'+(view.stop_loss==null?'':esc(view.stop_loss))+'" placeholder="Enter stop loss"></label><label>Take profit (USD)<input id="detailTakeProfit" type="number" step="any" value="'+(view.take_profit==null?'':esc(view.take_profit))+'" placeholder="Enter take profit"></label></div><label>Trade notes<textarea id="detailNotes" rows="3" placeholder="Add notes about this trade">'+esc(manual.notes??t.notes??'')+'</textarea></label><button type="button" class="primary" id="saveTradeDetails">Save details</button></div>');
- parts.push('<p class="trade-details-footnote">Exchange P/L, fees and funding are taken from imported records. Missing stop-loss or take-profit values can be added manually.</p></div>');
- modal.innerHTML=parts.join('');document.body.appendChild(modal);
- modal.querySelector('#closeTradeDetails').onclick=()=>modal.remove();
- modal.querySelector('#saveTradeDetails').onclick=async()=>{
-  const sl=modal.querySelector('#detailStopLoss').value,tp=modal.querySelector('#detailTakeProfit').value,notes=modal.querySelector('#detailNotes').value;
-  if((sl!==''&&!Number.isFinite(Number(sl)))||(tp!==''&&!Number.isFinite(Number(tp))))return toast('Enter valid stop-loss and take-profit prices.');
-  S.s.tradeDetails=S.s.tradeDetails||{};const previous=S.s.tradeDetails[String(t.id)];
-  S.s.tradeDetails[String(t.id)]={...previous,stop_loss:sl===''?null:Number(sl),take_profit:tp===''?null:Number(tp),notes};
-  const{error}=await sb.from('settings').upsert({user_id:user.id,data:S.s},{onConflict:'user_id'});
-  if(error){if(previous)S.s.tradeDetails[String(t.id)]=previous;else delete S.s.tradeDetails[String(t.id)];return toast('Could not save: '+error.message)}
-  toast('Trade details saved');modal.remove();openTradeDetails(t.id);
- };
- modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
-}
-function render(){
- $('tabs').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
- const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
- if(activeTabButton){
-  tabBar.style.setProperty('--tab-indicator-x',activeTabButton.offsetLeft+'px');
-  tabBar.style.setProperty('--tab-indicator-y',activeTabButton.offsetTop+'px');
-  tabBar.style.setProperty('--tab-indicator-w',activeTabButton.offsetWidth+'px');
-  tabBar.style.setProperty('--tab-indicator-h',activeTabButton.offsetHeight+'px');
- }
- $('per').style.display=PER.includes(tab)?'flex':'none';$('pY').value=Y;$('pM').value=M;
- const workspace=$('view');
- const previousTab=workspace.dataset.activeTab||'';
- const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
- workspace.innerHTML=V[tab]();
- workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
- void workspace.offsetWidth;
- if(previousTab&&previousTab!==tab){
-  workspace.classList.add(nextIndex>previousIndex?'view-slide-forward':'view-slide-backward');
- }else workspace.classList.add('view-enter');
- workspace.dataset.activeTab=tab;
-
- if(tab==='Live Chart')initLiveChart();else stopLiveChart();
- syncThemeButtons();
- if($('aStrategy'))$('aStrategy').onchange=e=>{analyticsStrategy=e.target.value;render()};
- updateSelectionUI();
- if($('drop')){$('drop').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
-  ['dragover','dragenter'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.add('over')}));
-  ['dragleave','drop'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.remove('over')}));
-  $('drop').addEventListener('drop',e=>addFiles(e.dataTransfer.files))}
-}
-$('pM').innerHTML=MN.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
-$('pY').onchange=e=>{Y=+e.target.value||Y;render()};$('pM').onchange=e=>{M=+e.target.value;render()};
-$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}};
-$('view').onclick=e=>{const card=e.target.closest('.card');if(card&&!e.target.closest('.trade-pick')){const t=S.t.find(x=>String(x.id)===card.dataset.id);if(t)openTradeDetails(t.id)}};
-
-function setTheme(mode){if(mode!=='light'&&mode!=='dark')return;document.documentElement.setAttribute('data-theme',mode);try{localStorage.setItem('tradess-theme',mode)}catch(e){}syncThemeButtons()}
-function syncThemeButtons(){const mode=document.documentElement.getAttribute('data-theme')||'light';document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
-(function(){let saved='light';try{saved=localStorage.getItem('tradess-theme')||'light'}catch(e){}document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')})();
-/* ---------- auth + data ---------- */
-async function showFor(session){user=session?session.user:null;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
-sb.auth.getSession().then(({data})=>showFor(data.session));
-sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')showFor(null)});
-$('loginBtn').onclick=async()=>{$('loginErr').textContent='';$('loginBtn').disabled=true;const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});$('loginBtn').disabled=false;if(error){$('loginErr').textContent=error.message;return}showFor(data.session)};
-$('signupBtn').onclick=async()=>{
- $('loginErr').textContent='';
- const email=$('email').value.trim(),password=$('pass').value;
- if(!email||!password){$('loginErr').textContent='Enter your email and password to create an account.';return}
- $('signupBtn').disabled=true;
- const{data,error}=await sb.auth.signUp({email,password});
- $('signupBtn').disabled=false;
- if(error){$('loginErr').textContent=error.message;return}
- if(data.session){await showFor(data.session);return}
- $('loginErr').textContent='Account request submitted. Check your email for the confirmation link, then return here to log in.';
-};
-$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
-$('logout').onclick=()=>sb.auth.signOut();
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
-const NUM=['lots','entry','stop_loss','take_profit','exit_price','gross','fees','pnl'];
-function localExchangeKey(){return 'tradess-delta-imports-v1-'+(user?.id||'local')}
-function readLocalExchangeRows(){try{const v=JSON.parse(localStorage.getItem(localExchangeKey())||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
-function writeLocalExchangeRows(rows){localStorage.setItem(localExchangeKey(),JSON.stringify(rows))}
-async function load(){
- const[a,b,c,d]=await Promise.all([sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('cashflow').select('*').order('flow_date',{ascending:false}),sb.from('notes').select('*').order('note_date',{ascending:false}),sb.from('settings').select('data').maybeSingle()]);
- const er=a.error||b.error||c.error||d.error;if(er)toast('Load error: '+er.message+' (check import-table permissions)');
- S.x=readLocalExchangeRows();S.c=b.data||[];S.n=c.data||[];
- const sd=d.data?.data||{};S.s={...DEF,...sd,instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,plan:{...DEF.plan,...(sd.plan||{})},importedScreenshots:{...(sd.importedScreenshots||{})}};
- const manualTrades=(a.data||[]).map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t});const importedTrades=makeImportedTrades().map(t=>({...t,image_path:S.s.importedScreenshots[String(t.id)]||null}));S.t=[...manualTrades,...importedTrades];
- urls={};const paths=S.t.map(t=>t.image_path).filter(Boolean);
- if(paths.length){const{data:sg}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(sg||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}
- render()}
-async function saveSet(){const{error}=await sb.from('settings').upsert({user_id:user.id,data:S.s},{onConflict:'user_id'});toast(error?'Could not save: '+error.message:'Saved')}
-async function renameTrade(id){
- const trade=S.t.find(t=>String(t.id)===String(id));if(!trade)return;
- const names=S.s.tradeNames||(S.s.tradeNames={});
- const current=names[String(id)]||trade.strategy||'';
- const next=prompt('Enter a name for this trade:',current);
- if(next===null)return;
- const name=next.trim();
- if(!name)return toast('Trade name cannot be empty');
- names[String(id)]=name;
- const{error}=await sb.from('settings').upsert({user_id:user.id,data:S.s},{onConflict:'user_id'});
- if(error){delete names[String(id)];return toast('Could not save trade name: '+error.message)}
- toast('Trade renamed');render();
-}
-function setP(el){const k=el.dataset.p;S.s.plan[k]=el.type==='number'?Number(el.value):el.value;saveSet().then(render)}
-function setS(el){const k=el.dataset.s;S.s[k]=k==='strategies'?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.type==='number'?Number(el.value):el.value;saveSet().then(render)}
-async function addC(){const a=+$('cA').value;if(!a)return toast('Enter an amount');const o={flow_date:$('cD').value||today(),type:$('cT').value,amount:a,note:$('cN').value.trim()};const{error}=ec?await sb.from('cashflow').update(o).eq('id',ec.id):await sb.from('cashflow').insert(o);if(error)return toast(error.message);ec=null;toast('Saved');load()}
-async function addN(){const t=$('nT').value.trim();if(!t)return toast('Write a note first');const o={note_date:$('nD').value||today(),category:$('nC').value,note:t};const{error}=en?await sb.from('notes').update(o).eq('id',en.id):await sb.from('notes').insert(o);if(error)return toast(error.message);en=null;toast('Saved');load()}
-function editRow(k,id){if(k==='c')ec=S.c.find(x=>x.id===id);else en=S.n.find(x=>x.id===id);render();window.scrollTo(0,0)}
-async function delRow(tb,id){if(!confirm('Delete this entry?'))return;const{error}=await sb.from(tb).delete().eq('id',id);if(error)return toast(error.message);load()}
-
-/* ---------- screenshots + trade modal ---------- */
-async function compress(file){try{const b=await createImageBitmap(file),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||file),'image/jpeg',.85))}catch(e){return file}}
-async function attachImportedScreenshot(tradeId,file){
- if(!file||!file.type.startsWith('image/'))return;
- const trade=S.t.find(t=>t.is_imported&&String(t.id)===String(tradeId));if(!trade)return;
- const input=$('import-shot-'+tradeId);if(input)input.disabled=true;
- try{
-  const blob=await compress(file),path=user.id+'/imported-'+exchangeRowHash('trade_screenshot',tradeId)+'-'+crypto.randomUUID()+'.jpg';
-  const up=await sb.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg',upsert:false});
-  if(up.error)throw up.error;
-  const map={...(S.s.importedScreenshots||{}),[String(tradeId)]:path},next={...S.s,importedScreenshots:map};
-  const saved=await sb.from('settings').upsert({user_id:user.id,data:next},{onConflict:'user_id'});
-  if(saved.error){await sb.storage.from(BUCKET).remove([path]);throw saved.error}
-  const old=trade.image_path;S.s=next;if(old)await sb.storage.from(BUCKET).remove([old]);
-  toast('Screenshot saved to imported trade');await load();
- }catch(e){toast('Screenshot could not be saved: '+(e.message||e))}
- finally{if(input)input.disabled=false}
-}
-function addFiles(fs){const im=[...fs].filter(x=>x.type.startsWith('image/'));if(!im.length)return;queue.push(...im);if(!$('modal').classList.contains('open'))nextQ()}
-async function nextQ(){const x=queue.shift();if(!x){closeModal();return}openModal(null,await compress(x))}
-document.addEventListener('paste',e=>{if(!user||tab!=='Trades')return;const fs=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile());if(fs.length)addFiles(fs)});
-const MI=['mDate','mStrat','mDir','mLots','mEntry','mSL','mTP','mExit','mGross','mFees','mFunding','mNotes'];
-function openModal(t,blob){cur={trade:t,blob};const x=t||{};
- $('mStrat').innerHTML=S.s.strategies.map(s=>`<option>${esc(s)}</option>`).join('');
- const src=t?urls[t.image_path]:blob?URL.createObjectURL(blob):'';$('mImg').hidden=!src;$('mImg').src=src||'';$('mFile').value='';
- $('mDate').value=x.trade_date||today();$('mStrat').value=x.strategy||S.s.strategies[0]||'';$('mDir').value=x.side==='Sell'||x.side==='Short'?'Sell':'Buy';
- [['mLots','lots'],['mEntry','entry'],['mSL','stop_loss'],['mTP','take_profit'],['mExit','exit_price'],['mGross','gross']].forEach(([i,k])=>$(i).value=x[k]!=null?x[k]:'');
- $('mFees').value=x.fees||0;$('mFunding').value=x.funding||0;$('mNotes').value=x.notes||'';$('mErr').textContent='';$('mDel').style.visibility=t?'visible':'hidden';$('modal').classList.add('open');calc()}
-function closeModal(){$('modal').classList.remove('open');cur=null}
-const gv=i=>$(i).value===''?null:Number($(i).value);
-function autoGross(o){if(!(o.lots>0)||!(o.entry>0)||!(o.exit_price>0))return null;const move=o.side==='Sell'?o.entry-o.exit_price:o.exit_price-o.entry;return move*o.lots*XAUT_LOT_SIZE*USD_INR}
-function marginInfo(o){if(!(o.lots>0)||!(o.entry>0))return null;const notional=o.entry*o.lots*XAUT_LOT_SIZE*USD_INR,margin=notional/LEVERAGE;return{notional,margin}}
-function form(){const o={trade_date:$('mDate').value||today(),strategy:$('mStrat').value,side:$('mDir').value,lots:gv('mLots'),entry:gv('mEntry'),stop_loss:gv('mSL'),take_profit:gv('mTP'),exit_price:gv('mExit'),fees:Math.abs(gv('mFees')||0),funding:gv('mFunding')||0,notes:$('mNotes').value.trim(),symbol:'XAUTUSD'};o.gross=autoGross(o);return o}
-function calc(){const o=form(),r=risk(o),p=rr(o),k=R(o),mi=marginInfo(o),move=o.entry!=null&&o.exit_price!=null?Math.abs(o.entry-o.exit_price):null,pips=move==null?null:move/XAUT_TICK,slPips=o.entry!=null&&o.stop_loss!=null?Math.abs(o.entry-o.stop_loss)/XAUT_TICK:null,tpPips=o.entry!=null&&o.take_profit!=null?Math.abs(o.take_profit-o.entry)/XAUT_TICK:null;$('mGross').value=o.gross==null?'':o.gross.toFixed(2);const pl=o.gross==null?'Enter lots, entry and exit prices to calculate Gross P/L automatically.':`Gross P/L <b>${f(o.gross)}</b> | Fees <b>−${f(o.fees)}</b> | Funding <b>${f(o.funding)}</b> | Net P/L <b>${f(net(o))}</b> | Risk ${r!=null?f(r):'-'} | Move <b>${pips!=null?pips.toFixed(0)+' pips':'-'}</b> | SL ${slPips!=null?slPips.toFixed(0)+' pips':'-'} | TP ${tpPips!=null?tpPips.toFixed(0)+' pips':'-'} | Planned RR ${p!=null?'1:'+p.toFixed(1):'-'} | Result ${k!=null?k.toFixed(2)+'R':'-'} | <b class="${out(o)}">${out(o)}</b>`;const mg=mi?`<br>Position value: <b>${f(mi.notional)}</b> | Estimated margin at 100×: <b>${f(mi.margin)}</b>`:'';$('mCalc').innerHTML=pl+mg}
-MI.forEach(i=>$(i).addEventListener('input',calc));
-$('mFile').onchange=async e=>{const x=e.target.files[0];if(!x||!cur)return;cur.blob=await compress(x);$('mImg').src=URL.createObjectURL(cur.blob);$('mImg').hidden=false};
-$('mCancel').onclick=()=>{if(cur&&!cur.trade&&queue.length)nextQ();else{queue=[];closeModal()}};
-$('mSave').onclick=async()=>{if(!cur)return;const o=form();if(o.gross==null){$('mErr').textContent='Enter valid Lots, Entry price and Exit price. Gross P/L is calculated automatically.';return}
- $('mSave').disabled=true;$('mErr').textContent='';o.pnl=net(o);o.result=out(o);const old=cur.trade?.image_path;
- try{let np=null;if(cur.blob){np=user.id+'/'+crypto.randomUUID()+'.jpg';const up=await sb.storage.from(BUCKET).upload(np,cur.blob,{contentType:'image/jpeg'});if(up.error)throw up.error;o.image_path=np}
-  const r=cur.trade?await sb.from('trades').update(o).eq('id',cur.trade.id):await sb.from('trades').insert(o);
-  if(r.error){if(np)await sb.storage.from(BUCKET).remove([np]);throw r.error}
-  if(np&&old)await sb.storage.from(BUCKET).remove([old]);
-  const more=!cur.trade&&queue.length;toast('Saved');await load();if(more){nextQ()}else closeModal()
- }catch(e){$('mErr').textContent='Could not save: '+(e.message||e)}
- $('mSave').disabled=false};
-$('mDel').onclick=async()=>{if(!cur||!cur.trade||!confirm('Delete this trade and its screenshot?'))return;const t=cur.trade,{error}=await sb.from('trades').delete().eq('id',t.id);if(error){$('mErr').textContent=error.message;return}if(t.image_path)await sb.storage.from(BUCKET).remove([t.image_path]);closeModal();toast('Deleted');load()};
-
-/* Delta Exchange dual-file raw import staging. Original CSV values are preserved; no P&L is inferred. */
-let deltaFillFile=null,deltaAssetFile=null,deltaFillRows=[],deltaAssetRows=[];
-function openDeltaImport(){
- const old=document.getElementById('deltaImportModal');if(old)old.remove();
- const el=document.createElement('div');el.id='deltaImportModal';el.className='modal open';
- el.innerHTML='<div class="panel" style="max-width:820px"><div class="row"><h2>Import Delta Exchange data</h2><button type="button" onclick="closeDeltaImport()">Close</button></div><p class="muted">Upload both original CSV exports. Their rows are kept in this browser and displayed without recalculating or altering exchange values.</p><label>1. Fill History CSV</label><input id="deltaFillCsv" type="file" accept=".csv,text/csv"><div id="deltaFillInfo" class="calc">No Fill History selected.</div><label>2. Asset History CSV</label><input id="deltaAssetCsv" type="file" accept=".csv,text/csv"><div id="deltaAssetInfo" class="calc">No Asset History selected.</div><div id="deltaImportStatus" class="calc">Choose both files to preview.</div><div id="deltaImportPreview" class="scroll"></div><div class="actions"><button id="deltaImportSave" class="primary" type="button" disabled onclick="saveDeltaImport()">Import both files</button></div></div>';
- document.body.appendChild(el);deltaFillFile=null;deltaAssetFile=null;deltaFillRows=[];deltaAssetRows=[];
- document.getElementById('deltaFillCsv').addEventListener('change',e=>readExchangeFile(e.target.files&&e.target.files[0],'fill'));
- document.getElementById('deltaAssetCsv').addEventListener('change',e=>readExchangeFile(e.target.files&&e.target.files[0],'asset'));
-}
-function closeDeltaImport(){const el=document.getElementById('deltaImportModal');if(el)el.remove();deltaFillFile=null;deltaAssetFile=null;deltaFillRows=[];deltaAssetRows=[]}
-function parseExchangeCSV(source){
- const rows=[];let row=[],cell='',quoted=false;
- for(let i=0;i<source.length;i++){const ch=source[i];
-  if(quoted){if(ch==='"'&&source[i+1]==='"'){cell+='"';i++}else if(ch==='"')quoted=false;else cell+=ch}
-  else if(ch==='"')quoted=true;else if(ch===','){row.push(cell);cell=''}
-  else if(ch==='\n'){row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}
-  else if(ch!=='\r')cell+=ch;
- }
- row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
- if(rows.length<2)throw new Error('CSV has no data rows.');
- const headers=rows.shift().map((h,i)=>(i===0?h.replace(/^\uFEFF/,''):h).trim());
- if(headers.some(h=>!h))throw new Error('CSV contains an empty column heading.');
- if(new Set(headers.map(h=>h.toLowerCase())).size!==headers.length)throw new Error('CSV contains duplicate column headings.');
- return rows.map((r,i)=>{const obj={};headers.forEach((h,j)=>obj[h]=r[j]??'');obj.__source_row_number=i+2;return obj});
-}
-async function readExchangeFile(file,kind){
- if(!file)return;
- try{
-  const rows=parseExchangeCSV(await file.text());
-  if(kind==='fill'){deltaFillFile=file;deltaFillRows=rows;document.getElementById('deltaFillInfo').textContent=file.name+' · '+rows.length+' data rows · '+Object.keys(rows[0]).filter(k=>k!=='__source_row_number').length+' columns'}
-  else{deltaAssetFile=file;deltaAssetRows=rows;document.getElementById('deltaAssetInfo').textContent=file.name+' · '+rows.length+' data rows · '+Object.keys(rows[0]).filter(k=>k!=='__source_row_number').length+' columns'}
-  renderDeltaImportPreview();
- }catch(err){
-  if(kind==='fill'){deltaFillFile=null;deltaFillRows=[];document.getElementById('deltaFillInfo').textContent='CSV error: '+err.message}
-  else{deltaAssetFile=null;deltaAssetRows=[];document.getElementById('deltaAssetInfo').textContent='CSV error: '+err.message}
-  renderDeltaImportPreview();
- }
-}
-function exchangeRowHash(source,row){
- const s=source+'|'+JSON.stringify(row);let h=2166136261;
- for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
- return (h>>>0).toString(16).padStart(8,'0');
-}
-function renderDeltaImportPreview(){
- const status=document.getElementById('deltaImportStatus'),preview=document.getElementById('deltaImportPreview'),save=document.getElementById('deltaImportSave');if(!status||!preview||!save)return;
- const ready=!!deltaFillFile&&!!deltaAssetFile;
- status.textContent=ready?'Ready to import into this website '+deltaFillRows.length+' Fill History rows and '+deltaAssetRows.length+' Asset History rows. Original records will be kept on this device.':'Select both CSV files to continue.';
- const sample=(label,rows)=>rows.length?'<h3>'+label+' · '+rows.length+' rows</h3><p class="muted">Detected columns: '+esc(Object.keys(rows[0]).filter(k=>k!=='__source_row_number').join(' · '))+'</p><table class="tbl"><tr>'+Object.keys(rows[0]).filter(k=>k!=='__source_row_number').slice(0,6).map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,3).map(r=>'<tr>'+Object.keys(r).filter(k=>k!=='__source_row_number').slice(0,6).map(k=>'<td>'+esc(String(r[k]??''))+'</td>').join('')+'</tr>').join('')+'</table>':'';
- preview.innerHTML=sample('Fill History',deltaFillRows)+sample('Asset History',deltaAssetRows);
- save.disabled=!ready;
-}
-async function saveDeltaImport(){
- if(!deltaFillFile||!deltaAssetFile)return;
- const save=document.getElementById('deltaImportSave');save.disabled=true;save.textContent='Adding to website…';
- const status=document.getElementById('deltaImportStatus');
- try{
-  const existing=readLocalExchangeRows(),seen=new Set(existing.map(x=>x.source+'|'+x.row_hash)),add=[];
-  for(const [source,rows] of [['fill_history',deltaFillRows],['asset_history',deltaAssetRows]]){
-   for(const row of rows){
-    const clean=Object.fromEntries(Object.entries(row).filter(([k])=>k!=='__source_row_number')),hash=exchangeRowHash(source,clean),key=source+'|'+hash;
-    if(seen.has(key))continue;
-    seen.add(key);add.push({source,row_number:row.__source_row_number,row_data:clean,row_hash:hash,filename:source==='fill_history'?deltaFillFile.name:deltaAssetFile.name,imported_at:new Date().toISOString()});
-   }
-  }
-  const combined=[...existing,...add];
-  writeLocalExchangeRows(combined);
-  S.x=combined;
-  toast(add.length+' new exchange rows added. Completed trades are updated automatically.');closeDeltaImport();await load();
- }catch(err){
-  status.textContent='Could not save in this browser: '+(err.message||String(err))+' · Check available device storage and retry.';
-  save.disabled=false;save.textContent='Retry import';
- }
-}
-// ---- Live XAUTUSD market chart ----
-let liveResolution='5m',liveChart=null,liveCandleSeries=null,liveVolumeSeries=null,liveChartSocket=null,liveReconnectTimer=null,liveResizeObserver=null,liveChartActive=false,liveLastCandle=null,liveTradeOverlay=null,liveOverlayFrame=0,liveCandleRows=[],liveVolumeRows=[],liveOlderLoading=false,liveHasOlder=true,liveOlderArmed=false,liveHistoryRequest=0;
-const LIVE_WS='wss://public-socket.india.delta.exchange',LIVE_REST='https://api.india.delta.exchange/v2/history/candles';
-const LIVE_SECONDS={'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'12h':43200,'1d':86400};
-function liveSetStatus(s,ok){const el=$('liveStatus'),dot=$('liveDot');if(el)el.textContent=s;if(dot)dot.classList.toggle('on',!!ok)}
-function liveTheme(){const dark=document.documentElement.getAttribute('data-theme')==='dark';return{background:dark?'#111720':'#ffffff',text:dark?'#cbd5e1':'#334155',grid:dark?'#202a36':'#edf0f4',border:dark?'#303b49':'#e2e8f0'}}
-function stopLiveChart(){liveChartActive=false;cancelAnimationFrame(liveOverlayFrame);clearTimeout(liveReconnectTimer);if(liveTradeOverlay){liveTradeOverlay.remove();liveTradeOverlay=null;}liveReconnectTimer=null;if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}if(liveResizeObserver){liveResizeObserver.disconnect();liveResizeObserver=null}if(liveChart){try{liveChart.remove()}catch(e){}liveChart=null}liveCandleSeries=null;liveVolumeSeries=null;liveLastCandle=null;liveCandleRows=[];liveVolumeRows=[];liveOlderLoading=false;liveHasOlder=true;liveOlderArmed=false;liveHistoryRequest++}
-
-function liveTradeDirection(t){if(t.direction==='Long'||t.direction==='Short')return t.direction;return t.side==='Sell'?'Short':'Long'}
-function liveTradeTimestamp(t){
- const raw=t.trade_time||t.entry_time||t.trade_date||'';
- const n=Date.parse(String(raw));return Number.isFinite(n)?Math.floor(n/1000):NaN;
-}
-function scheduleLiveTradeOverlay(){if(!liveChartActive)return;cancelAnimationFrame(liveOverlayFrame);liveOverlayFrame=requestAnimationFrame(drawLiveTradeOverlay)}
-function drawLiveTradeOverlay(){}
-function initLiveChart(){
- stopLiveChart();liveChartActive=true;const host=$('liveChartCanvas');if(!host)return;
- if(!window.LightweightCharts){$('liveChartError').textContent='Chart library could not load. Check your internet connection and refresh.';liveSetStatus('Chart unavailable',false);return}
- const th=liveTheme(),width=Math.max(300,host.clientWidth||window.innerWidth-40);host.style.position='relative';
- liveChart=LightweightCharts.createChart(host,{width:width,height:host.clientHeight||500,layout:{background:{type:'solid',color:th.background},textColor:th.text},grid:{vertLines:{color:th.grid},horzLines:{color:th.grid}},rightPriceScale:{borderColor:th.border},timeScale:{borderColor:th.border,timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},handleScroll:true,handleScale:true});
- liveCandleSeries=liveChart.addCandlestickSeries({upColor:'#16a36a',downColor:'#e05260',borderUpColor:'#16a36a',borderDownColor:'#e05260',wickUpColor:'#16a36a',wickDownColor:'#e05260',priceLineVisible:true});
- liveVolumeSeries=liveChart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',scaleMargins:{top:0.84,bottom:0}});
- liveChart.priceScale('volume').applyOptions({scaleMargins:{top:0.84,bottom:0},visible:false});
- if(window.ResizeObserver){liveResizeObserver=new ResizeObserver(entries=>{if(liveChart&&entries[0]){liveChart.applyOptions({width:Math.max(300,Math.floor(entries[0].contentRect.width))});scheduleLiveTradeOverlay()}});liveResizeObserver.observe(host)}
- liveChart.timeScale().subscribeVisibleLogicalRangeChange(range=>{scheduleLiveTradeOverlay();if(liveOlderArmed&&range&&range.from<90)loadOlderLiveCandles()});
- const controls=$('liveTimeframes');if(controls)controls.onclick=e=>{const b=e.target.closest('[data-live-tf]');if(!b)return;liveResolution=b.dataset.liveTf;controls.querySelectorAll('[data-live-tf]').forEach(x=>x.classList.toggle('active',x===b));loadLiveCandles()};
- loadLiveCandles();
-}
-async function fetchLiveCandleWindow(start,end){
- const url=LIVE_REST+'?resolution='+encodeURIComponent(liveResolution)+'&symbol=XAUTUSD&start='+Math.floor(start)+'&end='+Math.floor(end);
- const res=await fetch(url,{headers:{Accept:'application/json'}});
- if(!res.ok)throw Error('Historical candle request failed ('+res.status+')');
- const json=await res.json();if(!json.success||!Array.isArray(json.result))throw Error(json.error?.message||'No candle data returned for XAUTUSD');
- const candles=json.result.map(x=>({time:Number(x.time),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close)})).filter(x=>[x.time,x.open,x.high,x.low,x.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time);
- const volumes=json.result.map(x=>({time:Number(x.time),value:Number(x.volume)||0,color:Number(x.close)>=Number(x.open)?'rgba(22,163,106,.35)':'rgba(224,82,96,.35)'})).filter(x=>Number.isFinite(x.time)).sort((a,b)=>a.time-b.time);
- return{candles,volumes,count:json.result.length};
-}
-async function loadTradeHistoryForOverlays(requestId){
- const tradeTimes=(S.t||[]).filter(t=>String(t.symbol||'XAUTUSD').toUpperCase()==='XAUTUSD'&&Number(t.entry)>0).map(liveTradeTimestamp).filter(Number.isFinite);
- if(!tradeTimes.length||!liveCandleRows.length)return;
- const earliest=Math.min(...tradeTimes),step=LIVE_SECONDS[liveResolution]||300;
- let pages=0;
- while(liveCandleRows.length&&liveCandleRows[0].time>earliest&&pages<24){
-  if(!liveChartActive||requestId!==liveHistoryRequest)return;
-  const end=liveCandleRows[0].time-1,start=end-step*2000;
-  const data=await fetchLiveCandleWindow(start,end);
-  if(!liveChartActive||requestId!==liveHistoryRequest)return;
-  const first=liveCandleRows[0].time,known=new Set(liveCandleRows.map(c=>c.time));
-  const older=data.candles.filter(c=>c.time<first&&!known.has(c.time));
-  if(!older.length)break;
-  liveCandleRows=older.concat(liveCandleRows);
-  const volumeKnown=new Set(liveVolumeRows.map(v=>v.time));
-  liveVolumeRows=data.volumes.filter(v=>v.time<first&&!volumeKnown.has(v.time)).concat(liveVolumeRows);
-  liveCandleSeries.setData(liveCandleRows);liveVolumeSeries.setData(liveVolumeRows);
-  pages++;if(data.count<2000)break;
- }
- if(liveChartActive&&requestId===liveHistoryRequest){
-  liveChart.timeScale().fitContent();
-  scheduleLiveTradeOverlay();
- }
-}
-async function loadLiveCandles(){
- if(!liveChartActive||!liveChart)return;clearTimeout(liveReconnectTimer);
- const requestId=++liveHistoryRequest;liveOlderLoading=false;liveHasOlder=true;liveOlderArmed=false;
- if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}
- const err=$('liveChartError');if(err)err.textContent='Loading '+liveResolution+' candles…';
- liveSetStatus('Loading market data…',false);
- try{
-  const now=Math.floor(Date.now()/1000),span=LIVE_SECONDS[liveResolution]*1800;
-  const data=await fetchLiveCandleWindow(now-span,now);
-  if(!liveChartActive||requestId!==liveHistoryRequest)return;
-  if(!data.candles.length)throw Error('No historical XAUTUSD candles available for this timeframe.');
-  liveCandleRows=data.candles;liveVolumeRows=data.volumes;
-  liveCandleSeries.setData(liveCandleRows);liveVolumeSeries.setData(liveVolumeRows);
-  liveLastCandle=liveCandleRows[liveCandleRows.length-1];liveChart.timeScale().fitContent();
-  liveUpdateReadout(liveLastCandle);scheduleLiveTradeOverlay();
-  if(!liveChartActive||requestId!==liveHistoryRequest)return;
-  liveLastCandle=liveCandleRows[liveCandleRows.length-1]||liveLastCandle;
-  liveUpdateReadout(liveLastCandle);scheduleLiveTradeOverlay();
-  if(err)err.textContent='Live XAUTUSD market data · Scroll left to load older candles.';
-  setTimeout(()=>{if(liveChartActive&&requestId===liveHistoryRequest)liveOlderArmed=true},450);
-  connectLiveSocket();
- }catch(e){if(requestId!==liveHistoryRequest)return;if(err)err.textContent='Chart error: '+e.message;liveSetStatus('Connection error',false)}
-}
-async function loadOlderLiveCandles(){
- if(!liveChartActive||!liveChart||liveOlderLoading||!liveHasOlder||!liveCandleRows.length)return;
- liveOlderLoading=true;const requestId=liveHistoryRequest,step=LIVE_SECONDS[liveResolution]||300;
- const oldFirst=liveCandleRows[0].time,oldRange=liveChart.timeScale().getVisibleLogicalRange();
- const end=oldFirst-1,start=end-step*2000,err=$('liveChartError');
- if(err)err.textContent='Loading older '+liveResolution+' candles…';
- try{
-  const data=await fetchLiveCandleWindow(start,end);
-  if(!liveChartActive||requestId!==liveHistoryRequest)return;
-  const known=new Set(liveCandleRows.map(x=>x.time));
-  const older=data.candles.filter(x=>x.time<oldFirst&&!known.has(x.time));
-  if(!older.length){liveHasOlder=false;if(err)err.textContent='No more historical candles are available from Delta Exchange for this timeframe.';return}
-  const added=older.length;liveCandleRows=older.concat(liveCandleRows);
-  const volumeKnown=new Set(liveVolumeRows.map(x=>x.time));
-  liveVolumeRows=data.volumes.filter(x=>x.time<oldFirst&&!volumeKnown.has(x.time)).concat(liveVolumeRows);
-  liveCandleSeries.setData(liveCandleRows);liveVolumeSeries.setData(liveVolumeRows);
-  if(oldRange)liveChart.timeScale().setVisibleLogicalRange({from:oldRange.from+added,to:oldRange.to+added});
-  liveHasOlder=data.count>=2000;
-  if(err)err.textContent=liveHasOlder?'More history is available — keep scrolling left.':'Loaded all historical candles Delta returned for this timeframe.';
-  scheduleLiveTradeOverlay();
- }catch(e){if(err)err.textContent='Could not load older candles: '+e.message+' · Scroll left to retry.'}
- finally{if(requestId===liveHistoryRequest)liveOlderLoading=false}
-}
-function liveUpdateReadout(c){if(!c)return;const p=$('livePrice'),o=$('liveOhlc');if(p)p.textContent=c.close.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});if(o)o.textContent='O '+c.open.toFixed(2)+'   H '+c.high.toFixed(2)+'   L '+c.low.toFixed(2)+'   C '+c.close.toFixed(2)}
-function connectLiveSocket(){
- if(!liveChartActive)return;
- try{
-  const ws=new WebSocket(LIVE_WS);liveChartSocket=ws;
-  ws.onopen=()=>{if(ws!==liveChartSocket)return;ws.send(JSON.stringify({type:'subscribe',payload:{channels:[{name:'candlestick_'+liveResolution,symbols:['XAUTUSD']},{name:'ticker',symbols:['XAUTUSD']}]}}));liveSetStatus('LIVE · Delta feed connected',true)};
-  ws.onmessage=e=>{if(ws!==liveChartSocket)return;let msg;try{msg=JSON.parse(e.data)}catch(_){return}const d=msg.data||msg,items=Array.isArray(d)?d:[d];items.forEach(x=>{if(!x||!String(x.type||msg.type||'').startsWith('candlestick_'))return;const raw=Number(x.ts||x.time);if(!raw)return;const sec=raw>1e12?Math.floor(raw/1e6):Math.floor(raw),step=LIVE_SECONDS[liveResolution]||300,tm=Math.floor(sec/step)*step;const candle={time:tm,open:Number(x.o??x.open),high:Number(x.h??x.high),low:Number(x.l??x.low),close:Number(x.c??x.close)};if(![candle.open,candle.high,candle.low,candle.close].every(Number.isFinite))return;if(liveLastCandle&&tm<liveLastCandle.time)return;liveLastCandle=candle;liveCandleSeries.update(candle);scheduleLiveTradeOverlay();liveVolumeSeries.update({time:tm,value:Number(x.v??x.volume)||0,color:candle.close>=candle.open?'rgba(22,163,106,.35)':'rgba(224,82,96,.35)'});liveUpdateReadout(candle)})};
-  ws.onerror=()=>liveSetStatus('Feed interrupted · reconnecting',false);
-  ws.onclose=()=>{if(ws!==liveChartSocket||!liveChartActive)return;liveSetStatus('Reconnecting to Delta…',false);liveReconnectTimer=setTimeout(connectLiveSocket,4000)};
- }catch(e){liveSetStatus('WebSocket unavailable',false);liveReconnectTimer=setTimeout(connectLiveSocket,5000)}
-}
-function refreshLiveChart(){if(liveChartActive)loadLiveCandles()}
-
-</script>
-</body>
-</html>
-+Number(v).toLocaleString('en-US',{maximumFractionDigits:5});
+ const name=(S.s.tradeNames||{})[String(t.id)]||t.strategy||'Trade',image=urls[t.image_path]||'',n=net(t),k=risk(t),reward=rr(t),multiple=R(t);
+ const money=v=>v==null?'Not available':f(v),price=v=>v==null?'Not available':'$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:5});
  const field=(label,value)=>'<div class="trade-detail-field"><span>'+label+'</span><b>'+value+'</b></div>';
  const result=t.gross==null&&t.pnl==null?'P/L unavailable':out(t);
  let old=document.getElementById('tradeDetailsModal');if(old)old.remove();
