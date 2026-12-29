@@ -80,7 +80,8 @@ label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
     <input id="email" type="email" placeholder="Email" autocomplete="username">
     <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
     <button class="primary" id="loginBtn">Log in</button>
-    <p class="err" id="loginErr"></p>
+    <button id="signupBtn" type="button" style="width:100%;margin-top:8px">＋ Create account</button>
+    <p class="err" id="loginErr" aria-live="polite"></p>
   </div>
 </div>
 
@@ -237,6 +238,17 @@ async function showFor(session){user=session?session.user:null;$('login').hidden
 sb.auth.getSession().then(({data})=>showFor(data.session));
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')showFor(null)});
 $('loginBtn').onclick=async()=>{$('loginErr').textContent='';$('loginBtn').disabled=true;const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});$('loginBtn').disabled=false;if(error){$('loginErr').textContent=error.message;return}showFor(data.session)};
+$('signupBtn').onclick=async()=>{
+ $('loginErr').textContent='';
+ const email=$('email').value.trim(),password=$('pass').value;
+ if(!email||!password){$('loginErr').textContent='Enter your email and password to create an account.';return}
+ $('signupBtn').disabled=true;
+ const{data,error}=await sb.auth.signUp({email,password});
+ $('signupBtn').disabled=false;
+ if(error){$('loginErr').textContent=error.message;return}
+ if(data.session){await showFor(data.session);return}
+ $('loginErr').textContent='Account request submitted. Check your email for the confirmation link, then return here to log in.';
+};
 $('pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 $('logout').onclick=()=>sb.auth.signOut();
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
