@@ -681,7 +681,7 @@ function makeImportedTrades(){
    const fillIds=[...openIds,String(r['Fill ID']||'')].filter(Boolean),identity=fillIds.join('|')||String(fill.row);
    const id='delta-'+exchangeRowHash('completed_trade',identity);
    const side=sign>0?'Sell':'Buy',netPnl=gross==null?null:gross+funding;
-   created.push({id,is_imported:true,symbol:'XAUTUSD',trade_date:new Date(t).toISOString().slice(0,10),side,strategy:'Delta import',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees:0,funding,pnl:netPnl,result:netPnl==null?'Imported':netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')+(gross==null?' · Realised cash-flow row not matched; P/L unavailable.':' · Fees are not estimated.')});
+   created.push({id,is_imported:true,symbol:'XAUTUSD',trade_date:new Date(openTime).toISOString().slice(0,10),trade_time:new Date(openTime).toISOString(),close_time:new Date(t).toISOString(),side,strategy:'Delta import',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees:0,funding,pnl:netPnl,result:netPnl==null?'Imported':netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')+(gross==null?' · Realised cash-flow row not matched; P/L unavailable.':' · Fees are not estimated.')});
   }
   if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||'')});
  }
@@ -888,27 +888,40 @@ function liveTheme(){const dark=document.documentElement.getAttribute('data-them
 function stopLiveChart(){liveChartActive=false;cancelAnimationFrame(liveOverlayFrame);clearTimeout(liveReconnectTimer);if(liveTradeOverlay){liveTradeOverlay.remove();liveTradeOverlay=null;}liveReconnectTimer=null;if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}if(liveResizeObserver){liveResizeObserver.disconnect();liveResizeObserver=null}if(liveChart){try{liveChart.remove()}catch(e){}liveChart=null}liveCandleSeries=null;liveVolumeSeries=null;liveLastCandle=null;liveCandleRows=[];liveVolumeRows=[];liveOlderLoading=false;liveHasOlder=true;liveOlderArmed=false;liveHistoryRequest++}
 
 function liveTradeDirection(t){if(t.is_imported)return t.side==='Sell'?'Long':'Short';return t.side==='Sell'?'Short':'Long'}
-function liveTradeTime(t){const s=String(t.trade_date||'').slice(0,10),m=s.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);return m?{year:+m[1],month:+m[2],day:+m[3]}:null}
+function liveTradeTimestamp(t){
+ const raw=t.trade_time||t.entry_time||t.trade_date||'';
+ const n=Date.parse(String(raw));return Number.isFinite(n)?Math.floor(n/1000):NaN;
+}
 function scheduleLiveTradeOverlay(){if(!liveChartActive)return;cancelAnimationFrame(liveOverlayFrame);liveOverlayFrame=requestAnimationFrame(drawLiveTradeOverlay)}
 function drawLiveTradeOverlay(){
  if(!liveChartActive||!liveChart||!liveCandleSeries||!liveTradeOverlay)return;
  const host=$('liveChartCanvas'),w=host.clientWidth,h=host.clientHeight,ts=liveChart.timeScale();
  liveTradeOverlay.style.width=w+'px';liveTradeOverlay.style.height=h+'px';liveTradeOverlay.innerHTML='';
  const step=LIVE_SECONDS[liveResolution]||300,barWidth=Math.max(8,Math.min(24,Math.round((w/90)||12)));
- const trades=(S.t||[]).filter(t=>String(t.symbol||'XAUTUSD').toUpperCase()==='XAUTUSD'&&Number(t.entry)>0&&liveTradeTime(t)).sort((a,b)=>String(a.trade_date).localeCompare(String(b.trade_date)));
+ const trades=(S.t||[]).filter(t=>String(t.symbol||'XAUTUSD').toUpperCase()==='XAUTUSD'&&Number(t.entry)>0&&Number.isFinite(liveTradeTimestamp(t))).sort((a,b)=>liveTradeTimestamp(a)-liveTradeTimestamp(b));
  trades.forEach(t=>{
-  const day=liveTradeTime(t),dayStart=Date.UTC(day.year,day.month-1,day.day)/1000,anchor=liveCandleRows.find(c=>c.time>=dayStart&&c.time<dayStart+86400)||liveCandleRows.reduce((best,c)=>!best||Math.abs(c.time-dayStart)<Math.abs(best.time-dayStart)?c:best,null);if(!anchor||Math.abs(anchor.time-dayStart)>86400)return;const start=ts.timeToCoordinate(anchor.time);if(start==null)return;
-  const end=ts.timeToCoordinate({year:day.year,month:day.month,day:day.day});if(end==null)return;
-  const x1=Math.max(0,Math.min(w-2,start)),x2=Math.min(w,Math.max(start+barWidth*7,start+barWidth));
+  const entryTime=liveTradeTimestamp(t),dayStart=Math.floor(entryTime/86400)*86400;
+  let anchor=liveCandleRows.find(c=>c.time<=entryTime&&c.time+step>entryTime);
+  if(!anchor)anchor=liveCandleRows.find(c=>c.time>=dayStart&&c.time<dayStart+86400);
+  if(!anchor)return;
+  const start=ts.timeToCoordinate(anchor.time);if(start==null)return;
+  const exitTime=Date.parse(String(t.close_time||''))/1000;
+  let finish=null;
+  if(Number.isFinite(exitTime)&&exitTime>0){
+   const exitCandle=liveCandleRows.find(c=>c.time<=exitTime&&c.time+step>exitTime)||liveCandleRows.find(c=>c.time>=exitTime);
+   if(exitCandle)finish=ts.timeToCoordinate(exitCandle.time);
+  }
+  const x1=Math.max(0,Math.min(w-2,start));
+  const x2=Math.max(x1+barWidth*5,Math.min(w,finish==null?start+barWidth*10:finish+barWidth));
   if(x1>w||x2<0)return;
   const entry=Number(t.entry),sl=Number(t.stop_loss),tp=Number(t.take_profit),exit=Number(t.exit_price),dir=liveTradeDirection(t),long=dir==='Long';
   const yEntry=liveCandleSeries.priceToCoordinate(entry);if(yEntry==null)return;
   const box=(top,bottom,kind,label)=>{
    if(top==null||bottom==null)return;
-   const y=Math.max(0,Math.min(top,bottom)),height=Math.min(h,Math.max(top,bottom))-y;
-   if(height<1||y>h||y+height<0)return;
+   const y=Math.min(top,bottom),height=Math.max(2,Math.abs(bottom-top));
+   if(y>h||y+height<0)return;
    const el=document.createElement('div');el.className='live-trade-box '+kind;
-   el.style.left=x1+'px';el.style.top=y+'px';el.style.width=Math.max(18,x2-x1)+'px';el.style.height=height+'px';
+   el.style.left=x1+'px';el.style.top=Math.max(0,y)+'px';el.style.width=Math.max(24,x2-x1)+'px';el.style.height=Math.max(2,Math.min(h,y+height)-Math.max(0,y))+'px';
    const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=label;el.appendChild(tag);liveTradeOverlay.appendChild(el);
   };
   const ySL=Number.isFinite(sl)&&sl>0?liveCandleSeries.priceToCoordinate(sl):null;
@@ -916,14 +929,23 @@ function drawLiveTradeOverlay(){
   if(ySL!=null)box(yEntry,ySL,'risk','RISK · SL '+sl.toFixed(2));
   if(yTP!=null)box(yEntry,yTP,'reward','REWARD · TP '+tp.toFixed(2));
   const line=(y,kind,label)=>{
-   if(y==null||y<0||y>h)return;const el=document.createElement('div');el.className='live-trade-line '+kind;el.style.left=x1+'px';el.style.top=y+'px';el.style.width=Math.max(22,x2-x1)+'px';liveTradeOverlay.appendChild(el);
+   if(y==null||y<0||y>h)return;
+   const el=document.createElement('div');el.className='live-trade-line '+kind;el.style.left=x1+'px';el.style.top=y+'px';el.style.width=Math.max(24,x2-x1)+'px';liveTradeOverlay.appendChild(el);
    const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=label;tag.style.left=(x1+4)+'px';tag.style.top=Math.max(1,y-15)+'px';liveTradeOverlay.appendChild(tag);
   };
   line(yEntry,'entry',dir.toUpperCase()+' · ENTRY '+entry.toFixed(2));
-  if(Number.isFinite(exit)&&exit>0){const yExit=liveCandleSeries.priceToCoordinate(exit);line(yExit,'exit','EXIT '+exit.toFixed(2));if(ySL==null&&yTP==null&&yExit!=null)box(yEntry,yExit,(long?exit>=entry:exit<=entry)?'reward':'risk',t.result==='Imported'?'CLOSED TRADE':(t.result||'TRADE'))}
+  if(Number.isFinite(exit)&&exit>0){
+   const yExit=liveCandleSeries.priceToCoordinate(exit);
+   if(yExit!=null){
+    if(ySL==null&&yTP==null)box(yEntry,yExit,(long?exit>=entry:exit<=entry)?'reward':'risk',dir.toUpperCase()+' · CLOSED');
+    line(yExit,'exit','EXIT '+exit.toFixed(2));
+   }
+  }else if(ySL==null&&yTP==null){
+   const band=document.createElement('div');band.className='live-trade-box '+(long?'reward':'risk');band.style.left=x1+'px';band.style.top=Math.max(0,yEntry-9)+'px';band.style.width=Math.max(24,x2-x1)+'px';band.style.height='18px';
+   const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=dir.toUpperCase()+' · OPEN';band.appendChild(tag);liveTradeOverlay.appendChild(band);
+  }
  });
 }
-
 function initLiveChart(){
  stopLiveChart();liveChartActive=true;const host=$('liveChartCanvas');if(!host)return;
  if(!window.LightweightCharts){$('liveChartError').textContent='Chart library could not load. Check your internet connection and refresh.';liveSetStatus('Chart unavailable',false);return}
