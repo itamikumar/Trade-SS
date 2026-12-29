@@ -490,10 +490,10 @@ async function importDeltaCSV(file){
   if(!fills.length)throw new Error('No valid XAUTUSD fills were found.');
   fills.sort((a,b)=>a.time.localeCompare(b.time));
   const made=[],seen=new Set();
-  let pos=0,avg=0,entryFee=0,entryDate='',cycleQty=0,exitValue=0,exitFee=0,gross=0,cycleEntryFee=0,ids=[],posWasLong=true;
+  let pos=0,avg=0,entryFee=0,entryDate='',cycleQty=0,cycleEntryValue=0,exitValue=0,exitFee=0,gross=0,cycleEntryFee=0,ids=[],posWasLong=true;
   const commit=()=>{
    if(cycleQty>0){
-    const entry=avg,exit=exitValue/cycleQty,side=posWasLong?'Buy':'Sell',lots=cycleQty,fees=cycleEntryFee+exitFee,g=gross;
+    const entry=cycleEntryValue/cycleQty,exit=exitValue/cycleQty,side=posWasLong?'Buy':'Sell',lots=cycleQty,fees=cycleEntryFee+exitFee,g=gross;
     const key=[entryDate,side,lots.toFixed(8),entry.toFixed(8),exit.toFixed(8),g.toFixed(6)].join('|');
     const exists=S.t.some(t=>[t.trade_date,t.side,(+t.lots||0).toFixed(8),(+t.entry||0).toFixed(8),(+t.exit_price||0).toFixed(8),(+t.gross||0).toFixed(6)].join('|')===key);
     if(!seen.has(key)&&!exists){
@@ -501,7 +501,7 @@ async function importDeltaCSV(file){
      made.push({trade_date:entryDate,strategy:'Delta Import',side,lots,entry,stop_loss:null,take_profit:null,exit_price:exit,gross:g,fees,pnl:g-fees,result:g-fees>0?'Win':g-fees<0?'Loss':'BE',symbol:'XAUTUSD',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+ids.join(', ')});
     }
    }
-   cycleQty=0;exitValue=0;exitFee=0;gross=0;cycleEntryFee=0;ids=[];
+   cycleQty=0;cycleEntryValue=0;exitValue=0;exitFee=0;gross=0;cycleEntryFee=0;ids=[];
   };
   for(const x of fills){
    const dir=x.side==='buy'?1:-1;let q=x.qty,feeLeft=x.fee;
@@ -509,7 +509,7 @@ async function importDeltaCSV(file){
    if(Math.sign(pos)===dir){const old=Math.abs(pos),next=old+q;avg=(avg*old+x.price*q)/next;pos+=dir*q;entryFee+=feeLeft;continue}
    const closeQty=Math.min(Math.abs(pos),q),entryPart=entryFee*(closeQty/Math.abs(pos)),exitPart=feeLeft*(closeQty/q);
    if(cycleQty===0){posWasLong=pos>0;entryDate=entryDate||x.date;cycleEntryFee=0}
-   cycleEntryFee+=entryPart;cycleQty+=closeQty;exitValue+=x.price*closeQty;exitFee+=exitPart;
+   cycleEntryFee+=entryPart;cycleQty+=closeQty;cycleEntryValue+=avg*closeQty;exitValue+=x.price*closeQty;exitFee+=exitPart;
    gross+=(pos>0?x.price-avg:avg-x.price)*closeQty*XAUT_LOT_SIZE*USD_INR;
    ids.push(x.id);pos+=dir*closeQty;entryFee-=entryPart;feeLeft-=exitPart;q-=closeQty;
    if(Math.abs(pos)<1e-8){pos=0;commit();avg=0;entryFee=0;entryDate=''}
