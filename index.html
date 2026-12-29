@@ -323,6 +323,53 @@ button.primary{background:linear-gradient(135deg,#6486f5,#4164d8);border-color:#
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
+
+/* Fluid, native-feeling workspace interactions */
+#view.view-enter{animation:workspaceArrive .34s cubic-bezier(.2,.75,.25,1) both}
+#view.view-enter>.analytics-shell,
+#view.view-enter>.box,
+#view.view-enter>.live-shell,
+#view.view-enter>.kpis,
+#view.view-enter>.two,
+#view.view-enter>.grid{animation:contentArrive .38s cubic-bezier(.2,.75,.25,1) both}
+#view.view-enter>.analytics-shell>*{animation:contentArrive .42s cubic-bezier(.2,.75,.25,1) both}
+#view.view-enter>.analytics-shell>*:nth-child(2){animation-delay:25ms}
+#view.view-enter>.analytics-shell>*:nth-child(3){animation-delay:45ms}
+#view.view-enter>.analytics-shell>*:nth-child(4){animation-delay:65ms}
+#view.view-enter>.analytics-shell>*:nth-child(5){animation-delay:85ms}
+@keyframes workspaceArrive{from{opacity:.72}to{opacity:1}}
+@keyframes contentArrive{from{opacity:0;transform:translate3d(0,9px,0) scale(.996)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.tabs button{
+ position:relative;isolation:isolate;
+ transition:color .28s cubic-bezier(.2,.75,.25,1),background .28s cubic-bezier(.2,.75,.25,1),
+ border-color .28s ease,box-shadow .32s ease,transform .28s cubic-bezier(.2,.75,.25,1);
+}
+.tabs button.on{animation:tabSettle .32s cubic-bezier(.2,.75,.25,1) both}
+@keyframes tabSettle{0%{transform:scale(.96)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
+button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.drop,.theme-switch{
+ transition-property:color,background-color,border-color,box-shadow,transform,opacity;
+ transition-duration:.24s;
+ transition-timing-function:cubic-bezier(.2,.75,.25,1);
+}
+select,input,textarea{accent-color:var(--accent)}
+select:focus-visible,input:focus-visible,textarea:focus-visible{
+ box-shadow:0 0 0 4px var(--focus-ring);
+ transform:translateY(-1px);
+}
+button:active:not(:disabled),.tabs button:active:not(:disabled){
+ transform:scale(.965);
+}
+.card:active{transform:scale(.99)}
+.analytics-panel,.box,.kpi,.quant-metric{will-change:transform}
+.theme-switch button.active{animation:themePick .28s cubic-bezier(.2,.75,.25,1) both}
+@keyframes themePick{0%{transform:scale(.94)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ #view.view-enter,#view.view-enter>*,
+ #view.view-enter>.analytics-shell>*,
+ .tabs button.on,.theme-switch button.active{animation:none!important}
+ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.drop,.theme-switch,.tabs button{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -581,7 +628,12 @@ function grid(){const k=q.toLowerCase(),a=S.t.filter(t=>(!fo||out(t)===fo)&&(!k|
 function render(){
  $('tabs').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
  $('per').style.display=PER.includes(tab)?'flex':'none';$('pY').value=Y;$('pM').value=M;
- $('view').innerHTML=V[tab]();
+ const workspace=$('view');
+ workspace.innerHTML=V[tab]();
+ workspace.classList.remove('view-enter');
+ void workspace.offsetWidth;
+ workspace.classList.add('view-enter');
+
  if(tab==='Live Chart')initLiveChart();else stopLiveChart();
  syncThemeButtons();
  if($('aPeriod'))$('aPeriod').onchange=e=>{analyticsPeriod=e.target.value;render()};
