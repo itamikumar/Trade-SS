@@ -685,6 +685,12 @@ function makeImportedTrades(){
   }
   if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||'')});
  }
+ // Keep unmatched FIFO lots as open positions so they can be drawn on the live chart.
+ queue.forEach(lot=>{
+  if(!(lot.qty>1e-8)||!(lot.price>0)||!Number.isFinite(lot.time))return;
+  const direction=lot.sign>0?'Long':'Short',identity='open|'+(lot.fillId||lot.time+'|'+lot.price+'|'+lot.qty);
+  created.push({id:'delta-open-'+exchangeRowHash('open_trade',identity),is_imported:true,symbol:'XAUTUSD',trade_date:new Date(lot.time).toISOString().slice(0,10),trade_time:new Date(lot.time).toISOString(),close_time:null,side:direction==='Long'?'Buy':'Sell',direction,strategy:'Delta import · Open position',lots:lot.qty,entry:lot.price,exit_price:null,stop_loss:null,take_profit:null,gross:null,fees:0,funding:0,pnl:null,result:'Open',notes:'Open position reconstructed from unmatched Delta Exchange Fill History.'});
+ });
  return created;
 }
 function importedExchangeView(){
@@ -887,7 +893,7 @@ function liveSetStatus(s,ok){const el=$('liveStatus'),dot=$('liveDot');if(el)el.
 function liveTheme(){const dark=document.documentElement.getAttribute('data-theme')==='dark';return{background:dark?'#111720':'#ffffff',text:dark?'#cbd5e1':'#334155',grid:dark?'#202a36':'#edf0f4',border:dark?'#303b49':'#e2e8f0'}}
 function stopLiveChart(){liveChartActive=false;cancelAnimationFrame(liveOverlayFrame);clearTimeout(liveReconnectTimer);if(liveTradeOverlay){liveTradeOverlay.remove();liveTradeOverlay=null;}liveReconnectTimer=null;if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}if(liveResizeObserver){liveResizeObserver.disconnect();liveResizeObserver=null}if(liveChart){try{liveChart.remove()}catch(e){}liveChart=null}liveCandleSeries=null;liveVolumeSeries=null;liveLastCandle=null;liveCandleRows=[];liveVolumeRows=[];liveOlderLoading=false;liveHasOlder=true;liveOlderArmed=false;liveHistoryRequest++}
 
-function liveTradeDirection(t){if(t.is_imported)return t.side==='Sell'?'Long':'Short';return t.side==='Sell'?'Short':'Long'}
+function liveTradeDirection(t){if(t.direction==='Long'||t.direction==='Short')return t.direction;return t.side==='Sell'?'Short':'Long'}
 function liveTradeTimestamp(t){
  const raw=t.trade_time||t.entry_time||t.trade_date||'';
  const n=Date.parse(String(raw));return Number.isFinite(n)?Math.floor(n/1000):NaN;
@@ -951,7 +957,14 @@ function initLiveChart(){
  if(!window.LightweightCharts){$('liveChartError').textContent='Chart library could not load. Check your internet connection and refresh.';liveSetStatus('Chart unavailable',false);return}
  const th=liveTheme(),width=Math.max(300,host.clientWidth||window.innerWidth-40);host.style.position='relative';liveTradeOverlay=document.createElement('div');liveTradeOverlay.className='live-trade-overlay';host.appendChild(liveTradeOverlay);
  liveChart=LightweightCharts.createChart(host,{width:width,height:host.clientHeight||500,layout:{background:{type:'solid',color:th.background},textColor:th.text},grid:{vertLines:{color:th.grid},horzLines:{color:th.grid}},rightPriceScale:{borderColor:th.border},timeScale:{borderColor:th.border,timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},handleScroll:true,handleScale:true});
- liveCandleSeries=liveChart.addCandlestickSeries({upColor:'#16a36a',downColor:'#e05260',borderUpColor:'#16a36a',borderDownColor:'#e05260',wickUpColor:'#16a36a',wickDownColor:'#e05260',priceLineVisible:true});
+ liveCandleSeries=liveChart.addCandlestickSeries({upColor:'#16a36a',downColor:'#e05260',borderUpColor:'#16a36a',borderDownColor:'#e05260',wickUpColor:'#16a36a',wickDownColor:'#e05260',priceLineVisible:true,autoscaleInfoProvider:original=>{
+  const info=original();if(!info||!info.priceRange)return info;
+  const first=liveCandleRows[0]?.time??-Infinity,last=liveCandleRows[liveCandleRows.length-1]?.time??Infinity,prices=[];
+  (S.t||[]).forEach(t=>{const tm=liveTradeTimestamp(t);if(tm<first||tm>last)return;[t.entry,t.stop_loss,t.take_profit,t.exit_price].forEach(v=>{const n=Number(v);if(Number.isFinite(n)&&n>0)prices.push(n)})});
+  if(!prices.length)return info;
+  const pad=Math.max((Math.max(...prices)-Math.min(...prices))*.025,.05);
+  return {...info,priceRange:{minValue:Math.min(info.priceRange.minValue,Math.min(...prices)-pad),maxValue:Math.max(info.priceRange.maxValue,Math.max(...prices)+pad)}};
+ }});
  liveVolumeSeries=liveChart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',scaleMargins:{top:0.84,bottom:0}});
  liveChart.priceScale('volume').applyOptions({scaleMargins:{top:0.84,bottom:0},visible:false});
  if(window.ResizeObserver){liveResizeObserver=new ResizeObserver(entries=>{if(liveChart&&entries[0]){liveChart.applyOptions({width:Math.max(300,Math.floor(entries[0].contentRect.width))});scheduleLiveTradeOverlay()}});liveResizeObserver.observe(host)}
