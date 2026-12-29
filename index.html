@@ -880,12 +880,12 @@ async function saveDeltaImport(){
  }
 }
 // ---- Live XAUTUSD market chart ----
-let liveResolution='5m',liveChart=null,liveCandleSeries=null,liveVolumeSeries=null,liveChartSocket=null,liveReconnectTimer=null,liveResizeObserver=null,liveChartActive=false,liveLastCandle=null,liveTradeOverlay=null,liveOverlayFrame=0;
+let liveResolution='5m',liveChart=null,liveCandleSeries=null,liveVolumeSeries=null,liveChartSocket=null,liveReconnectTimer=null,liveResizeObserver=null,liveChartActive=false,liveLastCandle=null,liveTradeOverlay=null,liveOverlayFrame=0,liveCandleRows=[];
 const LIVE_WS='wss://public-socket.india.delta.exchange',LIVE_REST='https://api.india.delta.exchange/v2/history/candles';
 const LIVE_SECONDS={'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'12h':43200,'1d':86400};
 function liveSetStatus(s,ok){const el=$('liveStatus'),dot=$('liveDot');if(el)el.textContent=s;if(dot)dot.classList.toggle('on',!!ok)}
 function liveTheme(){const dark=document.documentElement.getAttribute('data-theme')==='dark';return{background:dark?'#111720':'#ffffff',text:dark?'#cbd5e1':'#334155',grid:dark?'#202a36':'#edf0f4',border:dark?'#303b49':'#e2e8f0'}}
-function stopLiveChart(){liveChartActive=false;cancelAnimationFrame(liveOverlayFrame);clearTimeout(liveReconnectTimer);if(liveTradeOverlay){liveTradeOverlay.remove();liveTradeOverlay=null;}liveReconnectTimer=null;if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}if(liveResizeObserver){liveResizeObserver.disconnect();liveResizeObserver=null}if(liveChart){try{liveChart.remove()}catch(e){}liveChart=null}liveCandleSeries=null;liveVolumeSeries=null;liveLastCandle=null}
+function stopLiveChart(){liveChartActive=false;cancelAnimationFrame(liveOverlayFrame);clearTimeout(liveReconnectTimer);if(liveTradeOverlay){liveTradeOverlay.remove();liveTradeOverlay=null;}liveReconnectTimer=null;if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}if(liveResizeObserver){liveResizeObserver.disconnect();liveResizeObserver=null}if(liveChart){try{liveChart.remove()}catch(e){}liveChart=null}liveCandleSeries=null;liveVolumeSeries=null;liveLastCandle=null;liveCandleRows=[]}
 
 function liveTradeDirection(t){if(t.is_imported)return t.side==='Sell'?'Long':'Short';return t.side==='Sell'?'Short':'Long'}
 function liveTradeTime(t){const s=String(t.trade_date||'').slice(0,10),m=s.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);return m?{year:+m[1],month:+m[2],day:+m[3]}:null}
@@ -897,7 +897,7 @@ function drawLiveTradeOverlay(){
  const step=LIVE_SECONDS[liveResolution]||300,barWidth=Math.max(8,Math.min(24,Math.round((w/90)||12)));
  const trades=(S.t||[]).filter(t=>String(t.symbol||'XAUTUSD').toUpperCase()==='XAUTUSD'&&Number(t.entry)>0&&liveTradeTime(t)).sort((a,b)=>String(a.trade_date).localeCompare(String(b.trade_date)));
  trades.forEach(t=>{
-  const day=liveTradeTime(t),start=ts.timeToCoordinate(day);if(start==null)return;
+  const day=liveTradeTime(t),dayStart=Date.UTC(day.year,day.month-1,day.day)/1000,anchor=liveCandleRows.find(c=>c.time>=dayStart&&c.time<dayStart+86400)||liveCandleRows.reduce((best,c)=>!best||Math.abs(c.time-dayStart)<Math.abs(best.time-dayStart)?c:best,null);if(!anchor||Math.abs(anchor.time-dayStart)>86400)return;const start=ts.timeToCoordinate(anchor.time);if(start==null)return;
   const end=ts.timeToCoordinate({year:day.year,month:day.month,day:day.day});if(end==null)return;
   const x1=Math.max(0,Math.min(w-2,start)),x2=Math.min(w,Math.max(start+barWidth*7,start+barWidth));
   if(x1>w||x2<0)return;
@@ -949,7 +949,7 @@ async function loadLiveCandles(){
   if(!liveChartActive)return;
   const rows=json.result.map(x=>({time:Number(x.time),open:Number(x.open),high:Number(x.high),low:Number(x.low),close:Number(x.close)})).filter(x=>[x.time,x.open,x.high,x.low,x.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time);
   if(!rows.length)throw Error('No historical XAUTUSD candles available for this timeframe.');
-  liveCandleSeries.setData(rows);
+  liveCandleRows=rows;liveCandleSeries.setData(rows);
   liveVolumeSeries.setData(json.result.map(x=>({time:Number(x.time),value:Number(x.volume)||0,color:Number(x.close)>=Number(x.open)?'rgba(22,163,106,.35)':'rgba(224,82,96,.35)'})).filter(x=>Number.isFinite(x.time)).sort((a,b)=>a.time-b.time));
   liveLastCandle=rows[rows.length-1];liveChart.timeScale().fitContent();liveUpdateReadout(liveLastCandle);scheduleLiveTradeOverlay();
   if(err)err.textContent='Live price updates are streamed directly from Delta Exchange.';
