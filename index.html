@@ -411,6 +411,33 @@ button:active:not(:disabled),.tabs button:active:not(:disabled){
 .chart-hit{fill:transparent;stroke:transparent;stroke-width:1}
 @media(max-width:520px){.analytics-panel .ch{min-height:205px}.chart-label{font-size:10px}.chart-axis{font-size:9px}}
 
+
+/* Premium monthly daily calendar */
+.daily-calendar-shell{display:flex;flex-direction:column;gap:18px}
+.daily-calendar-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:8px 2px}
+.daily-calendar-heading h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;margin:5px 0}
+.daily-calendar-heading p{color:var(--muted);margin:0;font-size:13px}
+.daily-calendar-legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.daily-calendar-legend span{display:flex;align-items:center;gap:7px}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.profit-dot{background:var(--win)}.loss-dot{background:var(--loss)}.empty-dot{background:var(--muted)}
+.daily-calendar-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.daily-calendar-summary .kpi{min-width:0}
+.daily-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.daily-calendar-weekdays>div{text-align:center;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:8px 2px}
+.daily-calendar-day{min-height:116px;border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--card);min-width:0;box-shadow:var(--glass-shadow)}
+.daily-calendar-day.profit{background:color-mix(in srgb,var(--win) 8%,var(--card));border-color:color-mix(in srgb,var(--win) 35%,var(--line))}
+.daily-calendar-day.loss{background:color-mix(in srgb,var(--loss) 8%,var(--card));border-color:color-mix(in srgb,var(--loss) 35%,var(--line))}
+.daily-calendar-day.flat{background:color-mix(in srgb,var(--muted) 7%,var(--card))}
+.daily-day-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.daily-day-number{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+.daily-trade-count{font-size:10px;color:var(--muted);white-space:nowrap}
+.daily-day-result{font-size:clamp(12px,1.15vw,16px);font-weight:750;letter-spacing:-.025em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.daily-day-state{font-size:9px;font-weight:750;letter-spacing:.1em;color:var(--muted)}
+.daily-day-empty{font-size:21px;color:var(--muted);opacity:.6;margin-top:2px}
+.daily-calendar-blank{min-height:116px}
+@media(max-width:760px){.daily-calendar-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-calendar-grid{gap:5px}.daily-calendar-day{min-height:88px;padding:7px;border-radius:9px;gap:6px}.daily-calendar-blank{min-height:88px}.daily-calendar-weekdays>div{font-size:9px;letter-spacing:0}.daily-day-result{font-size:11px}.daily-trade-count{font-size:9px}.daily-day-state{font-size:8px}}
+@media(max-width:420px){.daily-calendar-grid{gap:3px}.daily-calendar-day{min-height:76px;padding:5px}.daily-calendar-blank{min-height:76px}.daily-day-number{font-size:13px}.daily-day-result{font-size:10px}.daily-day-state{font-size:7px}}
 </style>
 </head>
 <body>
@@ -617,11 +644,13 @@ Transactions(){return `<div class="analytics-toolbar"><div><span class="eyebrow"
  <div class="box form"><div><label>Date</label><input id="cD" type="date" value="${e.flow_date||today()}"></div><div><label>Type</label><select id="cT"><option>Deposit</option><option ${e.type==='Withdrawal'?'selected':''}>Withdrawal</option></select></div><div><label>Amount</label><input id="cA" type="number" step="any" value="${e.amount!=null?e.amount:''}"></div><div><label>Note / method</label><input id="cN" value="${esc(e.note||'')}"></div><button class="primary" onclick="addC()">${ec?'Save changes':'Add'}</button>${ec?'<button onclick="ec=null;render()">Cancel</button>':''}</div>
  <div class="selectbar"><label class="selectall"><input id="selectAllCash" type="checkbox" onchange="toggleAllEntries('cash',this.checked)"> Select all cash-flow entries</label><button class="danger" id="deleteSelectedCash" onclick="deleteSelectedEntries('cash')" disabled>Delete selected (<span id="cashSelectedCount">0</span>)</button></div>
  <div class="box">${tbl(['Select','Date','Type','Amount','Note',''],S.c.map(x=>`<tr><td><input type="checkbox" data-cash-select="${esc(x.id)}" onchange="toggleEntry('cash','${esc(x.id)}',this.checked)" ${selectedCash.has(String(x.id))?'checked':''}></td><td>${x.flow_date}</td><td>${esc(x.type)}</td><td>${f(+x.amount)}</td><td>${esc(x.note)}</td><td><button onclick="editRow('c','${x.id}')">Edit</button> <button class="danger" onclick="delRow('cashflow','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan=6>No deposits or withdrawals yet.</td></tr>')}</div>`},
-Daily(){const n=new Date(Y,M,0).getDate();let run=bal(`${Y}-${pad(M)}-01`),cum=0,rows='',l=[],v=[];
- for(let d=1;d<=n;d++){const ds=`${Y}-${pad(M)}-${pad(d)}`,tr=S.t.filter(t=>t.trade_date===ds),s=st(tr),fl=sum(S.c.filter(x=>x.flow_date===ds).map(cs));
-  const open=run;run+=fl+s.net;cum+=s.net;l.push(d);v.push(s.net);
-  rows+=`<tr><td>${d}</td><td>${new Date(Y,M-1,d).toLocaleDateString('en-US',{weekday:'short'})}</td><td>${s.n}</td><td>${s.w}</td><td>${s.l}</td><td>${cl(s.net)}</td><td>${f(fl)}</td><td>${f(run)}</td><td>${pc(open>0?s.net/open:0)}</td><td>${cl(cum)}</td></tr>`}
- return `<div class="box"><b>Daily net P/L, ${MN[M-1]} ${Y}</b>${bars(l,v)}</div><div class="box">${tbl(['Day','Weekday','Trades','Wins','Losses','Net P/L','Deposit / withdrawal','Closing balance','Daily return','Cumulative P/L'],rows)}</div>`},
+Daily(){
+ const daysInMonth=new Date(Y,M,0).getDate(),offset=new Date(Y,M-1,1).getDay();
+ const dailyRows=Array.from({length:daysInMonth},(_,i)=>{const day=i+1,ds=Y+'-'+pad(M)+'-'+pad(day),tr=S.t.filter(t=>t.trade_date===ds),pnl=sum(tr.map(net)),status=tr.length?(pnl>0?'profit':pnl<0?'loss':'flat'):'empty';return{day,ds,tr,pnl,status}});
+ const monthTrades=dailyRows.reduce((n,d)=>n+d.tr.length,0),monthNet=sum(dailyRows.map(d=>d.pnl)),winningDays=dailyRows.filter(d=>d.tr.length&&d.pnl>0).length,losingDays=dailyRows.filter(d=>d.tr.length&&d.pnl<0).length;
+ const cells=Array.from({length:offset},()=>'<div class="daily-calendar-blank" aria-hidden="true"></div>').concat(dailyRows.map(d=>'<article class="daily-calendar-day '+d.status+'"><div class="daily-day-top"><span class="daily-day-number">'+d.day+'</span>'+(d.tr.length?'<span class="daily-trade-count">'+d.tr.length+' trade'+(d.tr.length===1?'':'s')+'</span>':'')+'</div>'+(d.tr.length?'<div class="daily-day-result '+(d.pnl>=0?'positive':'negative')+'">'+cl(d.pnl)+'</div><div class="daily-day-state">'+(d.pnl>0?'PROFIT':d.pnl<0?'LOSS':'BREAKEVEN')+'</div>':'<div class="daily-day-empty">—</div><div class="daily-day-state">NO TRADES</div>')+'</article>'));
+ return '<section class="daily-calendar-shell"><div class="daily-calendar-heading"><div><span class="eyebrow">MONTHLY ACTIVITY</span><h2>'+MN[M-1]+' '+Y+'</h2><p>Each date shows your realised trading result for that day.</p></div><div class="daily-calendar-legend"><span><i class="legend-dot profit-dot"></i>Profit</span><span><i class="legend-dot loss-dot"></i>Loss</span><span><i class="legend-dot empty-dot"></i>No trades</span></div></div><div class="daily-calendar-summary">'+kpi('Net P/L',cl(monthNet))+kpi('Trading days',dailyRows.filter(d=>d.tr.length).length)+kpi('Winning days',winningDays)+kpi('Losing days',losingDays)+kpi('Total trades',monthTrades)+'</div><div class="daily-calendar-grid daily-calendar-weekdays">'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(x=>'<div>'+x+'</div>').join('')+'</div><div class="daily-calendar-grid daily-calendar-dates">'+cells.join('')+'</div></section>';
+},
 Monthly(){const ms=months(),yr=per(`${Y}-01-01`,`${Y+1}-01-01`);return `<div class="box">${tbl(['Month',...PH],ms.map((r,i)=>prow(MN[i],r)).join('')+prow('Year total',yr,'tot'))}</div>`},
 Yearly(){const last=Math.max(+today().slice(0,4),...S.t.map(t=>+(t.trade_date||'0').slice(0,4)));let rows=prow('All-time',per('0000','9999'),'tot');
  for(let y=S.s.firstYear;y<=last;y++)rows+=prow(y,per(`${y}-01-01`,`${y+1}-01-01`));return `<div class="box">${tbl(['Year',...PH],rows)}</div>`},
