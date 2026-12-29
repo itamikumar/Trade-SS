@@ -324,6 +324,29 @@ button.primary{background:linear-gradient(135deg,#6486f5,#4164d8);border-color:#
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 
+/* Directional horizontal page transitions between workspace tabs */
+#view.view-slide-forward{animation:tabSlideForward .46s cubic-bezier(.22,.72,.2,1) both}
+#view.view-slide-backward{animation:tabSlideBackward .46s cubic-bezier(.22,.72,.2,1) both}
+#view.view-slide-forward>.analytics-shell,
+#view.view-slide-forward>.box,
+#view.view-slide-forward>.live-shell,
+#view.view-slide-forward>.kpis,
+#view.view-slide-forward>.two,
+#view.view-slide-forward>.grid,
+#view.view-slide-backward>.analytics-shell,
+#view.view-slide-backward>.box,
+#view.view-slide-backward>.live-shell,
+#view.view-slide-backward>.kpis,
+#view.view-slide-backward>.two,
+#view.view-slide-backward>.grid{animation:tabContentSlide .46s cubic-bezier(.22,.72,.2,1) both}
+@keyframes tabSlideForward{from{opacity:.82;transform:translate3d(34px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes tabSlideBackward{from{opacity:.82;transform:translate3d(-34px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes tabContentSlide{from{opacity:.7}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ #view.view-slide-forward,#view.view-slide-backward,
+ #view.view-slide-forward>* ,#view.view-slide-backward>*{animation:none!important}
+}
+
 /* Fluid, native-feeling workspace interactions */
 #view.view-enter{animation:workspaceArrive .34s cubic-bezier(.2,.75,.25,1) both}
 #view.view-enter>.analytics-shell,
@@ -629,10 +652,15 @@ function render(){
  $('tabs').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
  $('per').style.display=PER.includes(tab)?'flex':'none';$('pY').value=Y;$('pM').value=M;
  const workspace=$('view');
+ const previousTab=workspace.dataset.activeTab||'';
+ const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
  workspace.innerHTML=V[tab]();
- workspace.classList.remove('view-enter');
+ workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
  void workspace.offsetWidth;
- workspace.classList.add('view-enter');
+ if(previousTab&&previousTab!==tab){
+  workspace.classList.add(nextIndex>previousIndex?'view-slide-forward':'view-slide-backward');
+ }else workspace.classList.add('view-enter');
+ workspace.dataset.activeTab=tab;
 
  if(tab==='Live Chart')initLiveChart();else stopLiveChart();
  syncThemeButtons();
