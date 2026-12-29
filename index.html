@@ -127,6 +127,55 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 #view .tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.045em}
 @media(max-width:600px){.analytics-filters{width:100%}.analytics-filters select{flex:1;min-width:0}.analytics-head{align-items:stretch}}
 
+
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--text:#182235;--muted:#78849a;--line:#e4e9f1;--accent:#436be8;--win:#0b9b70;--loss:#df5360;--glass-shadow:0 10px 28px rgba(23,42,77,.055)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#090f1d;--card:#111b2d;--text:#e8eefb;--muted:#8e9db6;--line:#26344b;--accent:#7c9cff;--win:#45d6a0;--loss:#ff7885;--glass-shadow:0 12px 32px rgba(0,0,0,.24)}
+body{background:radial-gradient(ellipse at 12% -8%,rgba(66,112,232,.12),transparent 36rem),radial-gradient(ellipse at 100% 12%,rgba(18,174,151,.07),transparent 30rem),var(--bg)}
+.app-header{padding:18px 0 20px!important;border-bottom:1px solid var(--line);margin-bottom:10px}
+.brand-lockup,.header-actions{display:flex;align-items:center;gap:12px}
+.brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#527cf4,#3154bd);color:white;font-weight:850;font-size:20px;box-shadow:0 7px 18px rgba(67,107,232,.25)}
+.brand-lockup h1{font-size:20px;letter-spacing:.04em;margin:0}.brand-lockup h1 span{color:var(--accent)}.brand-lockup small{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:700}
+.header-actions{gap:10px}.theme-switch{display:flex;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card);gap:3px}
+.theme-switch button{background:transparent;border:0;padding:7px 11px;font-size:12px;color:var(--muted);border-radius:9px}
+.theme-switch button.active{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(67,107,232,.22)}
+.logout-btn{font-size:12px}
+.analytics-shell{display:flex;flex-direction:column;gap:14px;padding:4px 0 24px}
+.analytics-toolbar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.analytics-toolbar h2{font-size:25px;letter-spacing:-.04em;margin:5px 0 2px}
+.analytics-toolbar p,.panel-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.eyebrow{display:block;font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--muted)}
+.analytics-filters select{min-width:150px;background:var(--card);border-radius:10px;padding:9px 12px}
+.analytics-hero{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;padding:23px 25px;border-radius:19px;background:linear-gradient(115deg,#14264a,#1c3970 58%,#274b91);color:#f4f7ff;box-shadow:0 16px 38px rgba(24,52,105,.2);position:relative;overflow:hidden}
+.analytics-hero:after{content:"";position:absolute;width:300px;height:300px;border:1px solid rgba(255,255,255,.08);border-radius:50%;right:-90px;top:-190px;box-shadow:0 0 0 35px rgba(255,255,255,.025),0 0 0 75px rgba(255,255,255,.02)}
+.hero-copy,.hero-side{position:relative;z-index:1}.hero-copy .eyebrow{color:#a9bcdf}
+.hero-value{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.055em;line-height:1.25;margin:8px 0}
+.analytics-hero .positive{color:#62e0b0}.analytics-hero .negative{color:#ff9ca6}
+.hero-foot{display:flex;align-items:center;gap:8px;color:#c3d0e8;font-size:11px}.hero-foot i{font-style:normal;opacity:.55}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#62e0b0;box-shadow:0 0 0 4px rgba(98,224,176,.13)}
+.hero-side{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;border-left:1px solid rgba(255,255,255,.16);padding-left:18px;gap:12px}
+.hero-side div{display:flex;flex-direction:column;gap:8px}.hero-side span{font-size:8px;letter-spacing:.13em;color:#a9bcdf;font-weight:800}.hero-side b{font-size:19px;letter-spacing:-.03em}
+.quant-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.quant-metric{padding:14px 15px;border:1px solid var(--line);background:var(--card);border-radius:14px;box-shadow:var(--glass-shadow);display:flex;flex-direction:column;gap:5px;min-width:0}
+.quant-metric span{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.045em;text-transform:uppercase}
+.quant-metric strong{font-size:21px;letter-spacing:-.04em;overflow-wrap:anywhere}.quant-metric small{font-size:10px;color:var(--muted)}
+.positive{color:var(--win)}.negative{color:var(--loss)}
+.analytics-chart-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+.analytics-panel{padding:17px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--glass-shadow);min-width:0;overflow:hidden}
+.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:13px}
+.panel-heading h3{font-size:15px;letter-spacing:-.02em;margin:4px 0 0}
+.panel-chip{font-size:10px;padding:5px 9px;border:1px solid var(--line);border-radius:30px;color:var(--muted)}
+.analytics-panel .ch{width:100%;min-height:190px}
+.analytics-panel .tbl{min-width:540px}.analytics-panel .tbl th{font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.analytics-panel .tbl td{font-size:11px}.strong-cell{font-weight:700}
+.analytics-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.insight-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:11px}
+.insight-strip>span:first-child{font-size:9px;letter-spacing:.1em;color:var(--muted);font-weight:800}.insight-strip b{margin-right:auto}
+.insight-muted{color:var(--muted)}
+.chart-empty{height:190px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:12px;background:var(--bg);border-radius:10px}
+.quant-footnote{font-size:10px;line-height:1.7;color:var(--muted);padding:2px 3px}
+@media(max-width:760px){.analytics-hero{grid-template-columns:1fr}.hero-side{border-left:0;border-top:1px solid rgba(255,255,255,.16);padding:14px 0 0}.quant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-chart-grid,.analytics-bottom-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.app-header{align-items:flex-start!important}.brand-mark{width:36px;height:36px}.brand-lockup h1{font-size:17px}.brand-lockup small{font-size:8px}.header-actions{gap:6px;flex-direction:column;align-items:flex-end}.theme-switch button{padding:6px 8px;font-size:11px}.analytics-toolbar h2{font-size:22px}.analytics-hero{padding:19px 17px}.hero-side{gap:7px}.hero-side b{font-size:16px}.hero-side span{font-size:7px}.quant-metric{padding:11px}.quant-metric strong{font-size:18px}.analytics-panel{padding:13px}.analytics-filters{width:100%}.analytics-filters select{flex:1;min-width:0}}
+
 </style>
 </head>
 <body>
@@ -143,7 +192,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 </div>
 
 <div id="app" class="wrap" hidden>
-  <div class="top"><h1>Gold Trading Journal</h1><button id="logout">Log out</button></div>
+  <div class="top app-header"><div class="brand-lockup"><div class="brand-mark">T</div><div><h1>TRADE<span> / </span>SS</h1><small>PERSONAL TRADING JOURNAL</small></div></div><div class="header-actions"><div class="theme-switch" aria-label="Choose theme"><button type="button" data-theme-choice="light" onclick="setTheme('light')">☀ Light</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">☾ Dark</button></div><button id="logout" class="logout-btn">Log out</button></div></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="bar" id="per">
     <label style="margin:0">Year</label><input type="number" id="pY" style="width:90px">
@@ -260,33 +309,30 @@ const tbl=(h,rows)=>`<div class="scroll"><table class="tbl"><tr>${h.map(x=>`<th>
 /* ---------- views ---------- */
 
 function analyticsView(){
- const periods={'All time': 'all','Last 90 days':'90','Last 30 days':'30','This year':'year'};
- const now=today(),cut=(n)=>{const d=new Date(now+'T00:00:00');d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+ const periods={'All time':'all','Last 90 days':'90','Last 30 days':'30','This year':'year'};
+ const now=today(),cut=n=>{const d=new Date(now+'T00:00:00');d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
  const a=S.t.filter(t=>(analyticsPeriod==='all'||(analyticsPeriod==='year'?t.trade_date?.slice(0,4)===now.slice(0,4):t.trade_date>=cut(Number(analyticsPeriod))))&&(analyticsStrategy==='all'||t.strategy===analyticsStrategy)).slice().sort((x,y)=>(x.trade_date||'').localeCompare(y.trade_date||'')||String(x.created_at||'').localeCompare(String(y.created_at||'')));
  const s=st(a),vals=a.map(net),wins=vals.filter(x=>x>0),losses=vals.filter(x=>x<0),grossWin=sum(wins),grossLoss=-sum(losses);
- let eq=0,peak=0,maxDD=0,curve=[],winRun=0,lossRun=0,maxWinRun=0,maxLossRun=0,run=0;
- a.forEach((t,i)=>{eq+=net(t);peak=Math.max(peak,eq);maxDD=Math.max(maxDD,peak-eq);const o=out(t);run=o==='Win'?run+1:o==='Loss'?run-1:0;winRun=o==='Win'?winRun+1:0;lossRun=o==='Loss'?lossRun+1:0;maxWinRun=Math.max(maxWinRun,winRun);maxLossRun=Math.max(maxLossRun,lossRun);curve.push(eq)});
- const payoff=losses.length&&wins.length?(grossWin/wins.length)/(grossLoss/losses.length):0;
- const expectancy=a.length?s.net/a.length:0;
- const groups=(key)=>{const m={};a.forEach(t=>{const k=key(t);(m[k]||(m[k]=[])).push(t)});return Object.entries(m).map(([name,tr])=>({name,s:st(tr)})).sort((x,y)=>y.s.net-x.s.net)};
- const strategies=groups(t=>t.strategy||'Unassigned'),sides=groups(t=>t.side==='Sell'||t.side==='Short'?'Sell':'Buy');
- const days=groups(t=>t.trade_date?new Date(t.trade_date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'}):'Unknown');
- const stratRows=strategies.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td>'+x.s.pf.toFixed(2)+'</td><td>'+f(x.s.avgR)+'</td><td>'+cl(x.s.net)+'</td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td></tr>').join('');
- const sideRows=sides.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td>'+x.s.pf.toFixed(2)+'</td><td>'+cl(x.s.net)+'</td></tr>').join('');
- const dayRows=days.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td>'+cl(x.s.net)+'</td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td></tr>').join('');
- const monthly={};a.forEach(t=>{const k=(t.trade_date||'').slice(0,7);if(k)monthly[k]=(monthly[k]||0)+net(t)});
- const months=Object.entries(monthly).sort((x,y)=>x[0].localeCompare(y[0])).slice(-12);
- const curveLabels=a.map((t,i)=>i+1);
- const rValues=a.map(R).filter(x=>x!=null),avgR=rValues.length?sum(rValues)/rValues.length:0;
- const largestWin=s.best,largestLoss=s.worst;
- return '<div class="analytics-head"><div><h2 style="margin:0">Performance intelligence</h2><p class="muted">A quantitative review of your closed trades. Values are net of recorded fees.</p></div><div class="analytics-filters"><select id="aPeriod">'+Object.entries(periods).map(([k,v])=>'<option value="'+v+'" '+(analyticsPeriod===v?'selected':'')+'>'+k+'</option>').join('')+'</select><select id="aStrategy"><option value="all">All strategies</option>'+S.s.strategies.map(x=>'<option value="'+esc(x)+'" '+(analyticsStrategy===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div></div>'+
- '<div class="kpis">'+kpi('Trades analysed',s.n)+kpi('Net expectancy / trade',cl(expectancy))+kpi('Profit factor',s.pf.toFixed(2))+kpi('Win rate',pc(s.wr))+kpi('Average R-multiple',avgR.toFixed(2)+'R')+kpi('Payoff ratio',payoff?payoff.toFixed(2):'—')+kpi('Max drawdown (trade P/L)',f(maxDD))+kpi('Largest win',cl(largestWin))+kpi('Largest loss',cl(largestLoss))+kpi('Average winner',f(s.aw))+kpi('Average loser',f(s.al))+kpi('Longest win streak',maxWinRun)+kpi('Longest loss streak',maxLossRun)+'</div>'+
- '<div class="two"><div class="box"><b>Trade equity curve</b><p class="muted">Cumulative net P/L, ordered by trade date. This is not account balance.</p>'+(curve.length?lines(curveLabels,curve):'<div class="empty">Add closed trades to build your curve.</div>')+'</div><div class="box"><b>Monthly net performance</b><p class="muted">Latest 12 active trading months.</p>'+(months.length?bars(months.map(x=>x[0]),months.map(x=>x[1])):'<div class="empty">No monthly data yet.</div>')+'</div></div>'+
- '<div class="box"><b>Strategy scorecard</b><p class="muted">Compare which setups produce the strongest results.</p>'+tbl(['Strategy','Trades','Win rate','Profit factor','Avg R','Net P/L','Expectancy'],stratRows||'<tr><td colspan="7">No strategy data yet.</td></tr>')+'</div>'+
- '<div class="two"><div class="box"><b>Buy vs sell</b>'+tbl(['Side','Trades','Win rate','Profit factor','Net P/L'],sideRows||'<tr><td colspan="5">No trades yet.</td></tr>')+'</div><div class="box"><b>Day-of-week analysis</b>'+tbl(['Day','Trades','Win rate','Net P/L','Avg / trade'],dayRows||'<tr><td colspan="5">No trades yet.</td></tr>')+'</div></div>'+
- '<div class="box"><b>Risk quality</b><p class="muted">R-multiple = net trade result divided by entry-to-stop risk, using the stop loss saved on each trade. Trades without a valid stop are excluded from R statistics.</p><div class="kpis">'+kpi('Trades with valid R',rValues.length)+kpi('Average R',avgR.toFixed(2)+'R')+kpi('Total net P/L',cl(s.net))+kpi('Gross profit',f(grossWin))+kpi('Gross loss',f(grossLoss))+kpi('Break-even trades',s.be)+'</div></div>';
+ let eq=0,peak=0,maxDD=0,curve=[],winRun=0,lossRun=0,maxWinRun=0,maxLossRun=0;
+ a.forEach(t=>{eq+=net(t);peak=Math.max(peak,eq);maxDD=Math.max(maxDD,peak-eq);const o=out(t);winRun=o==='Win'?winRun+1:0;lossRun=o==='Loss'?lossRun+1:0;maxWinRun=Math.max(maxWinRun,winRun);maxLossRun=Math.max(maxLossRun,lossRun);curve.push(eq)});
+ const payoff=losses.length&&wins.length?(grossWin/wins.length)/(grossLoss/losses.length):0,expectancy=a.length?s.net/a.length:0;
+ const groups=key=>{const m={};a.forEach(t=>{const k=key(t);(m[k]||(m[k]=[])).push(t)});return Object.entries(m).map(([name,tr])=>({name,s:st(tr)})).sort((x,y)=>y.s.net-x.s.net)};
+ const strategies=groups(t=>t.strategy||'Unassigned'),sides=groups(t=>t.side==='Sell'||t.side==='Short'?'Sell':'Buy'),days=groups(t=>t.trade_date?new Date(t.trade_date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'}):'Unknown');
+ const rValues=a.map(R).filter(x=>x!=null),avgR=rValues.length?sum(rValues)/rValues.length:0,monthly={};
+ a.forEach(t=>{const k=(t.trade_date||'').slice(0,7);if(k)monthly[k]=(monthly[k]||0)+net(t)});
+ const months=Object.entries(monthly).sort((x,y)=>x[0].localeCompare(y[0])).slice(-12),bestStrat=strategies[0],worstStrat=strategies[strategies.length-1];
+ const stratRows=strategies.map(x=>'<tr><td class="strong-cell">'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td>'+x.s.pf.toFixed(2)+'</td><td>'+x.s.avgR.toFixed(2)+'R</td><td class="'+(x.s.net>=0?'positive':'negative')+'">'+cl(x.s.net)+'</td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td></tr>').join('');
+ const sideRows=sides.map(x=>'<tr><td class="strong-cell">'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td>'+x.s.pf.toFixed(2)+'</td><td class="'+(x.s.net>=0?'positive':'negative')+'">'+cl(x.s.net)+'</td></tr>').join('');
+ const dayRows=days.map(x=>'<tr><td class="strong-cell">'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td class="'+(x.s.net>=0?'positive':'negative')+'">'+cl(x.s.net)+'</td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td></tr>').join('');
+ const metric=(l,v,d,cls='')=>'<div class="quant-metric"><span>'+l+'</span><strong class="'+cls+'">'+v+'</strong><small>'+d+'</small></div>';
+ return '<section class="analytics-shell"><div class="analytics-toolbar"><div><div class="eyebrow">TRADING PERFORMANCE / QUANTITATIVE REVIEW</div><h2>Analytics overview</h2><p>Understand your edge. Measure consistency. Improve execution.</p></div><div class="analytics-filters"><select id="aPeriod">'+Object.entries(periods).map(([k,v])=>'<option value="'+v+'" '+(analyticsPeriod===v?'selected':'')+'>'+k+'</option>').join('')+'</select><select id="aStrategy"><option value="all">All strategies</option>'+S.s.strategies.map(x=>'<option value="'+esc(x)+'" '+(analyticsStrategy===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div></div>'+
+ '<div class="analytics-hero"><div class="hero-copy"><span class="eyebrow">NET TRADING P/L</span><div class="hero-value '+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</div><div class="hero-foot"><span class="status-dot"></span>'+s.n+' closed trades analysed <i>·</i> '+pc(s.wr)+' win rate</div></div><div class="hero-side"><div><span>PROFIT FACTOR</span><b>'+s.pf.toFixed(2)+'</b></div><div><span>EXPECTANCY / TRADE</span><b>'+cl(expectancy)+'</b></div><div><span>AVERAGE R</span><b>'+avgR.toFixed(2)+'R</b></div></div></div>'+
+ '<div class="quant-grid">'+metric('Win rate',pc(s.wr),s.w+' winners · '+s.l+' losers')+metric('Payoff ratio',payoff?payoff.toFixed(2):'—','Average win / average loss')+metric('Max drawdown',f(maxDD),'Peak-to-trough trade P/L')+metric('Avg winning trade',f(s.aw),'Net of recorded fees','positive')+metric('Avg losing trade',f(s.al),'Net of recorded fees','negative')+metric('Longest win streak',maxWinRun,'Consecutive winning trades')+metric('Longest loss streak',maxLossRun,'Consecutive losing trades')+metric('Trades with R data',rValues.length,'Valid entry and stop-loss')+'</div>'+
+ '<div class="analytics-chart-grid"><article class="analytics-panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">CUMULATIVE PERFORMANCE</span><h3>Trade equity curve</h3><p>Running total of net trade P/L. Excludes deposits and withdrawals.</p></div><span class="panel-chip">'+a.length+' trades</span></div>'+(curve.length?lines(a.map((t,i)=>i+1),curve):'<div class="chart-empty">Your equity curve will appear after you record closed trades.</div>')+'</article><article class="analytics-panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">MONTHLY BREAKDOWN</span><h3>Monthly P/L</h3><p>Last 12 active months</p></div></div>'+(months.length?bars(months.map(x=>x[0]),months.map(x=>x[1])):'<div class="chart-empty">No monthly data yet.</div>')+'</article></div>'+
+ '<article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">EDGE BY SETUP</span><h3>Strategy scorecard</h3><p>Compare setups to identify where your edge actually comes from.</p></div></div>'+tbl(['Strategy','Trades','Win rate','Profit factor','Avg R','Net P/L','Expectancy'],stratRows||'<tr><td colspan="7">No strategy data yet.</td></tr>')+(bestStrat?'<div class="insight-strip"><span>TOP NET STRATEGY</span><b>'+esc(bestStrat.name)+'</b><strong class="'+(bestStrat.s.net>=0?'positive':'negative')+'">'+cl(bestStrat.s.net)+'</strong>'+(worstStrat&&worstStrat!==bestStrat?'<span class="insight-muted">Lowest net: '+esc(worstStrat.name)+' ('+cl(worstStrat.s.net)+')</span>':'')+'</div>':'')+'</article>'+
+ '<div class="analytics-bottom-grid"><article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">DIRECTIONAL EDGE</span><h3>Buy vs sell</h3></div></div>'+tbl(['Side','Trades','Win rate','Profit factor','Net P/L'],sideRows||'<tr><td colspan="5">No trades yet.</td></tr>')+'</article><article class="analytics-panel"><div class="panel-heading"><div><span class="eyebrow">SESSION HABITS</span><h3>Day-of-week analysis</h3></div></div>'+tbl(['Day','Trades','Win rate','Net P/L','Avg / trade'],dayRows||'<tr><td colspan="5">No trades yet.</td></tr>')+'</article></div>'+
+ '<div class="quant-footnote">QUANT NOTES · Profit factor = gross winning P/L ÷ gross losing P/L. Expectancy = average net P/L per trade. R-multiple uses saved entry-to-stop risk; trades without a valid stop are excluded. Drawdown is based on cumulative trade P/L, not account equity.</div></section>';
 }
-
 const V={
 Analytics(){return analyticsView()},
 Dashboard(){
@@ -341,6 +387,7 @@ function render(){
  $('tabs').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
  $('per').style.display=PER.includes(tab)?'flex':'none';$('pY').value=Y;$('pM').value=M;
  $('view').innerHTML=V[tab]();
+ syncThemeButtons();
  if($('aPeriod'))$('aPeriod').onchange=e=>{analyticsPeriod=e.target.value;render()};
  if($('aStrategy'))$('aStrategy').onchange=e=>{analyticsStrategy=e.target.value;render()};
  updateSelectionUI();
@@ -354,6 +401,9 @@ $('pY').onchange=e=>{Y=+e.target.value||Y;render()};$('pM').onchange=e=>{M=+e.ta
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}};
 $('view').onclick=e=>{const c=e.target.closest('.card');if(c&&!e.target.closest('.trade-pick')){const t=S.t.find(x=>String(x.id)===c.dataset.id);if(t)openModal(t,null)}};
 
+function setTheme(mode){if(mode!=='light'&&mode!=='dark')return;document.documentElement.setAttribute('data-theme',mode);try{localStorage.setItem('tradess-theme',mode)}catch(e){}syncThemeButtons()}
+function syncThemeButtons(){const mode=document.documentElement.getAttribute('data-theme')||'light';document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
+(function(){let saved='light';try{saved=localStorage.getItem('tradess-theme')||'light'}catch(e){}document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')})();
 /* ---------- auth + data ---------- */
 async function showFor(session){user=session?session.user:null;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
 sb.auth.getSession().then(({data})=>showFor(data.session));
