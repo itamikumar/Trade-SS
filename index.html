@@ -110,12 +110,12 @@ label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
       <div><label>Strategy</label><select id="mStrat"></select></div>
       <div><label>Direction</label><select id="mDir"><option>Buy</option><option>Sell</option></select></div>
       <div><label>Lots</label><input id="mLots" type="number" step="any"></div>
-      <div><label>Entry price</label><input id="mEntry" type="number" step="any"></div>
-      <div><label>Stop loss</label><input id="mSL" type="number" step="any"></div>
-      <div><label>Take profit</label><input id="mTP" type="number" step="any"></div>
-      <div><label>Exit price</label><input id="mExit" type="number" step="any"></div>
-      <div><label>Gross P/L (auto, USD)</label><input id="mGross" type="number" step="any" readonly></div>
-      <div><label>Fees / swap (cost)</label><input id="mFees" type="number" step="any" value="0"></div>
+      <div><label>Entry price (USD)</label><input id="mEntry" type="number" step="any"></div>
+      <div><label>Stop loss (USD)</label><input id="mSL" type="number" step="any"></div>
+      <div><label>Take profit (USD)</label><input id="mTP" type="number" step="any"></div>
+      <div><label>Exit price (USD)</label><input id="mExit" type="number" step="any"></div>
+      <div><label>Gross P/L (auto, INR)</label><input id="mGross" type="number" step="any" readonly></div>
+      <div><label>Fees / funding (INR)</label><input id="mFees" type="number" step="any" value="0"></div>
     </div>
     <label>Notes</label><textarea id="mNotes" rows="3"></textarea>
     <div class="calc" id="mCalc"></div>
@@ -135,14 +135,14 @@ const BUCKET='screenshots';
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 const $=id=>document.getElementById(id), sum=a=>a.reduce((x,y)=>x+y,0);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f=n=>(n<0?'-':'')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pc=n=>(n*100).toFixed(1)+'%', pad=n=>String(n).padStart(2,'0');
 const cl=n=>`<span class="${n>0?'Win':n<0?'Loss':''}">${f(n)}</span>`;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const TABS=['Dashboard','Trades','Cash Flow','Daily','Monthly','Yearly','Strategies','Plan','Notes','Setup'];
 const PER=['Dashboard','Daily','Monthly','Strategies','Plan'];
-const DEF={account:'My Gold Account',instrument:'XAUUSD (Gold)',currency:'USD',initcap:5000,start:'2026-01-01',firstYear:2026,contract:100,
+const DEF={account:'My Delta Account',instrument:'XAUTUSD',currency:'INR',initcap:5000,start:'2026-01-01',firstYear:2026,contract:0.001,
  strategies:['Breakout','Trend Pullback','Support / Resistance','News Trading','Scalping'],
  plan:{primary:'Trend pullback at key levels',secondary:'Breakout of Asian range',htf:'Daily / H4 trend direction',etf:'M15 / M5',sessions:'London open & New York overlap',indicators:'EMA 50/200, previous day high/low, round numbers, order blocks',entry:'1) HTF trend agrees  2) Price reacts at key level  3) Candle confirmation on entry TF',exit:'SL beyond structure. Move to break-even at 1R. Partial profit at 1.5R, rest at TP.',riskPct:1,dailyLossPct:3,weeklyLossPct:6,maxTrades:3,minRR:2,slDist:5,dailyTgt:1,monthlyTgt:5,yearlyTgt:60}};
 let user=null,S={t:[],c:[],n:[],s:DEF},urls={},tab='Dashboard',Y=+today().slice(0,4),M=+today().slice(5,7),queue=[],cur=null,q='',fo='',ec=null,en=null;
@@ -176,7 +176,8 @@ async function deleteSelectedEntries(kind){
 
 /* ---------- calculations ---------- */
 const net=t=>t.gross!=null?t.gross-(t.fees||0):(t.pnl||0);
-const risk=t=>t.lots&&t.entry!=null&&t.stop_loss!=null?Math.abs(t.entry-t.stop_loss)*t.lots*S.s.contract:null;
+const XAUT_LOT_SIZE=0.001,USD_INR=85,LEVERAGE=100,XAUT_TICK=0.01;
+const risk=t=>t.lots&&t.entry!=null&&t.stop_loss!=null?Math.abs(t.entry-t.stop_loss)*t.lots*XAUT_LOT_SIZE*USD_INR:null;
 const rr=t=>(t.entry!=null&&t.stop_loss!=null&&t.take_profit!=null&&t.entry!=t.stop_loss)?Math.abs(t.take_profit-t.entry)/Math.abs(t.entry-t.stop_loss):null;
 const R=t=>{const k=risk(t);return k?net(t)/k:null};
 const out=t=>{const n=net(t);return n>0?'Win':n<0?'Loss':'BE'};
@@ -243,14 +244,14 @@ Plan(){const P=S.s.plan,b=bal('9999'),rk=b*P.riskPct/100,ms=months()[M-1],yr=per
  const nm=(k,l)=>`<div><label>${l}</label><input type="number" step="any" data-p="${k}" value="${P[k]}" onchange="setP(this)"></div>`;
  return `<div class="box"><b>Strategy</b><div class="form">${[['primary','Primary strategy'],['secondary','Secondary strategy'],['htf','Higher-timeframe bias'],['etf','Entry timeframe'],['sessions','Sessions traded'],['indicators','Indicators / key levels'],['entry','Entry rules'],['exit','Exit & trade management']].map(a=>tx(...a)).join('')}</div></div>
  <div class="box"><b>Risk rules and targets</b><div class="form">${[['riskPct','Risk per trade (% of balance)'],['dailyLossPct','Max daily loss (%)'],['weeklyLossPct','Max weekly loss (%)'],['maxTrades','Max trades per day'],['minRR','Minimum RR (1 : X)'],['slDist','Stop-loss distance ($)'],['dailyTgt','Daily target (%)'],['monthlyTgt','Monthly target (%)'],['yearlyTgt','Yearly target (%)']].map(a=>nm(...a)).join('')}</div></div>
- <div class="kpis" style="margin-top:10px">${kpi('Current balance',f(b))}${kpi('Risk per trade ($)',f(rk))}${kpi('Max daily loss ($)',f(b*P.dailyLossPct/100))}${kpi('Max weekly loss ($)',f(b*P.weeklyLossPct/100))}${kpi('Target reward / trade ($)',f(rk*P.minRR))}${kpi('Break-even win rate',pc(P.minRR>0?1/(1+P.minRR):0))}
- ${kpi('Suggested lot size',P.slDist>0?(Math.floor(rk/(P.slDist*S.s.contract)*100)/100).toFixed(2):'0')}${kpi('Take-profit distance ($)',f(P.slDist*P.minRR))}${kpi('Daily target ($)',f(b*P.dailyTgt/100))}${kpi('Monthly target ($)',f(mt))}${kpi('Net P/L '+MN[M-1],cl(ms.net))}${kpi('Monthly target progress',pc(mt>0?ms.net/mt:0))}${kpi('Yearly target ($)',f(yt))}${kpi('Net P/L year',cl(yr.net))}</div>`},
+ <div class="kpis" style="margin-top:10px">${kpi('Current balance',f(b))}${kpi('Risk per trade',f(rk))}${kpi('Max daily loss',f(b*P.dailyLossPct/100))}${kpi('Max weekly loss',f(b*P.weeklyLossPct/100))}${kpi('Target reward / trade',f(rk*P.minRR))}${kpi('Break-even win rate',pc(P.minRR>0?1/(1+P.minRR):0))}
+ ${kpi('Suggested lot size',P.slDist>0?(Math.floor(rk/(P.slDist*XAUT_LOT_SIZE*USD_INR)*100)/100).toFixed(2):'0')}${kpi('Take-profit distance (USD)',f(P.slDist*P.minRR))}${kpi('Daily target',f(b*P.dailyTgt/100))}${kpi('Monthly target',f(mt))}${kpi('Net P/L '+MN[M-1],cl(ms.net))}${kpi('Monthly target progress',pc(mt>0?ms.net/mt:0))}${kpi('Yearly target',f(yt))}${kpi('Net P/L year',cl(yr.net))}</div>`},
 Notes(){const e=en||{};return `<div class="box form"><div><label>Date</label><input id="nD" type="date" value="${e.note_date||today()}"></div><div><label>Category</label><select id="nC">${['Lesson','Mistake','Idea','Market view','Monthly review','Rule change'].map(x=>`<option ${e.category===x?'selected':''}>${x}</option>`).join('')}</select></div><div style="grid-column:1/-1"><label>Note</label><textarea id="nT" rows="3">${esc(e.note||'')}</textarea></div><button class="primary" onclick="addN()">${en?'Save changes':'Add note'}</button>${en?'<button onclick="en=null;render()">Cancel</button>':''}</div>
  <div class="box">${tbl(['Date','Category','Note',''],S.n.map(x=>`<tr><td>${x.note_date}</td><td>${esc(x.category)}</td><td style="text-align:left;white-space:normal">${esc(x.note)}</td><td><button onclick="editRow('n','${x.id}')">Edit</button> <button class="danger" onclick="delRow('notes','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan=4>No notes yet.</td></tr>')}</div>`},
 Setup(){const s=S.s,i=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" data-s="${k}" value="${esc(s[k])}" onchange="setS(this)"></div>`;
- return `<div class="box form">${i('account','Account / broker name')}${i('instrument','Instrument')}${i('currency','Account currency')}${i('initcap','Initial capital','number')}${i('start','Tracking start date','date')}${i('firstYear','First year on Yearly tab','number')}${i('contract','Contract size (oz per 1.00 lot)','number')}
+ return `<div class="box form">${i('account','Account / broker name')}<div><label>Instrument</label><input value="XAUTUSD" disabled></div><div><label>Reporting currency</label><input value="INR" disabled></div>${i('initcap','Initial capital (INR)','number')}${i('start','Tracking start date','date')}${i('firstYear','First year on Yearly tab','number')}
  <div style="grid-column:1/-1"><label>Strategy list (one per line, feeds the Strategy dropdown)</label><textarea rows="6" data-s="strategies" onchange="setS(this)">${esc(s.strategies.join('\n'))}</textarea></div></div>
- <p class="muted">Net P/L = Gross P/L minus fees. Risk = |entry - stop loss| x lots x contract size. Return % = Net P/L / (opening balance + deposits). Planned RR = |take profit - entry| / |entry - stop loss|.</p>`}
+ <p class="muted">XAUTUSD: 1 lot = 0.001 XAUT; price tick = $0.01. Gross P/L (INR) = price move (USD) × lots × 0.001 × ₹85. Risk uses the same formula with the entry-to-stop distance. Estimated margin = entry price × lots × 0.001 × ₹85 ÷ 100. Fees / funding are entered in INR. Entry, exit, stop-loss and take-profit prices are entered in USD.</p>`}
 };
 function grid(){const k=q.toLowerCase(),a=S.t.filter(t=>(!fo||out(t)===fo)&&(!k||[t.strategy,t.notes,t.symbol].join(' ').toLowerCase().includes(k)));
  return a.length?a.map(t=>{const r=R(t),id=String(t.id);return `<div class="card" data-id="${esc(id)}"><label class="trade-pick" onclick="event.stopPropagation()"><input type="checkbox" data-trade-select="${esc(id)}" onchange="toggleEntry('trade','${esc(id)}',this.checked)" ${selectedTrades.has(id)?'checked':''} aria-label="Select trade"></label>${urls[t.image_path]?`<img loading="lazy" src="${esc(urls[t.image_path])}" alt="">`:'<div class="ph"></div>'}<div class="in"><div class="row"><span class="sym">${esc(t.strategy||'No strategy')}</span><span class="${out(t)}">${out(t)}</span></div><div class="row muted"><span>${esc(t.trade_date)} ${esc(t.side||'')} ${t.lots||''}</span><span>${cl(net(t))}${r!=null?' | '+r.toFixed(2)+'R':''}</span></div><button style="margin-top:8px;padding:3px 12px">Edit</button></div></div>`}).join(''):'<div class="empty">No trades yet. Add your first one above.</div>'}
@@ -294,7 +295,7 @@ async function load(){
  const[a,b,c,d]=await Promise.all([sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('cashflow').select('*').order('flow_date',{ascending:false}),sb.from('notes').select('*').order('note_date',{ascending:false}),sb.from('settings').select('data').maybeSingle()]);
  const er=a.error||b.error||c.error||d.error;if(er)toast('Load error: '+er.message+' (did you run the new SQL?)');
  S.t=(a.data||[]).map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t});S.c=b.data||[];S.n=c.data||[];
- const sd=d.data?.data||{};S.s={...DEF,...sd,plan:{...DEF.plan,...(sd.plan||{})}};
+ const sd=d.data?.data||{};S.s={...DEF,...sd,instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,plan:{...DEF.plan,...(sd.plan||{})}};
  urls={};const paths=S.t.map(t=>t.image_path).filter(Boolean);
  if(paths.length){const{data:sg}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(sg||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}
  render()}
@@ -320,11 +321,10 @@ function openModal(t,blob){cur={trade:t,blob};const x=t||{};
  $('mFees').value=x.fees||0;$('mNotes').value=x.notes||'';$('mErr').textContent='';$('mDel').style.visibility=t?'visible':'hidden';$('modal').classList.add('open');calc()}
 function closeModal(){$('modal').classList.remove('open');cur=null}
 const gv=i=>$(i).value===''?null:Number($(i).value);
-const LEVERAGE=100,USD_INR=85;
-function autoGross(o){if(!(o.lots>0)||!(o.entry>0)||!(o.exit_price>0))return null;const move=o.side==='Sell'?o.entry-o.exit_price:o.exit_price-o.entry;return move*o.lots*S.s.contract}
-function marginInfo(o){if(!(o.lots>0)||!(o.entry>0))return null;const notional=o.entry*o.lots*S.s.contract,margin=notional/LEVERAGE;return{notional,margin}}
-function form(){const o={trade_date:$('mDate').value||today(),strategy:$('mStrat').value,side:$('mDir').value,lots:gv('mLots'),entry:gv('mEntry'),stop_loss:gv('mSL'),take_profit:gv('mTP'),exit_price:gv('mExit'),fees:gv('mFees')||0,notes:$('mNotes').value.trim(),symbol:'XAUUSD'};o.gross=autoGross(o);return o}
-function calc(){const o=form(),r=risk(o),p=rr(o),k=R(o),mi=marginInfo(o);$('mGross').value=o.gross==null?'':o.gross.toFixed(2);const pl=o.gross==null?'Enter lots, entry and exit prices to calculate Gross P/L automatically.':`Gross P/L <b>${f(o.gross)} USD</b> | Net P/L <b>${f(net(o))} USD / ₹${f(net(o)*USD_INR)}</b> | Risk ${r!=null?f(r):'-'} USD | Planned RR ${p!=null?'1:'+p.toFixed(1):'-'} | Result ${k!=null?k.toFixed(2)+'R':'-'} | <b class="${out(o)}">${out(o)}</b>`;const mg=mi?`<br>Trade value: <b>${f(mi.notional)} USD / ₹${f(mi.notional*USD_INR)}</b> | Estimated margin at 100×: <b>${f(mi.margin)} USD / ₹${f(mi.margin*USD_INR)}</b>`:'';$('mCalc').innerHTML=pl+mg}
+function autoGross(o){if(!(o.lots>0)||!(o.entry>0)||!(o.exit_price>0))return null;const move=o.side==='Sell'?o.entry-o.exit_price:o.exit_price-o.entry;return move*o.lots*XAUT_LOT_SIZE*USD_INR}
+function marginInfo(o){if(!(o.lots>0)||!(o.entry>0))return null;const notional=o.entry*o.lots*XAUT_LOT_SIZE*USD_INR,margin=notional/LEVERAGE;return{notional,margin}}
+function form(){const o={trade_date:$('mDate').value||today(),strategy:$('mStrat').value,side:$('mDir').value,lots:gv('mLots'),entry:gv('mEntry'),stop_loss:gv('mSL'),take_profit:gv('mTP'),exit_price:gv('mExit'),fees:gv('mFees')||0,notes:$('mNotes').value.trim(),symbol:'XAUTUSD'};o.gross=autoGross(o);return o}
+function calc(){const o=form(),r=risk(o),p=rr(o),k=R(o),mi=marginInfo(o),move=o.entry!=null&&o.exit_price!=null?Math.abs(o.entry-o.exit_price):null,pips=move==null?null:move/XAUT_TICK,slPips=o.entry!=null&&o.stop_loss!=null?Math.abs(o.entry-o.stop_loss)/XAUT_TICK:null,tpPips=o.entry!=null&&o.take_profit!=null?Math.abs(o.take_profit-o.entry)/XAUT_TICK:null;$('mGross').value=o.gross==null?'':o.gross.toFixed(2);const pl=o.gross==null?'Enter lots, entry and exit prices to calculate Gross P/L automatically.':`Gross P/L <b>${f(o.gross)}</b> | Net P/L <b>${f(net(o))}</b> | Risk ${r!=null?f(r):'-'} | Move <b>${pips!=null?pips.toFixed(0)+' pips':'-'}</b> | SL ${slPips!=null?slPips.toFixed(0)+' pips':'-'} | TP ${tpPips!=null?tpPips.toFixed(0)+' pips':'-'} | Planned RR ${p!=null?'1:'+p.toFixed(1):'-'} | Result ${k!=null?k.toFixed(2)+'R':'-'} | <b class="${out(o)}">${out(o)}</b>`;const mg=mi?`<br>Position value: <b>${f(mi.notional)}</b> | Estimated margin at 100×: <b>${f(mi.margin)}</b>`:'';$('mCalc').innerHTML=pl+mg}
 MI.forEach(i=>$(i).addEventListener('input',calc));
 $('mFile').onchange=async e=>{const x=e.target.files[0];if(!x||!cur)return;cur.blob=await compress(x);$('mImg').src=URL.createObjectURL(cur.blob);$('mImg').hidden=false};
 $('mCancel').onclick=()=>{if(cur&&!cur.trade&&queue.length)nextQ();else{queue=[];closeModal()}};
