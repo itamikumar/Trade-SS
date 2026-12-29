@@ -903,23 +903,25 @@ function drawLiveTradeOverlay(){
  if(!liveChartActive||!liveChart||!liveCandleSeries||!liveTradeOverlay)return;
  const host=$('liveChartCanvas'),w=host.clientWidth,h=host.clientHeight,ts=liveChart.timeScale();
  liveTradeOverlay.style.width=w+'px';liveTradeOverlay.style.height=h+'px';liveTradeOverlay.innerHTML='';
- const step=LIVE_SECONDS[liveResolution]||300,barWidth=Math.max(8,Math.min(24,Math.round((w/90)||12)));
+ const step=LIVE_SECONDS[liveResolution]||300;
+ const candleIndex=time=>liveCandleRows.findIndex(c=>c.time<=time&&c.time+step>time);
  const trades=(S.t||[]).filter(t=>String(t.symbol||'XAUTUSD').toUpperCase()==='XAUTUSD'&&Number(t.entry)>0&&Number.isFinite(liveTradeTimestamp(t))).sort((a,b)=>liveTradeTimestamp(a)-liveTradeTimestamp(b));
  trades.forEach(t=>{
-  const entryTime=liveTradeTimestamp(t),dayStart=Math.floor(entryTime/86400)*86400;
-  let anchor=liveCandleRows.find(c=>c.time<=entryTime&&c.time+step>entryTime);
-  if(!anchor)anchor=liveCandleRows.find(c=>c.time>=dayStart&&c.time<dayStart+86400);
-  if(!anchor)return;
-  const start=ts.timeToCoordinate(anchor.time);if(start==null)return;
-  const exitTime=Date.parse(String(t.close_time||''))/1000;
-  let finish=null;
-  if(Number.isFinite(exitTime)&&exitTime>0){
-   const exitCandle=liveCandleRows.find(c=>c.time<=exitTime&&c.time+step>exitTime)||liveCandleRows.find(c=>c.time>=exitTime);
-   if(exitCandle)finish=ts.timeToCoordinate(exitCandle.time);
-  }
-  const x1=Math.max(0,Math.min(w-2,start));
-  const x2=Math.max(x1+barWidth*5,Math.min(w,finish==null?start+barWidth*10:finish+barWidth));
-  if(x1>w||x2<0)return;
+  const entryTime=liveTradeTimestamp(t),entryIndex=candleIndex(entryTime);
+  // Never substitute a different candle from the same day: drawings belong to the real entry candle.
+  if(entryIndex<0)return;
+  const entryCandle=liveCandleRows[entryIndex],start=ts.timeToCoordinate(entryCandle.time);
+  if(start==null)return;
+  const rawExit=Date.parse(String(t.close_time||'')),exitTime=Number.isFinite(rawExit)?Math.floor(rawExit/1000):NaN;
+  const exitIndex=Number.isFinite(exitTime)&&exitTime>0?candleIndex(exitTime):-1;
+  const endCandle=exitIndex>=0?liveCandleRows[exitIndex]:liveCandleRows[liveCandleRows.length-1];
+  const endCoordinate=endCandle?ts.timeToCoordinate(endCandle.time):null;
+  const nextCandle=liveCandleRows[Math.min(entryIndex+1,liveCandleRows.length-1)];
+  const nextCoordinate=nextCandle?ts.timeToCoordinate(nextCandle.time):null;
+  const barWidth=Math.max(3,Math.abs(nextCoordinate==null?12:nextCoordinate-start));
+  const x1=start-barWidth/2;
+  const x2=endCoordinate==null?start+barWidth/2:Math.max(start+barWidth/2,endCoordinate+barWidth/2);
+  if(x2<0||x1>w)return;
   const entry=Number(t.entry),sl=Number(t.stop_loss),tp=Number(t.take_profit),exit=Number(t.exit_price),dir=liveTradeDirection(t),long=dir==='Long';
   const yEntry=liveCandleSeries.priceToCoordinate(entry);if(yEntry==null)return;
   const box=(top,bottom,kind,label)=>{
@@ -927,7 +929,7 @@ function drawLiveTradeOverlay(){
    const y=Math.min(top,bottom),height=Math.max(2,Math.abs(bottom-top));
    if(y>h||y+height<0)return;
    const el=document.createElement('div');el.className='live-trade-box '+kind;
-   el.style.left=x1+'px';el.style.top=Math.max(0,y)+'px';el.style.width=Math.max(24,x2-x1)+'px';el.style.height=Math.max(2,Math.min(h,y+height)-Math.max(0,y))+'px';
+   el.style.left=x1+'px';el.style.top=Math.max(0,y)+'px';el.style.width=Math.max(2,x2-x1)+'px';el.style.height=Math.max(2,Math.min(h,y+height)-Math.max(0,y))+'px';
    const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=label;el.appendChild(tag);liveTradeOverlay.appendChild(el);
   };
   const ySL=Number.isFinite(sl)&&sl>0?liveCandleSeries.priceToCoordinate(sl):null;
@@ -936,8 +938,8 @@ function drawLiveTradeOverlay(){
   if(yTP!=null)box(yEntry,yTP,'reward','REWARD · TP '+tp.toFixed(2));
   const line=(y,kind,label)=>{
    if(y==null||y<0||y>h)return;
-   const el=document.createElement('div');el.className='live-trade-line '+kind;el.style.left=x1+'px';el.style.top=y+'px';el.style.width=Math.max(24,x2-x1)+'px';liveTradeOverlay.appendChild(el);
-   const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=label;tag.style.left=(x1+4)+'px';tag.style.top=Math.max(1,y-15)+'px';liveTradeOverlay.appendChild(tag);
+   const el=document.createElement('div');el.className='live-trade-line '+kind;el.style.left=x1+'px';el.style.top=y+'px';el.style.width=Math.max(2,x2-x1)+'px';liveTradeOverlay.appendChild(el);
+   const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=label;tag.style.left=Math.max(0,x1+4)+'px';tag.style.top=Math.max(1,y-15)+'px';liveTradeOverlay.appendChild(tag);
   };
   line(yEntry,'entry',dir.toUpperCase()+' · ENTRY '+entry.toFixed(2));
   if(Number.isFinite(exit)&&exit>0){
@@ -947,7 +949,7 @@ function drawLiveTradeOverlay(){
     line(yExit,'exit','EXIT '+exit.toFixed(2));
    }
   }else if(ySL==null&&yTP==null){
-   const band=document.createElement('div');band.className='live-trade-box '+(long?'reward':'risk');band.style.left=x1+'px';band.style.top=Math.max(0,yEntry-9)+'px';band.style.width=Math.max(24,x2-x1)+'px';band.style.height='18px';
+   const band=document.createElement('div');band.className='live-trade-box '+(long?'reward':'risk');band.style.left=x1+'px';band.style.top=Math.max(0,yEntry-9)+'px';band.style.width=Math.max(2,x2-x1)+'px';band.style.height='18px';
    const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=dir.toUpperCase()+' · OPEN';band.appendChild(tag);liveTradeOverlay.appendChild(band);
   }
  });
