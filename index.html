@@ -393,22 +393,22 @@ Notes(){const e=en||{};return `<div class="box form"><div><label>Date</label><in
 'Live Chart'(){return '<section class="live-shell"><div class="live-head"><div><div class="muted">DELTA EXCHANGE INDIA · PERPETUAL</div><h2 style="margin:3px 0">XAUTUSD <span class="muted">/ USD</span></h2><div class="live-price" id="livePrice">—</div></div><div class="live-status"><i class="live-dot" id="liveDot"></i><span id="liveStatus">Connecting to market…</span></div></div><div class="live-controls" id="liveTimeframes">'+['1m','3m','5m','15m','30m','1h','2h','4h','6h','12h','1d'].map(x=>'<button type="button" data-live-tf="'+x+'" class="'+(x===liveResolution?'active':'')+'">'+x+'</button>').join('')+'<button type="button" onclick="refreshLiveChart()">↻ Refresh</button></div><div class="live-chart-wrap"><div id="liveChartCanvas"></div></div><div class="live-foot"><span id="liveOhlc">O — &nbsp; H — &nbsp; L — &nbsp; C —</span><span>Market data · Delta Exchange</span></div><p class="muted" id="liveChartError" style="margin:8px 0 0">Loading historical candles…</p></section>'},Setup(){const s=S.s,i=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" data-s="${k}" value="${esc(s[k])}" onchange="setS(this)"></div>`;
  return `<div class="box form">${i('account','Account / broker name')}<div><label>Instrument</label><input value="XAUTUSD" disabled></div><div><label>Reporting currency</label><input value="INR" disabled></div>${i('initcap','Initial capital (INR)','number')}${i('start','Tracking start date','date')}${i('firstYear','First year on Yearly tab','number')}
  <div style="grid-column:1/-1"><label>Strategy list (one per line, feeds the Strategy dropdown)</label><textarea rows="6" data-s="strategies" onchange="setS(this)">${esc(s.strategies.join('\n'))}</textarea></div></div>
- <p class="muted">XAUTUSD: 1 lot = 0.001 XAUT; price tick = $0.01. Gross P/L (INR) = price move (USD) × lots × 0.001 × ₹85. Risk uses the same formula with the entry-to-stop distance. Estimated margin = entry price × lots × 0.001 × ₹85 ÷ 100. Trading fees are entered in INR and deducted. Funding is entered separately in INR: positive means received, negative means paid. Entry, exit, stop-loss and take-profit prices are entered in USD.</p>`}
+ <p class="muted">XAUTUSD: 1 lot = 0.001 XAUT; price tick = $0.01. Gross P/L (INR) = price move (USD) × lots × 0.001 × ₹85. Risk uses the same formula with the entry-to-stop distance. Estimated margin = entry price × lots × 0.001 × ₹85 ÷ 100. Maker and taker fees are both 0.01% of each execution's USD position notional (entry and exit), converted to INR at ₹85/USD and deducted from trade P&amp;L. Funding is entered separately in INR: positive means received, negative means paid. Entry, exit, stop-loss and take-profit prices are entered in USD.</p>`}
 };
 function importedNumber(v){const n=Number(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0}
 function importedTime(v){if(!v)return NaN;let s=String(v).replace(/ IST Asia\/Kolkata$/,'').trim().replace(' ','T').replace(/(\.\d{3})\d+/,'$1');return Date.parse(s)}
 function makeImportedTrades(){
  const fills=S.x.filter(x=>x.source==='fill_history').map(x=>({raw:x.row_data||{},row:x.row_number})).filter(x=>String(x.raw.Contract||'').toUpperCase()==='XAUTUSD'&&String(x.raw.Status||'').toLowerCase()==='cleared'&&importedNumber(x.raw['Filled Qty'])>0).sort((a,b)=>importedTime(a.raw.Time)-importedTime(b.raw.Time));
  const assets=S.x.filter(x=>x.source==='asset_history').map(x=>x.row_data||{});
- const feeRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='trading fees'),cashRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='cashflow'),fundRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='funding');
- const usedFees=new Set(),usedCash=new Set(),usedFunding=new Set(),queue=[],created=[];
+ const cashRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='cashflow'),fundRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='funding');
+ const DELTA_MAKER_FEE_RATE=0.0001,DELTA_TAKER_FEE_RATE=0.0001,usedCash=new Set(),usedFunding=new Set(),queue=[],created=[];
  const nearest=(rows,time,used)=>{let best=-1,delta=2500;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(importedTime(r.Date)-time);if(Number.isFinite(d)&&d<delta){best=i;delta=d}});return best};
- const feeFor=(fill,time)=>{const i=nearest(feeRows,time,usedFees);if(i>=0){usedFees.add(i);return Math.abs(importedNumber(feeRows[i]['Amount with GST']))*85}return importedNumber(fill.raw['Fees paid'])};
+ const feeFor=(fill,qty,price)=>{const raw=fill.raw||{},notionalUsd=Math.abs(importedNumber(raw['Value Notional']))||Math.abs(price*qty*XAUT_LOT_SIZE),side=String(raw['Liquidity']||raw['Liquidity Type']||raw['Maker/Taker']||'').toLowerCase(),rate=side.includes('maker')?DELTA_MAKER_FEE_RATE:DELTA_TAKER_FEE_RATE;return notionalUsd*rate*85};
  for(const fill of fills){
   const r=fill.raw,t=importedTime(r.Time),qty=importedNumber(r['Filled Qty']),price=importedNumber(r['Exec.Price'])/100,sign=String(r.Side).toLowerCase()==='buy'?1:-1;
   if(!Number.isFinite(t)||!(qty>0)||!(price>0))continue;
   let remaining=qty,matched=0,entryValue=0,openFee=0,openTime=t,openIds=[],openOrders=[];
-  const closeFee=feeFor(fill,t);
+  const closeFee=feeFor(fill,qty,price);
   while(remaining>1e-8&&queue.length&&queue[0].sign!==sign){
    const lot=queue[0],take=Math.min(remaining,lot.qty);
    matched+=take;entryValue+=take*lot.price;openFee+=take*lot.feePerQty;
@@ -497,7 +497,11 @@ async function load(){
  const[a,b,c,d,x]=await Promise.all([sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('cashflow').select('*').order('flow_date',{ascending:false}),sb.from('notes').select('*').order('note_date',{ascending:false}),sb.from('settings').select('data').maybeSingle(),sb.from('exchange_import_rows').select('id,source,row_number,row_data,created_at').order('created_at',{ascending:false}).limit(1500)]);
  const er=a.error||b.error||c.error||d.error||x.error;if(er)toast('Load error: '+er.message+' (check import-table permissions)');
  S.t=(a.data||[]).map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t});S.c=b.data||[];S.n=c.data||[];S.x=x.data||[];
- if(S.x.length){const imported=makeImportedTrades(),known=new Set(S.t.map(t=>(String(t.notes||'').match(/Fill IDs: ([^;]+)/)||[])[1]||'')),pending=imported.filter(t=>!known.has((t.notes.match(/Fill IDs: ([^;]+)/)||[])[1]||''));if(pending.length){const ins=await sb.from('trades').insert(pending).select('*');if(ins.error)toast('Imported trades could not be created: '+ins.error.message);else S.t=[...ins.data.map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t}),...S.t]}}
+ if(S.x.length){
+  const imported=makeImportedTrades(),key=t=>(String(t.notes||'').match(/Fill IDs: ([^;]+)/)||[])[1]||'',existing=new Map(S.t.filter(t=>String(t.notes||'').startsWith('Imported from Delta Exchange files.')).map(t=>[key(t),t])),pending=[];
+  for(const row of imported){const k=key(row),old=existing.get(k);if(old){if(Math.abs(Number(old.fees||0)-row.fees)>0.000001||Math.abs(Number(old.pnl||0)-row.pnl)>0.000001||old.result!==row.result){const upd=await sb.from('trades').update({fees:row.fees,pnl:row.pnl,result:row.result}).eq('id',old.id);if(upd.error)toast('Imported fee update failed: '+upd.error.message);else{old.fees=row.fees;old.pnl=row.pnl;old.result=row.result}}}else pending.push(row)}
+  if(pending.length){const ins=await sb.from('trades').insert(pending).select('*');if(ins.error)toast('Imported trades could not be created: '+ins.error.message);else S.t=[...ins.data.map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t}),...S.t]}
+ }
  const sd=d.data?.data||{};S.s={...DEF,...sd,instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,plan:{...DEF.plan,...(sd.plan||{})}};
  urls={};const paths=S.t.map(t=>t.image_path).filter(Boolean);
  if(paths.length){const{data:sg}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(sg||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}
