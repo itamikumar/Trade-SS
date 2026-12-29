@@ -280,7 +280,7 @@ async function deleteSelectedEntries(kind){
 const net=t=>t.gross!=null?t.gross-(t.fees||0):(t.pnl||0);
 const XAUT_LOT_SIZE=0.001,USD_INR=85,LEVERAGE=100,XAUT_TICK=0.01;
 const risk=t=>t.lots&&t.entry!=null&&t.stop_loss!=null?Math.abs(t.entry-t.stop_loss)*t.lots*XAUT_LOT_SIZE*USD_INR:null;
-const rr=t=>(t.entry!=null&&t.stop_loss!=null&&t.take_profit!=null&&t.entry!=t.stop_loss)?Math.abs(t.take_profit-t.entry)/Math.abs(t.entry-t.stop_loss):null;
+const rr=t=>{if(!(t.entry>0)||!(t.stop_loss>0)||!(t.take_profit>0)||t.entry===t.stop_loss)return null;const isShort=t.side==='Sell'||t.side==='Short',riskSide=isShort?t.stop_loss>t.entry:t.stop_loss<t.entry,rewardSide=isShort?t.take_profit<t.entry:t.take_profit>t.entry;return riskSide&&rewardSide?Math.abs(t.take_profit-t.entry)/Math.abs(t.entry-t.stop_loss):null};
 const R=t=>{const k=risk(t);return k?net(t)/k:null};
 const out=t=>{const n=net(t);return n>0?'Win':n<0?'Loss':'BE'};
 const cs=x=>x.type==='Deposit'?+x.amount:-x.amount;
@@ -531,7 +531,7 @@ async function nextQ(){const x=queue.shift();if(!x){closeModal();return}openModa
 document.addEventListener('paste',e=>{if(!user||tab!=='Trades')return;const fs=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile());if(fs.length)addFiles(fs)});
 const MI=['mDate','mStrat','mDir','mLots','mEntry','mSL','mTP','mExit','mGross','mFees','mNotes'];
 function openModal(t,blob){cur={trade:t,blob};const x=t||{};
- $('mStrat').innerHTML=S.s.strategies.map(s=>`<option>${esc(s)}</option>`).join('');
+ $('mStrat').innerHTML=[...new Set([...S.s.strategies,'Delta Import'])].map(s=>`<option>${esc(s)}</option>`).join('');
  const src=t?urls[t.image_path]:blob?URL.createObjectURL(blob):'';$('mImg').hidden=!src;$('mImg').src=src||'';$('mFile').value='';
  $('mDate').value=x.trade_date||today();$('mStrat').value=x.strategy||S.s.strategies[0]||'';$('mDir').value=x.side==='Sell'||x.side==='Short'?'Sell':'Buy';
  [['mLots','lots'],['mEntry','entry'],['mSL','stop_loss'],['mTP','take_profit'],['mExit','exit_price'],['mGross','gross']].forEach(([i,k])=>$(i).value=x[k]!=null?x[k]:'');
