@@ -246,7 +246,7 @@ const pc=n=>(n*100).toFixed(1)+'%', pad=n=>String(n).padStart(2,'0');
 const cl=n=>`<span class="${n>0?'Win':n<0?'Loss':''}">${f(n)}</span>`;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const TABS=['Dashboard','Trades','Live Chart','Cash Flow','Daily','Monthly','Yearly','Strategies','Plan','Notes','Setup'];
+const TABS=['Dashboard','Trades','Transactions','Live Chart','Cash Flow','Daily','Monthly','Yearly','Strategies','Plan','Notes','Setup'];
 const PER=['Dashboard','Daily','Monthly','Strategies','Plan'];
 const DEF={account:'My Delta Account',instrument:'XAUTUSD',currency:'INR',initcap:5000,start:'2026-01-01',firstYear:2026,contract:0.001,
  strategies:['Breakout','Trend Pullback','Support / Resistance','News Trading','Scalping'],
@@ -271,7 +271,7 @@ async function deleteSelectedEntries(kind){
  const label=kind==='trade'?'trades':'cash-flow entries';
  if(!confirm('Delete '+ids.length+' selected '+label+'? This cannot be undone.'))return;
  const table=kind==='trade'?'trades':'cashflow';
- const rows=kind==='trade'?S.t.filter(x=>ids.includes(String(x.id))):[];
+ const rows=kind==='trade'?S.t.filter(x=>!x.is_imported&&ids.includes(String(x.id))):[];if(kind==='trade'&&rows.length!==ids.length){toast('Imported exchange trades are read-only.');return}
  const {error}=await sb.from(table).delete().in('id',ids);
  if(error){toast('Delete failed: '+error.message);return}
  if(kind==='trade'){const paths=rows.map(x=>x.image_path).filter(Boolean);if(paths.length)await sb.storage.from(BUCKET).remove(paths);selectedTrades.clear()}
@@ -363,7 +363,8 @@ Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screens
  <div class="bar"><input type="search" id="q" placeholder="Search strategy, notes..." value="${esc(q)}" oninput="q=this.value;$('grid').innerHTML=grid()"><select onchange="fo=this.value;$('grid').innerHTML=grid()"><option value="">All results</option>${['Win','Loss','BE'].map(o=>`<option ${fo===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div>
  <div class="selectbar"><label class="selectall"><input id="selectAllTrades" type="checkbox" onchange="toggleAllEntries('trade',this.checked)"> Select all trades</label><button class="danger" id="deleteSelectedTrades" onclick="deleteSelectedEntries('trade')" disabled>Delete selected (<span id="tradeSelectedCount">0</span>)</button></div>
- <div class="grid" id="grid">${grid()}</div>${importedExchangeView()}`},
+ <div class="grid" id="grid">${grid()}</div>`},
+Transactions(){return `<div class="analytics-toolbar"><div><span class="eyebrow">EXCHANGE RECORDS</span><h2>Imported transactions</h2><p>Original CSV rows, kept separate from reconstructed trades.</p></div><button type="button" onclick="openDeltaImport()">⇧ Import / update CSVs</button></div>${importedExchangeView()}`},
 'Cash Flow'(){const e=ec||{},dep=sum(S.c.filter(x=>x.type==='Deposit').map(x=>+x.amount)),wd=sum(S.c.filter(x=>x.type!=='Deposit').map(x=>+x.amount));
  return `<div class="kpis">${kpi('Total deposits',f(dep))}${kpi('Withdrawals',f(wd))}${kpi('Net flow',f(dep-wd))}</div>
  <div class="box form"><div><label>Date</label><input id="cD" type="date" value="${e.flow_date||today()}"></div><div><label>Type</label><select id="cT"><option>Deposit</option><option ${e.type==='Withdrawal'?'selected':''}>Withdrawal</option></select></div><div><label>Amount</label><input id="cA" type="number" step="any" value="${e.amount!=null?e.amount:''}"></div><div><label>Note / method</label><input id="cN" value="${esc(e.note||'')}"></div><button class="primary" onclick="addC()">${ec?'Save changes':'Add'}</button>${ec?'<button onclick="ec=null;render()">Cancel</button>':''}</div>
@@ -401,46 +402,30 @@ function makeImportedTrades(){
  const fills=S.x.filter(x=>x.source==='fill_history').map(x=>({raw:x.row_data||{},row:x.row_number})).filter(x=>String(x.raw.Contract||'').toUpperCase()==='XAUTUSD'&&String(x.raw.Status||'').toLowerCase()==='cleared'&&importedNumber(x.raw['Filled Qty'])>0).sort((a,b)=>importedTime(a.raw.Time)-importedTime(b.raw.Time));
  const assets=S.x.filter(x=>x.source==='asset_history').map(x=>x.row_data||{});
  const cashRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='cashflow'),fundRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='funding');
- const DELTA_MAKER_FEE_RATE=0.0001,DELTA_TAKER_FEE_RATE=0.0001,usedCash=new Set(),usedFunding=new Set(),queue=[],created=[];
+ const usedCash=new Set(),usedFunding=new Set(),queue=[],created=[];
  const nearest=(rows,time,used)=>{let best=-1,delta=2500;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(importedTime(r.Date)-time);if(Number.isFinite(d)&&d<delta){best=i;delta=d}});return best};
- const DELTA_POSITION_VALUE_PER_LOT_USD=300/82;
- const feeFor=(fill,qty,price)=>{const raw=fill.raw||{},side=String(raw['Liquidity']||raw['Liquidity Type']||raw['Maker/Taker']||'').toLowerCase(),rate=side.includes('maker')?DELTA_MAKER_FEE_RATE:DELTA_TAKER_FEE_RATE,notionalUsd=Math.abs(qty)*DELTA_POSITION_VALUE_PER_LOT_USD;return notionalUsd*rate*85};
  for(const fill of fills){
   const r=fill.raw,t=importedTime(r.Time),qty=importedNumber(r['Filled Qty']),price=importedNumber(r['Exec.Price'])/100,sign=String(r.Side).toLowerCase()==='buy'?1:-1;
   if(!Number.isFinite(t)||!(qty>0)||!(price>0))continue;
-  let remaining=qty,matched=0,entryValue=0,openFee=0,openTime=t,openIds=[],openOrders=[];
-  const closeFee=feeFor(fill,qty,price);
+  let remaining=qty,matched=0,entryValue=0,openTime=t,openIds=[],openOrders=[];
   while(remaining>1e-8&&queue.length&&queue[0].sign!==sign){
    const lot=queue[0],take=Math.min(remaining,lot.qty);
-   matched+=take;entryValue+=take*lot.price;openFee+=take*lot.feePerQty;
-   openTime=Math.min(openTime,lot.time);openIds.push(lot.fillId);openOrders.push(lot.orderId);
-   lot.qty-=take;remaining-=take;
-   if(lot.qty<=1e-8)queue.shift();
+   matched+=take;entryValue+=take*lot.price;openTime=Math.min(openTime,lot.time);openIds.push(lot.fillId);openOrders.push(lot.orderId);
+   lot.qty-=take;remaining-=take;if(lot.qty<=1e-8)queue.shift();
   }
   if(matched>1e-8){
    const cashIndex=nearest(cashRows,t,usedCash);
-   if(cashIndex>=0){
-    usedCash.add(cashIndex);
-    let funding=0;fundRows.forEach((fr,i)=>{const ft=importedTime(fr.Date);if(!usedFunding.has(i)&&ft>openTime&&ft<=t+2500){funding+=importedNumber(fr['Amount with GST'])*85;usedFunding.add(i)}});
-    const gross=importedNumber(cashRows[cashIndex]['Amount with GST'])*85,fees=openFee+closeFee*(matched/qty);
-    const netPnl=gross-fees+funding,fillIds=[...openIds,String(r['Fill ID']||'')].filter(Boolean),side=sign>0?'Sell':'Buy';
-    created.push({symbol:'XAUTUSD',trade_date:new Date(t).toISOString().slice(0,10),side,strategy:'Imported',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees,funding,pnl:netPnl,result:netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange files. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')});
-   }
+   let gross=null,funding=0;
+   if(cashIndex>=0){usedCash.add(cashIndex);gross=importedNumber(cashRows[cashIndex]['Amount with GST'])*85}
+   fundRows.forEach((fr,i)=>{const ft=importedTime(fr.Date);if(!usedFunding.has(i)&&ft>openTime&&ft<=t+2500){funding+=importedNumber(fr['Amount with GST'])*85;usedFunding.add(i)}});
+   const fillIds=[...openIds,String(r['Fill ID']||'')].filter(Boolean),identity=fillIds.join('|')||String(fill.row);
+   const id='delta-'+exchangeRowHash('completed_trade',identity);
+   const side=sign>0?'Sell':'Buy',netPnl=gross==null?null:gross+funding;
+   created.push({id,is_imported:true,symbol:'XAUTUSD',trade_date:new Date(t).toISOString().slice(0,10),side,strategy:'Delta import',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees:0,funding,pnl:netPnl,result:netPnl==null?'Imported':netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')+(gross==null?' · Realised cash-flow row not matched; P/L unavailable.':' · Fees are not estimated.')});
   }
-  if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,feePerQty:closeFee/qty,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||'')});
+  if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||'')});
  }
  return created;
-}
-async function createTradesFromImport(){
- const rows=makeImportedTrades();
- if(!rows.length){toast('No completed trades with matching realised cash-flow records were found.');return}
- const known=new Set(S.t.map(t=>String(t.notes||'').match(/Fill IDs: ([^;]+)/)?.[1]||''));
- const fresh=rows.filter(r=>!known.has((r.notes.match(/Fill IDs: ([^;]+)/)||[])[1]||''));
- if(!fresh.length){toast('These imported trades are already in your Trades list.');return}
- const btn=document.getElementById('createImportedTrades');if(btn){btn.disabled=true;btn.textContent='Creating trades…'}
- const res=await sb.from('trades').insert(fresh).select('*');
- if(res.error){if(btn){btn.disabled=false;btn.textContent='Create completed trades from imports'}toast('Could not create trades: '+res.error.message);return}
- toast(fresh.length+' completed trades added from exchange records');await load();render();
 }
 function importedExchangeView(){
  const fills=S.x.filter(x=>x.source==='fill_history').sort((a,b)=>a.row_number-b.row_number),assets=S.x.filter(x=>x.source==='asset_history').sort((a,b)=>a.row_number-b.row_number);
@@ -448,7 +433,7 @@ function importedExchangeView(){
  return '<section class="box" style="margin-top:18px"><h2 style="margin-top:0">Delta Exchange — original imported data</h2><p class="muted">Every available column and value is shown exactly as stored from the CSV. No estimated lot value, fee, funding, P&amp;L, conversion, or reconstructed trade values are applied to these records.</p><div class="row"><b>Fill History</b><span class="muted">'+fills.length+' rows</span></div>'+rawTable(fills)+'<div class="row"><b>Asset History</b><span class="muted">'+assets.length+' rows</span></div>'+rawTable(assets)+'</section>';
 }
 function grid(){const k=q.toLowerCase(),a=S.t.filter(t=>(!fo||out(t)===fo)&&(!k||[t.strategy,t.notes,t.symbol].join(' ').toLowerCase().includes(k)));
- return a.length?a.map(t=>{const r=R(t),id=String(t.id);return `<div class="card" data-id="${esc(id)}"><label class="trade-pick" onclick="event.stopPropagation()"><input type="checkbox" data-trade-select="${esc(id)}" onchange="toggleEntry('trade','${esc(id)}',this.checked)" ${selectedTrades.has(id)?'checked':''} aria-label="Select trade"></label>${urls[t.image_path]?`<img loading="lazy" src="${esc(urls[t.image_path])}" alt="">`:'<div class="ph"></div>'}<div class="in"><div class="row"><span class="sym">${esc(t.strategy||'No strategy')}</span><span class="${out(t)}">${out(t)}</span></div><div class="row muted"><span>${esc(t.trade_date)} ${esc(t.side||'')} ${t.lots||''}</span><span>${cl(net(t))}${r!=null?' | '+r.toFixed(2)+'R':''}</span></div><button style="margin-top:8px;padding:3px 12px">Edit</button></div></div>`}).join(''):'<div class="empty">No trades yet. Add your first one above.</div>'}
+ return a.length?a.map(t=>{const r=R(t),id=String(t.id);return `<div class="card" data-id="${esc(id)}">${t.is_imported?'':'<label class="trade-pick" onclick="event.stopPropagation()"><input type="checkbox" data-trade-select="'+esc(id)+'" onchange="toggleEntry(\'trade\',\''+esc(id)+'\',this.checked)" '+(selectedTrades.has(id)?'checked':'')+' aria-label="Select trade"></label>'}${urls[t.image_path]?`<img loading="lazy" src="${esc(urls[t.image_path])}" alt="">`:'<div class="ph"></div>'}<div class="in"><div class="row"><span class="sym">${esc(t.strategy||'No strategy')}</span><span class="${t.result==='Imported'?'muted':out(t)}">${t.result==='Imported'?'P/L unavailable':out(t)}</span></div><div class="row muted"><span>${esc(t.trade_date)} ${esc(t.side||'')} ${t.lots||''}</span><span>${t.gross==null?'—':cl(net(t))}${r!=null?' | '+r.toFixed(2)+'R':''}</span></div>${t.is_imported?'<div class="muted" style="margin-top:7px">From imported Delta fills · read-only</div>':'<button style="margin-top:8px;padding:3px 12px">Edit</button>'}</div></div>`}).join(''):'<div class="empty">No trades yet. Import Delta files or add your first trade.</div>'}
 
 function render(){
  $('tabs').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
@@ -467,7 +452,7 @@ function render(){
 $('pM').innerHTML=MN.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
 $('pY').onchange=e=>{Y=+e.target.value||Y;render()};$('pM').onchange=e=>{M=+e.target.value;render()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}};
-$('view').onclick=e=>{const c=e.target.closest('.card');if(c&&!e.target.closest('.trade-pick')){const t=S.t.find(x=>String(x.id)===c.dataset.id);if(t)openModal(t,null)}};
+$('view').onclick=e=>{const c=e.target.closest('.card');if(c&&!e.target.closest('.trade-pick')){const t=S.t.find(x=>String(x.id)===c.dataset.id);if(t&&!t.is_imported)openModal(t,null)}};
 
 function setTheme(mode){if(mode!=='light'&&mode!=='dark')return;document.documentElement.setAttribute('data-theme',mode);try{localStorage.setItem('tradess-theme',mode)}catch(e){}syncThemeButtons()}
 function syncThemeButtons(){const mode=document.documentElement.getAttribute('data-theme')||'light';document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
@@ -498,7 +483,7 @@ function writeLocalExchangeRows(rows){localStorage.setItem(localExchangeKey(),JS
 async function load(){
  const[a,b,c,d]=await Promise.all([sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('cashflow').select('*').order('flow_date',{ascending:false}),sb.from('notes').select('*').order('note_date',{ascending:false}),sb.from('settings').select('data').maybeSingle()]);
  const er=a.error||b.error||c.error||d.error;if(er)toast('Load error: '+er.message+' (check import-table permissions)');
- S.t=(a.data||[]).map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t});S.c=b.data||[];S.n=c.data||[];S.x=readLocalExchangeRows();
+ S.x=readLocalExchangeRows();const manualTrades=(a.data||[]).map(t=>{NUM.forEach(k=>{if(t[k]!=null)t[k]=Number(t[k])});return t});const importedTrades=makeImportedTrades();S.t=[...manualTrades,...importedTrades];S.c=b.data||[];S.n=c.data||[];
  const sd=d.data?.data||{};S.s={...DEF,...sd,instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,plan:{...DEF.plan,...(sd.plan||{})}};
  urls={};const paths=S.t.map(t=>t.image_path).filter(Boolean);
  if(paths.length){const{data:sg}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);(sg||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}
@@ -611,7 +596,7 @@ async function saveDeltaImport(){
   const combined=[...existing,...add];
   writeLocalExchangeRows(combined);
   S.x=combined;
-  toast(add.length+' new exchange rows added directly to this website');closeDeltaImport();render();
+  toast(add.length+' new exchange rows added. Completed trades are updated automatically.');closeDeltaImport();await load();
  }catch(err){
   status.textContent='Could not save in this browser: '+(err.message||String(err))+' · Check available device storage and retry.';
   save.disabled=false;save.textContent='Retry import';
