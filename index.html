@@ -410,6 +410,19 @@ button:active:not(:disabled),.tabs button:active:not(:disabled){
 .chart-value{font-size:10px;fill:var(--muted);font-weight:700}
 .chart-hit{fill:transparent;stroke:transparent;stroke-width:1}
 @media(max-width:520px){.analytics-panel .ch{min-height:205px}.chart-label{font-size:10px}.chart-axis{font-size:9px}}
+
+/* Live chart trade-position overlays */
+.live-trade-overlay{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.live-trade-box{position:absolute;border:1px solid;border-radius:5px;min-width:2px;box-sizing:border-box;opacity:.22}
+.live-trade-box.reward{background:#16a36a;border-color:#16a36a}
+.live-trade-box.risk{background:#e05260;border-color:#e05260}
+.live-trade-line{position:absolute;height:0;border-top:1px dashed;opacity:.95}
+.live-trade-line.entry{border-color:#8b9bb5;border-top-width:2px}
+.live-trade-line.exit{border-color:#d7a84b;border-top-width:2px}
+.live-trade-tag{position:absolute;left:5px;top:3px;font:700 10px/1.3 Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);white-space:nowrap}
+.live-trade-key{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:10px;color:var(--muted);margin:5px 0 0}
+.live-trade-key span{display:inline-flex;align-items:center;gap:5px}
+.live-trade-key i{display:inline-block;width:9px;height:9px;border-radius:2px}
 </style>
 </head>
 <body>
@@ -638,7 +651,7 @@ Plan(){const P=S.s.plan,b=currentBalance(),rk=b*P.riskPct/100,ms=months()[M-1],y
  ${kpi('Suggested lot size',P.slDist>0?(Math.floor(rk/(P.slDist*XAUT_LOT_SIZE*USD_INR)*100)/100).toFixed(2):'0')}${kpi('Take-profit distance (USD)',f(P.slDist*P.minRR))}${kpi('Daily target',f(b*P.dailyTgt/100))}${kpi('Monthly target',f(mt))}${kpi('Net P/L '+MN[M-1],cl(ms.net))}${kpi('Monthly target progress',pc(mt>0?ms.net/mt:0))}${kpi('Yearly target',f(yt))}${kpi('Net P/L year',cl(yr.net))}</div>`},
 Notes(){const e=en||{};return `<div class="box form"><div><label>Date</label><input id="nD" type="date" value="${e.note_date||today()}"></div><div><label>Category</label><select id="nC">${['Lesson','Mistake','Idea','Market view','Monthly review','Rule change'].map(x=>`<option ${e.category===x?'selected':''}>${x}</option>`).join('')}</select></div><div style="grid-column:1/-1"><label>Note</label><textarea id="nT" rows="3">${esc(e.note||'')}</textarea></div><button class="primary" onclick="addN()">${en?'Save changes':'Add note'}</button>${en?'<button onclick="en=null;render()">Cancel</button>':''}</div>
  <div class="box">${tbl(['Date','Category','Note',''],S.n.map(x=>`<tr><td>${x.note_date}</td><td>${esc(x.category)}</td><td style="text-align:left;white-space:normal">${esc(x.note)}</td><td><button onclick="editRow('n','${x.id}')">Edit</button> <button class="danger" onclick="delRow('notes','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan=4>No notes yet.</td></tr>')}</div>`},
-'Live Chart'(){return '<section class="live-shell"><div class="live-head"><div><div class="muted">DELTA EXCHANGE INDIA · PERPETUAL</div><h2 style="margin:3px 0">XAUTUSD <span class="muted">/ USD</span></h2><div class="live-price" id="livePrice">—</div></div><div class="live-status"><i class="live-dot" id="liveDot"></i><span id="liveStatus">Connecting to market…</span></div></div><div class="live-controls" id="liveTimeframes">'+['1m','3m','5m','15m','30m','1h','2h','4h','6h','12h','1d'].map(x=>'<button type="button" data-live-tf="'+x+'" class="'+(x===liveResolution?'active':'')+'">'+x+'</button>').join('')+'<button type="button" onclick="refreshLiveChart()">↻ Refresh</button></div><div class="live-chart-wrap"><div id="liveChartCanvas"></div></div><div class="live-foot"><span id="liveOhlc">O — &nbsp; H — &nbsp; L — &nbsp; C —</span><span>Market data · Delta Exchange</span></div><p class="muted" id="liveChartError" style="margin:8px 0 0">Loading historical candles…</p></section>'},Setup(){const s=S.s,i=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" data-s="${k}" value="${esc(s[k])}" onchange="setS(this)"></div>`;
+'Live Chart'(){return '<section class="live-shell"><div class="live-head"><div><div class="muted">DELTA EXCHANGE INDIA · PERPETUAL</div><h2 style="margin:3px 0">XAUTUSD <span class="muted">/ USD</span></h2><div class="live-price" id="livePrice">—</div></div><div class="live-status"><i class="live-dot" id="liveDot"></i><span id="liveStatus">Connecting to market…</span></div></div><div class="live-controls" id="liveTimeframes">'+['1m','3m','5m','15m','30m','1h','2h','4h','6h','12h','1d'].map(x=>'<button type="button" data-live-tf="'+x+'" class="'+(x===liveResolution?'active':'')+'">'+x+'</button>').join('')+'<button type="button" onclick="refreshLiveChart()">↻ Refresh</button></div><div class="live-chart-wrap"><div id="liveChartCanvas"></div></div><div class="live-trade-key"><span><i style="background:#16a36a"></i> Reward zone</span><span><i style="background:#e05260"></i> Risk zone</span><span><i style="background:#8b9bb5"></i> Entry</span><span><i style="background:#d7a84b"></i> Exit</span></div><div class="live-foot"><span id="liveOhlc">O — &nbsp; H — &nbsp; L — &nbsp; C —</span><span>Market data · Delta Exchange</span></div><p class="muted" id="liveChartError" style="margin:8px 0 0">Loading historical candles…</p></section>'},Setup(){const s=S.s,i=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" data-s="${k}" value="${esc(s[k])}" onchange="setS(this)"></div>`;
  return `<div class="box form">${i('account','Account / broker name')}<div><label>Instrument</label><input value="XAUTUSD" disabled></div><div><label>Reporting currency</label><input value="INR" disabled></div>${i('initcap','Initial capital (INR)','number')}${i('start','Tracking start date','date')}${i('firstYear','First year on Yearly tab','number')}
  <div style="grid-column:1/-1"><label>Strategy list (one per line, feeds the Strategy dropdown)</label><textarea rows="6" data-s="strategies" onchange="setS(this)">${esc(s.strategies.join('\n'))}</textarea></div></div>
  <p class="muted">XAUTUSD: 1 lot = 0.001 XAUT; price tick = $0.01. Gross P/L (INR) = price move (USD) × lots × 0.001 × ₹85. Risk uses the same formula with the entry-to-stop distance. Estimated margin = entry price × lots × 0.001 × ₹85 ÷ 100. Maker and taker fees are both 0.01% of each execution's USD position notional (entry and exit), converted to INR at ₹85/USD and deducted from trade P&amp;L. Funding is entered separately in INR: positive means received, negative means paid. Entry, exit, stop-loss and take-profit prices are entered in USD.</p>`}
@@ -867,21 +880,60 @@ async function saveDeltaImport(){
  }
 }
 // ---- Live XAUTUSD market chart ----
-let liveResolution='5m',liveChart=null,liveCandleSeries=null,liveVolumeSeries=null,liveChartSocket=null,liveReconnectTimer=null,liveResizeObserver=null,liveChartActive=false,liveLastCandle=null;
+let liveResolution='5m',liveChart=null,liveCandleSeries=null,liveVolumeSeries=null,liveChartSocket=null,liveReconnectTimer=null,liveResizeObserver=null,liveChartActive=false,liveLastCandle=null,liveTradeOverlay=null,liveOverlayFrame=0;
 const LIVE_WS='wss://public-socket.india.delta.exchange',LIVE_REST='https://api.india.delta.exchange/v2/history/candles';
 const LIVE_SECONDS={'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'12h':43200,'1d':86400};
 function liveSetStatus(s,ok){const el=$('liveStatus'),dot=$('liveDot');if(el)el.textContent=s;if(dot)dot.classList.toggle('on',!!ok)}
 function liveTheme(){const dark=document.documentElement.getAttribute('data-theme')==='dark';return{background:dark?'#111720':'#ffffff',text:dark?'#cbd5e1':'#334155',grid:dark?'#202a36':'#edf0f4',border:dark?'#303b49':'#e2e8f0'}}
-function stopLiveChart(){liveChartActive=false;clearTimeout(liveReconnectTimer);liveReconnectTimer=null;if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}if(liveResizeObserver){liveResizeObserver.disconnect();liveResizeObserver=null}if(liveChart){try{liveChart.remove()}catch(e){}liveChart=null}liveCandleSeries=null;liveVolumeSeries=null;liveLastCandle=null}
+function stopLiveChart(){liveChartActive=false;cancelAnimationFrame(liveOverlayFrame);clearTimeout(liveReconnectTimer);if(liveTradeOverlay){liveTradeOverlay.remove();liveTradeOverlay=null;}liveReconnectTimer=null;if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}if(liveResizeObserver){liveResizeObserver.disconnect();liveResizeObserver=null}if(liveChart){try{liveChart.remove()}catch(e){}liveChart=null}liveCandleSeries=null;liveVolumeSeries=null;liveLastCandle=null}
+
+function liveTradeDirection(t){if(t.is_imported)return t.side==='Sell'?'Long':'Short';return t.side==='Sell'?'Short':'Long'}
+function liveTradeTime(t){const s=String(t.trade_date||'').slice(0,10),m=s.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);return m?{year:+m[1],month:+m[2],day:+m[3]}:null}
+function scheduleLiveTradeOverlay(){if(!liveChartActive)return;cancelAnimationFrame(liveOverlayFrame);liveOverlayFrame=requestAnimationFrame(drawLiveTradeOverlay)}
+function drawLiveTradeOverlay(){
+ if(!liveChartActive||!liveChart||!liveCandleSeries||!liveTradeOverlay)return;
+ const host=$('liveChartCanvas'),w=host.clientWidth,h=host.clientHeight,ts=liveChart.timeScale();
+ liveTradeOverlay.style.width=w+'px';liveTradeOverlay.style.height=h+'px';liveTradeOverlay.innerHTML='';
+ const step=LIVE_SECONDS[liveResolution]||300,barWidth=Math.max(8,Math.min(24,Math.round((w/90)||12)));
+ const trades=(S.t||[]).filter(t=>String(t.symbol||'XAUTUSD').toUpperCase()==='XAUTUSD'&&Number(t.entry)>0&&liveTradeTime(t)).sort((a,b)=>String(a.trade_date).localeCompare(String(b.trade_date)));
+ trades.forEach(t=>{
+  const day=liveTradeTime(t),start=ts.timeToCoordinate(day);if(start==null)return;
+  const end=ts.timeToCoordinate({year:day.year,month:day.month,day:day.day});if(end==null)return;
+  const x1=Math.max(0,Math.min(w-2,start)),x2=Math.min(w,Math.max(start+barWidth*7,start+barWidth));
+  if(x1>w||x2<0)return;
+  const entry=Number(t.entry),sl=Number(t.stop_loss),tp=Number(t.take_profit),exit=Number(t.exit_price),dir=liveTradeDirection(t),long=dir==='Long';
+  const yEntry=liveCandleSeries.priceToCoordinate(entry);if(yEntry==null)return;
+  const box=(top,bottom,kind,label)=>{
+   if(top==null||bottom==null)return;
+   const y=Math.max(0,Math.min(top,bottom)),height=Math.min(h,Math.max(top,bottom))-y;
+   if(height<1||y>h||y+height<0)return;
+   const el=document.createElement('div');el.className='live-trade-box '+kind;
+   el.style.left=x1+'px';el.style.top=y+'px';el.style.width=Math.max(18,x2-x1)+'px';el.style.height=height+'px';
+   const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=label;el.appendChild(tag);liveTradeOverlay.appendChild(el);
+  };
+  const ySL=Number.isFinite(sl)&&sl>0?liveCandleSeries.priceToCoordinate(sl):null;
+  const yTP=Number.isFinite(tp)&&tp>0?liveCandleSeries.priceToCoordinate(tp):null;
+  if(ySL!=null)box(yEntry,ySL,'risk','RISK · SL '+sl.toFixed(2));
+  if(yTP!=null)box(yEntry,yTP,'reward','REWARD · TP '+tp.toFixed(2));
+  const line=(y,kind,label)=>{
+   if(y==null||y<0||y>h)return;const el=document.createElement('div');el.className='live-trade-line '+kind;el.style.left=x1+'px';el.style.top=y+'px';el.style.width=Math.max(22,x2-x1)+'px';liveTradeOverlay.appendChild(el);
+   const tag=document.createElement('span');tag.className='live-trade-tag';tag.textContent=label;tag.style.left=(x1+4)+'px';tag.style.top=Math.max(1,y-15)+'px';liveTradeOverlay.appendChild(tag);
+  };
+  line(yEntry,'entry',dir.toUpperCase()+' · ENTRY '+entry.toFixed(2));
+  if(Number.isFinite(exit)&&exit>0){const yExit=liveCandleSeries.priceToCoordinate(exit);line(yExit,'exit','EXIT '+exit.toFixed(2));if(ySL==null&&yTP==null&&yExit!=null)box(yEntry,yExit,(long?exit>=entry:exit<=entry)?'reward':'risk',t.result==='Imported'?'CLOSED TRADE':(t.result||'TRADE'))}
+ });
+}
+
 function initLiveChart(){
  stopLiveChart();liveChartActive=true;const host=$('liveChartCanvas');if(!host)return;
  if(!window.LightweightCharts){$('liveChartError').textContent='Chart library could not load. Check your internet connection and refresh.';liveSetStatus('Chart unavailable',false);return}
- const th=liveTheme(),width=Math.max(300,host.clientWidth||window.innerWidth-40);
+ const th=liveTheme(),width=Math.max(300,host.clientWidth||window.innerWidth-40);host.style.position='relative';liveTradeOverlay=document.createElement('div');liveTradeOverlay.className='live-trade-overlay';host.appendChild(liveTradeOverlay);
  liveChart=LightweightCharts.createChart(host,{width:width,height:host.clientHeight||500,layout:{background:{type:'solid',color:th.background},textColor:th.text},grid:{vertLines:{color:th.grid},horzLines:{color:th.grid}},rightPriceScale:{borderColor:th.border},timeScale:{borderColor:th.border,timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal},handleScroll:true,handleScale:true});
  liveCandleSeries=liveChart.addCandlestickSeries({upColor:'#16a36a',downColor:'#e05260',borderUpColor:'#16a36a',borderDownColor:'#e05260',wickUpColor:'#16a36a',wickDownColor:'#e05260',priceLineVisible:true});
  liveVolumeSeries=liveChart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',scaleMargins:{top:0.84,bottom:0}});
  liveChart.priceScale('volume').applyOptions({scaleMargins:{top:0.84,bottom:0},visible:false});
- if(window.ResizeObserver){liveResizeObserver=new ResizeObserver(entries=>{if(liveChart&&entries[0])liveChart.applyOptions({width:Math.max(300,Math.floor(entries[0].contentRect.width))})});liveResizeObserver.observe(host)}
+ if(window.ResizeObserver){liveResizeObserver=new ResizeObserver(entries=>{if(liveChart&&entries[0]){liveChart.applyOptions({width:Math.max(300,Math.floor(entries[0].contentRect.width))});scheduleLiveTradeOverlay()}});liveResizeObserver.observe(host)}
+ liveChart.timeScale().subscribeVisibleLogicalRangeChange(scheduleLiveTradeOverlay);
  const controls=$('liveTimeframes');if(controls)controls.onclick=e=>{const b=e.target.closest('[data-live-tf]');if(!b)return;liveResolution=b.dataset.liveTf;controls.querySelectorAll('[data-live-tf]').forEach(x=>x.classList.toggle('active',x===b));loadLiveCandles()};
  loadLiveCandles();
 }
@@ -899,7 +951,7 @@ async function loadLiveCandles(){
   if(!rows.length)throw Error('No historical XAUTUSD candles available for this timeframe.');
   liveCandleSeries.setData(rows);
   liveVolumeSeries.setData(json.result.map(x=>({time:Number(x.time),value:Number(x.volume)||0,color:Number(x.close)>=Number(x.open)?'rgba(22,163,106,.35)':'rgba(224,82,96,.35)'})).filter(x=>Number.isFinite(x.time)).sort((a,b)=>a.time-b.time));
-  liveLastCandle=rows[rows.length-1];liveChart.timeScale().fitContent();liveUpdateReadout(liveLastCandle);
+  liveLastCandle=rows[rows.length-1];liveChart.timeScale().fitContent();liveUpdateReadout(liveLastCandle);scheduleLiveTradeOverlay();
   if(err)err.textContent='Live price updates are streamed directly from Delta Exchange.';
   connectLiveSocket();
  }catch(e){if(err)err.textContent='Chart error: '+e.message;liveSetStatus('Connection error',false)}
@@ -910,7 +962,7 @@ function connectLiveSocket(){
  try{
   const ws=new WebSocket(LIVE_WS);liveChartSocket=ws;
   ws.onopen=()=>{if(ws!==liveChartSocket)return;ws.send(JSON.stringify({type:'subscribe',payload:{channels:[{name:'candlestick_'+liveResolution,symbols:['XAUTUSD']},{name:'ticker',symbols:['XAUTUSD']}]}}));liveSetStatus('LIVE · Delta feed connected',true)};
-  ws.onmessage=e=>{if(ws!==liveChartSocket)return;let msg;try{msg=JSON.parse(e.data)}catch(_){return}const d=msg.data||msg,items=Array.isArray(d)?d:[d];items.forEach(x=>{if(!x||!String(x.type||msg.type||'').startsWith('candlestick_'))return;const raw=Number(x.ts||x.time);if(!raw)return;const sec=raw>1e12?Math.floor(raw/1e6):Math.floor(raw),step=LIVE_SECONDS[liveResolution]||300,tm=Math.floor(sec/step)*step;const candle={time:tm,open:Number(x.o??x.open),high:Number(x.h??x.high),low:Number(x.l??x.low),close:Number(x.c??x.close)};if(![candle.open,candle.high,candle.low,candle.close].every(Number.isFinite))return;if(liveLastCandle&&tm<liveLastCandle.time)return;liveLastCandle=candle;liveCandleSeries.update(candle);liveVolumeSeries.update({time:tm,value:Number(x.v??x.volume)||0,color:candle.close>=candle.open?'rgba(22,163,106,.35)':'rgba(224,82,96,.35)'});liveUpdateReadout(candle)})};
+  ws.onmessage=e=>{if(ws!==liveChartSocket)return;let msg;try{msg=JSON.parse(e.data)}catch(_){return}const d=msg.data||msg,items=Array.isArray(d)?d:[d];items.forEach(x=>{if(!x||!String(x.type||msg.type||'').startsWith('candlestick_'))return;const raw=Number(x.ts||x.time);if(!raw)return;const sec=raw>1e12?Math.floor(raw/1e6):Math.floor(raw),step=LIVE_SECONDS[liveResolution]||300,tm=Math.floor(sec/step)*step;const candle={time:tm,open:Number(x.o??x.open),high:Number(x.h??x.high),low:Number(x.l??x.low),close:Number(x.c??x.close)};if(![candle.open,candle.high,candle.low,candle.close].every(Number.isFinite))return;if(liveLastCandle&&tm<liveLastCandle.time)return;liveLastCandle=candle;liveCandleSeries.update(candle);scheduleLiveTradeOverlay();liveVolumeSeries.update({time:tm,value:Number(x.v??x.volume)||0,color:candle.close>=candle.open?'rgba(22,163,106,.35)':'rgba(224,82,96,.35)'});liveUpdateReadout(candle)})};
   ws.onerror=()=>liveSetStatus('Feed interrupted · reconnecting',false);
   ws.onclose=()=>{if(ws!==liveChartSocket||!liveChartActive)return;liveSetStatus('Reconnecting to Delta…',false);liveReconnectTimer=setTimeout(connectLiveSocket,4000)};
  }catch(e){liveSetStatus('WebSocket unavailable',false);liveReconnectTimer=setTimeout(connectLiveSocket,5000)}
