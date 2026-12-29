@@ -981,6 +981,30 @@ async function fetchLiveCandleWindow(start,end){
  const volumes=json.result.map(x=>({time:Number(x.time),value:Number(x.volume)||0,color:Number(x.close)>=Number(x.open)?'rgba(22,163,106,.35)':'rgba(224,82,96,.35)'})).filter(x=>Number.isFinite(x.time)).sort((a,b)=>a.time-b.time);
  return{candles,volumes,count:json.result.length};
 }
+async function loadTradeHistoryForOverlays(requestId){
+ const tradeTimes=(S.t||[]).filter(t=>String(t.symbol||'XAUTUSD').toUpperCase()==='XAUTUSD'&&Number(t.entry)>0).map(liveTradeTimestamp).filter(Number.isFinite);
+ if(!tradeTimes.length||!liveCandleRows.length)return;
+ const earliest=Math.min(...tradeTimes),step=LIVE_SECONDS[liveResolution]||300;
+ let pages=0;
+ while(liveCandleRows.length&&liveCandleRows[0].time>earliest&&pages<24){
+  if(!liveChartActive||requestId!==liveHistoryRequest)return;
+  const end=liveCandleRows[0].time-1,start=end-step*2000;
+  const data=await fetchLiveCandleWindow(start,end);
+  if(!liveChartActive||requestId!==liveHistoryRequest)return;
+  const first=liveCandleRows[0].time,known=new Set(liveCandleRows.map(c=>c.time));
+  const older=data.candles.filter(c=>c.time<first&&!known.has(c.time));
+  if(!older.length)break;
+  liveCandleRows=older.concat(liveCandleRows);
+  const volumeKnown=new Set(liveVolumeRows.map(v=>v.time));
+  liveVolumeRows=data.volumes.filter(v=>v.time<first&&!volumeKnown.has(v.time)).concat(liveVolumeRows);
+  liveCandleSeries.setData(liveCandleRows);liveVolumeSeries.setData(liveVolumeRows);
+  pages++;if(data.count<2000)break;
+ }
+ if(liveChartActive&&requestId===liveHistoryRequest){
+  liveChart.timeScale().fitContent();
+  scheduleLiveTradeOverlay();
+ }
+}
 async function loadLiveCandles(){
  if(!liveChartActive||!liveChart)return;clearTimeout(liveReconnectTimer);
  const requestId=++liveHistoryRequest;liveOlderLoading=false;liveHasOlder=true;liveOlderArmed=false;
@@ -996,7 +1020,12 @@ async function loadLiveCandles(){
   liveCandleSeries.setData(liveCandleRows);liveVolumeSeries.setData(liveVolumeRows);
   liveLastCandle=liveCandleRows[liveCandleRows.length-1];liveChart.timeScale().fitContent();
   liveUpdateReadout(liveLastCandle);scheduleLiveTradeOverlay();
-  if(err)err.textContent='Scroll or drag the chart to the far left to load older candles. History is loaded in batches; availability depends on Delta Exchange.';
+  if(err)err.textContent='Checking historical candles for your recorded trades…';
+  await loadTradeHistoryForOverlays(requestId);
+  if(!liveChartActive||requestId!==liveHistoryRequest)return;
+  liveLastCandle=liveCandleRows[liveCandleRows.length-1]||liveLastCandle;
+  liveUpdateReadout(liveLastCandle);scheduleLiveTradeOverlay();
+  if(err)err.textContent='Trade drawings are anchored to their entry candles. Scroll left to inspect older trades; use Refresh to reload.';
   setTimeout(()=>{if(liveChartActive&&requestId===liveHistoryRequest)liveOlderArmed=true},450);
   connectLiveSocket();
  }catch(e){if(requestId!==liveHistoryRequest)return;if(err)err.textContent='Chart error: '+e.message;liveSetStatus('Connection error',false)}
