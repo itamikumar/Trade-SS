@@ -367,7 +367,13 @@ button.primary{background:linear-gradient(135deg,#6486f5,#4164d8);border-color:#
  transition:color .28s cubic-bezier(.2,.75,.25,1),background .28s cubic-bezier(.2,.75,.25,1),
  border-color .28s ease,box-shadow .32s ease,transform .28s cubic-bezier(.2,.75,.25,1);
 }
-.tabs button.on{animation:tabSettle .32s cubic-bezier(.2,.75,.25,1) both}
+.tabs{isolation:isolate;--tab-indicator-x:0px;--tab-indicator-y:0px;--tab-indicator-w:0px;--tab-indicator-h:0px}
+.tabs::before{content:"";position:absolute;z-index:0;left:0;top:0;width:var(--tab-indicator-w);height:var(--tab-indicator-h);border-radius:999px;pointer-events:none;background:linear-gradient(135deg,#6486f5,#4265d8);border:1px solid rgba(255,255,255,.16);box-shadow:0 5px 15px rgba(65,101,216,.24),inset 0 1px rgba(255,255,255,.2);transform:translate3d(var(--tab-indicator-x),var(--tab-indicator-y),0);transition:transform .82s cubic-bezier(.22,.78,.18,1),width .82s cubic-bezier(.22,.78,.18,1),height .82s cubic-bezier(.22,.78,.18,1);will-change:transform,width,height}
+.tabs button{position:relative;z-index:1}
+.tabs button.on{animation:none;background:transparent;border-color:transparent;box-shadow:none}
+:root[data-theme="dark"] .tabs::before{background:linear-gradient(135deg,#b3c5ff,#7f9eff);box-shadow:0 5px 16px rgba(110,145,230,.2),inset 0 1px rgba(255,255,255,.45)}
+:root[data-theme="dark"] .tabs button.on{color:#101a31}
+@media(prefers-reduced-motion:reduce){.tabs::before{transition:none!important}}
 @keyframes tabSettle{0%{transform:scale(.96)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
 button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.drop,.theme-switch{
  transition-property:color,background-color,border-color,box-shadow,transform,opacity;
@@ -650,6 +656,13 @@ function grid(){const k=q.toLowerCase(),a=S.t.filter(t=>(!fo||out(t)===fo)&&(!k|
 
 function render(){
  $('tabs').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
+ const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
+ if(activeTabButton){
+  tabBar.style.setProperty('--tab-indicator-x',activeTabButton.offsetLeft+'px');
+  tabBar.style.setProperty('--tab-indicator-y',activeTabButton.offsetTop+'px');
+  tabBar.style.setProperty('--tab-indicator-w',activeTabButton.offsetWidth+'px');
+  tabBar.style.setProperty('--tab-indicator-h',activeTabButton.offsetHeight+'px');
+ }
  $('per').style.display=PER.includes(tab)?'flex':'none';$('pY').value=Y;$('pM').value=M;
  const workspace=$('view');
  const previousTab=workspace.dataset.activeTab||'';
