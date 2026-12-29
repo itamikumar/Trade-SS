@@ -114,6 +114,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 @media(max-width:600px){.wrap{padding:12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kpi{padding:11px;border-radius:14px}.tabs{margin:4px 0 8px}.tabs button{padding:8px 12px;font-size:13px}.box{padding:12px}.panel{border-radius:16px;padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Analytics workspace */
+.analytics-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:4px 0 14px}
+.analytics-head p{margin:5px 0 0}
+.analytics-filters{display:flex;gap:8px;flex-wrap:wrap}
+.analytics-filters select{min-width:135px}
+#view>.kpis{margin-bottom:12px}
+#view>.two{gap:12px}
+#view .box>b{display:block;margin-bottom:5px;font-size:14px;letter-spacing:-.01em}
+#view .box .tbl{font-size:12px}
+#view .tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.045em}
+@media(max-width:600px){.analytics-filters{width:100%}.analytics-filters select{flex:1;min-width:0}.analytics-head{align-items:stretch}}
+
 </style>
 </head>
 <body>
@@ -178,12 +191,12 @@ const pc=n=>(n*100).toFixed(1)+'%', pad=n=>String(n).padStart(2,'0');
 const cl=n=>`<span class="${n>0?'Win':n<0?'Loss':''}">${f(n)}</span>`;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const TABS=['Dashboard','Trades','Cash Flow','Daily','Monthly','Yearly','Strategies','Plan','Notes','Setup'];
+const TABS=['Dashboard','Analytics','Trades','Cash Flow','Daily','Monthly','Yearly','Strategies','Plan','Notes','Setup'];
 const PER=['Dashboard','Daily','Monthly','Strategies','Plan'];
 const DEF={account:'My Delta Account',instrument:'XAUTUSD',currency:'INR',initcap:5000,start:'2026-01-01',firstYear:2026,contract:0.001,
  strategies:['Breakout','Trend Pullback','Support / Resistance','News Trading','Scalping'],
  plan:{primary:'Trend pullback at key levels',secondary:'Breakout of Asian range',htf:'Daily / H4 trend direction',etf:'M15 / M5',sessions:'London open & New York overlap',indicators:'EMA 50/200, previous day high/low, round numbers, order blocks',entry:'1) HTF trend agrees  2) Price reacts at key level  3) Candle confirmation on entry TF',exit:'SL beyond structure. Move to break-even at 1R. Partial profit at 1.5R, rest at TP.',riskPct:1,dailyLossPct:3,weeklyLossPct:6,maxTrades:3,minRR:2,slDist:5,dailyTgt:1,monthlyTgt:5,yearlyTgt:60}};
-let user=null,S={t:[],c:[],n:[],s:DEF},urls={},tab='Dashboard',Y=+today().slice(0,4),M=+today().slice(5,7),queue=[],cur=null,q='',fo='',ec=null,en=null;
+let user=null,S={t:[],c:[],n:[],s:DEF},urls={},tab='Dashboard',analyticsPeriod='all',analyticsStrategy='all',Y=+today().slice(0,4),M=+today().slice(5,7),queue=[],cur=null,q='',fo='',ec=null,en=null;
 const selectedTrades=new Set(),selectedCash=new Set();
 function toggleEntry(kind,id,checked){const set=kind==='trade'?selectedTrades:selectedCash;checked?set.add(String(id)):set.delete(String(id));updateSelectionUI()}
 function toggleAllEntries(kind,checked){
@@ -245,7 +258,37 @@ const prow=(lab,r,cls='')=>`<tr class="${cls}"><td>${lab}</td><td>${f(r.open)}</
 const tbl=(h,rows)=>`<div class="scroll"><table class="tbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows}</table></div>`;
 
 /* ---------- views ---------- */
+
+function analyticsView(){
+ const periods={'All time': 'all','Last 90 days':'90','Last 30 days':'30','This year':'year'};
+ const now=today(),cut=(n)=>{const d=new Date(now+'T00:00:00');d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+ const a=S.t.filter(t=>(analyticsPeriod==='all'||(analyticsPeriod==='year'?t.trade_date?.slice(0,4)===now.slice(0,4):t.trade_date>=cut(Number(analyticsPeriod))))&&(analyticsStrategy==='all'||t.strategy===analyticsStrategy)).slice().sort((x,y)=>(x.trade_date||'').localeCompare(y.trade_date||'')||String(x.created_at||'').localeCompare(String(y.created_at||'')));
+ const s=st(a),vals=a.map(net),wins=vals.filter(x=>x>0),losses=vals.filter(x=>x<0),grossWin=sum(wins),grossLoss=-sum(losses);
+ let eq=0,peak=0,maxDD=0,curve=[],winRun=0,lossRun=0,maxWinRun=0,maxLossRun=0,run=0;
+ a.forEach((t,i)=>{eq+=net(t);peak=Math.max(peak,eq);maxDD=Math.max(maxDD,peak-eq);const o=out(t);run=o==='Win'?run+1:o==='Loss'?run-1:0;winRun=o==='Win'?winRun+1:0;lossRun=o==='Loss'?lossRun+1:0;maxWinRun=Math.max(maxWinRun,winRun);maxLossRun=Math.max(maxLossRun,lossRun);curve.push(eq)});
+ const payoff=losses.length&&wins.length?(grossWin/wins.length)/(grossLoss/losses.length):0;
+ const expectancy=a.length?s.net/a.length:0;
+ const groups=(key)=>{const m={};a.forEach(t=>{const k=key(t);(m[k]||(m[k]=[])).push(t)});return Object.entries(m).map(([name,tr])=>({name,s:st(tr)})).sort((x,y)=>y.s.net-x.s.net)};
+ const strategies=groups(t=>t.strategy||'Unassigned'),sides=groups(t=>t.side==='Sell'||t.side==='Short'?'Sell':'Buy');
+ const days=groups(t=>t.trade_date?new Date(t.trade_date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'}):'Unknown');
+ const stratRows=strategies.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td>'+x.s.pf.toFixed(2)+'</td><td>'+f(x.s.avgR)+'</td><td>'+cl(x.s.net)+'</td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td></tr>').join('');
+ const sideRows=sides.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td>'+x.s.pf.toFixed(2)+'</td><td>'+cl(x.s.net)+'</td></tr>').join('');
+ const dayRows=days.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.s.n+'</td><td>'+pc(x.s.wr)+'</td><td>'+cl(x.s.net)+'</td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td></tr>').join('');
+ const monthly={};a.forEach(t=>{const k=(t.trade_date||'').slice(0,7);if(k)monthly[k]=(monthly[k]||0)+net(t)});
+ const months=Object.entries(monthly).sort((x,y)=>x[0].localeCompare(y[0])).slice(-12);
+ const curveLabels=a.map((t,i)=>i+1);
+ const rValues=a.map(R).filter(x=>x!=null),avgR=rValues.length?sum(rValues)/rValues.length:0;
+ const largestWin=s.best,largestLoss=s.worst;
+ return '<div class="analytics-head"><div><h2 style="margin:0">Performance intelligence</h2><p class="muted">A quantitative review of your closed trades. Values are net of recorded fees.</p></div><div class="analytics-filters"><select id="aPeriod">'+Object.entries(periods).map(([k,v])=>'<option value="'+v+'" '+(analyticsPeriod===v?'selected':'')+'>'+k+'</option>').join('')+'</select><select id="aStrategy"><option value="all">All strategies</option>'+S.s.strategies.map(x=>'<option value="'+esc(x)+'" '+(analyticsStrategy===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div></div>'+
+ '<div class="kpis">'+kpi('Trades analysed',s.n)+kpi('Net expectancy / trade',cl(expectancy))+kpi('Profit factor',s.pf.toFixed(2))+kpi('Win rate',pc(s.wr))+kpi('Average R-multiple',avgR.toFixed(2)+'R')+kpi('Payoff ratio',payoff?payoff.toFixed(2):'—')+kpi('Max drawdown (trade P/L)',f(maxDD))+kpi('Largest win',cl(largestWin))+kpi('Largest loss',cl(largestLoss))+kpi('Average winner',f(s.aw))+kpi('Average loser',f(s.al))+kpi('Longest win streak',maxWinRun)+kpi('Longest loss streak',maxLossRun)+'</div>'+
+ '<div class="two"><div class="box"><b>Trade equity curve</b><p class="muted">Cumulative net P/L, ordered by trade date. This is not account balance.</p>'+(curve.length?lines(curveLabels,curve):'<div class="empty">Add closed trades to build your curve.</div>')+'</div><div class="box"><b>Monthly net performance</b><p class="muted">Latest 12 active trading months.</p>'+(months.length?bars(months.map(x=>x[0]),months.map(x=>x[1])):'<div class="empty">No monthly data yet.</div>')+'</div></div>'+
+ '<div class="box"><b>Strategy scorecard</b><p class="muted">Compare which setups produce the strongest results.</p>'+tbl(['Strategy','Trades','Win rate','Profit factor','Avg R','Net P/L','Expectancy'],stratRows||'<tr><td colspan="7">No strategy data yet.</td></tr>')+'</div>'+
+ '<div class="two"><div class="box"><b>Buy vs sell</b>'+tbl(['Side','Trades','Win rate','Profit factor','Net P/L'],sideRows||'<tr><td colspan="5">No trades yet.</td></tr>')+'</div><div class="box"><b>Day-of-week analysis</b>'+tbl(['Day','Trades','Win rate','Net P/L','Avg / trade'],dayRows||'<tr><td colspan="5">No trades yet.</td></tr>')+'</div></div>'+
+ '<div class="box"><b>Risk quality</b><p class="muted">R-multiple = net trade result divided by entry-to-stop risk, using the stop loss saved on each trade. Trades without a valid stop are excluded from R statistics.</p><div class="kpis">'+kpi('Trades with valid R',rValues.length)+kpi('Average R',avgR.toFixed(2)+'R')+kpi('Total net P/L',cl(s.net))+kpi('Gross profit',f(grossWin))+kpi('Gross loss',f(grossLoss))+kpi('Break-even trades',s.be)+'</div></div>';
+}
+
 const V={
+Analytics(){return analyticsView()},
 Dashboard(){
  const ms=months(),yr=per(`${Y}-01-01`,`${Y+1}-01-01`),mo=ms[M-1],td=sum(S.t.filter(t=>t.trade_date===today()).map(net));
  const nets=ms.map(x=>x.net);
