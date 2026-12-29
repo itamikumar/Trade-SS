@@ -495,7 +495,7 @@ async function importDeltaCSV(file){
    if(cycleQty>0){
     const entry=cycleEntryValue/cycleQty,exit=exitValue/cycleQty,side=posWasLong?'Buy':'Sell',lots=cycleQty,fees=cycleEntryFee+exitFee,g=gross;
     const key=[entryDate,side,lots.toFixed(8),entry.toFixed(8),exit.toFixed(8),g.toFixed(6)].join('|');
-    const exists=S.t.some(t=>[t.trade_date,t.side,(+t.lots||0).toFixed(8),(+t.entry||0).toFixed(8),(+t.exit_price||0).toFixed(8),(+t.gross||0).toFixed(6)].join('|')===key);
+    const exists=S.t.some(t=>[t.trade_date,t.side,(+t.lots||0).toFixed(8),(+t.entry||0).toFixed(8),(+t.exit_price||0).toFixed(8),(+t.gross||0).toFixed(6)].join('|')===key||(ids.length&&ids.every(id=>String(t.notes||'').includes(id))));
     if(!seen.has(key)&&!exists){
      seen.add(key);
      made.push({trade_date:entryDate,strategy:'Delta Import',side,lots,entry,stop_loss:null,take_profit:null,exit_price:exit,gross:g,fees,pnl:g-fees,result:g-fees>0?'Win':g-fees<0?'Loss':'BE',symbol:'XAUTUSD',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+ids.join(', ')});
