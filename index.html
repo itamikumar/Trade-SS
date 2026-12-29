@@ -70,6 +70,12 @@ label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
 .err{color:var(--loss);font-size:13px;min-height:18px;margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;display:none}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.selectbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
+.selectall{display:inline-flex;align-items:center;gap:7px;margin:0;color:var(--text);font-size:13px}
+.selectall input,.trade-pick input,.tbl input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.trade-pick{position:absolute;z-index:2;top:8px;left:8px;margin:0;padding:6px;border-radius:8px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.card{position:relative}
+
 </style>
 </head>
 <body>
@@ -140,6 +146,33 @@ const DEF={account:'My Gold Account',instrument:'XAUUSD (Gold)',currency:'USD',i
  strategies:['Breakout','Trend Pullback','Support / Resistance','News Trading','Scalping'],
  plan:{primary:'Trend pullback at key levels',secondary:'Breakout of Asian range',htf:'Daily / H4 trend direction',etf:'M15 / M5',sessions:'London open & New York overlap',indicators:'EMA 50/200, previous day high/low, round numbers, order blocks',entry:'1) HTF trend agrees  2) Price reacts at key level  3) Candle confirmation on entry TF',exit:'SL beyond structure. Move to break-even at 1R. Partial profit at 1.5R, rest at TP.',riskPct:1,dailyLossPct:3,weeklyLossPct:6,maxTrades:3,minRR:2,slDist:5,dailyTgt:1,monthlyTgt:5,yearlyTgt:60}};
 let user=null,S={t:[],c:[],n:[],s:DEF},urls={},tab='Dashboard',Y=+today().slice(0,4),M=+today().slice(5,7),queue=[],cur=null,q='',fo='',ec=null,en=null;
+const selectedTrades=new Set(),selectedCash=new Set();
+function toggleEntry(kind,id,checked){const set=kind==='trade'?selectedTrades:selectedCash;checked?set.add(String(id)):set.delete(String(id));updateSelectionUI()}
+function toggleAllEntries(kind,checked){
+ const rows=kind==='trade'?S.t.filter(t=>(!fo||out(t)===fo)&&(!q||[t.strategy,t.notes,t.symbol].join(' ').toLowerCase().includes(q.toLowerCase()))):S.c;
+ const set=kind==='trade'?selectedTrades:selectedCash;rows.forEach(x=>checked?set.add(String(x.id)):set.delete(String(x.id)));render();
+}
+function updateSelectionUI(){
+ const t=$('tradeSelectedCount'),c=$('cashSelectedCount'),td=$('deleteSelectedTrades'),cd=$('deleteSelectedCash');
+ if(t)t.textContent=selectedTrades.size;if(c)c.textContent=selectedCash.size;
+ if(td)td.disabled=!selectedTrades.size;if(cd)cd.disabled=!selectedCash.size;
+ const ta=$('selectAllTrades'),ca=$('selectAllCash');
+ if(ta){const a=S.t.filter(x=>(!fo||out(x)===fo)&&(!q||[x.strategy,x.notes,x.symbol].join(' ').toLowerCase().includes(q.toLowerCase())));ta.checked=a.length>0&&a.every(x=>selectedTrades.has(String(x.id)));ta.indeterminate=a.some(x=>selectedTrades.has(String(x.id)))&&!ta.checked}
+ if(ca){ca.checked=S.c.length>0&&S.c.every(x=>selectedCash.has(String(x.id)));ca.indeterminate=S.c.some(x=>selectedCash.has(String(x.id)))&&!ca.checked}
+}
+async function deleteSelectedEntries(kind){
+ const set=kind==='trade'?selectedTrades:selectedCash,ids=[...set];if(!ids.length)return;
+ const label=kind==='trade'?'trades':'cash-flow entries';
+ if(!confirm('Delete '+ids.length+' selected '+label+'? This cannot be undone.'))return;
+ const table=kind==='trade'?'trades':'cashflow';
+ const rows=kind==='trade'?S.t.filter(x=>ids.includes(String(x.id))):[];
+ const {error}=await sb.from(table).delete().in('id',ids);
+ if(error){toast('Delete failed: '+error.message);return}
+ if(kind==='trade'){const paths=rows.map(x=>x.image_path).filter(Boolean);if(paths.length)await sb.storage.from(BUCKET).remove(paths);selectedTrades.clear()}
+ else selectedCash.clear();
+ toast('Deleted '+ids.length+' '+label);await load();
+}
+
 
 /* ---------- calculations ---------- */
 const net=t=>t.gross!=null?t.gross-(t.fees||0):(t.pnl||0);
@@ -185,11 +218,14 @@ Dashboard(){
  <div class="box"><b>Closing balance by month ${Y}</b>${lines(MN.map(m=>m.slice(0,3)),ms.map(x=>x.close))}</div></div>`},
 Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screenshots, or paste or drop them here</div><button class="primary" onclick="openModal(null,null)">+ Add trade</button></div><input type="file" id="file" accept="image/*" multiple hidden>
  <div class="bar"><input type="search" id="q" placeholder="Search strategy, notes..." value="${esc(q)}" oninput="q=this.value;$('grid').innerHTML=grid()"><select onchange="fo=this.value;$('grid').innerHTML=grid()"><option value="">All results</option>${['Win','Loss','BE'].map(o=>`<option ${fo===o?'selected':''}>${o}</option>`).join('')}</select></div>
- <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div><div class="grid" id="grid">${grid()}</div>`},
+ <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div>
+ <div class="selectbar"><label class="selectall"><input id="selectAllTrades" type="checkbox" onchange="toggleAllEntries('trade',this.checked)"> Select all trades</label><button class="danger" id="deleteSelectedTrades" onclick="deleteSelectedEntries('trade')" disabled>Delete selected (<span id="tradeSelectedCount">0</span>)</button></div>
+ <div class="grid" id="grid">${grid()}</div>`},
 'Cash Flow'(){const e=ec||{},dep=sum(S.c.filter(x=>x.type==='Deposit').map(x=>+x.amount)),wd=sum(S.c.filter(x=>x.type!=='Deposit').map(x=>+x.amount));
  return `<div class="kpis">${kpi('Total deposits',f(dep))}${kpi('Withdrawals',f(wd))}${kpi('Net flow',f(dep-wd))}</div>
  <div class="box form"><div><label>Date</label><input id="cD" type="date" value="${e.flow_date||today()}"></div><div><label>Type</label><select id="cT"><option>Deposit</option><option ${e.type==='Withdrawal'?'selected':''}>Withdrawal</option></select></div><div><label>Amount</label><input id="cA" type="number" step="any" value="${e.amount!=null?e.amount:''}"></div><div><label>Note / method</label><input id="cN" value="${esc(e.note||'')}"></div><button class="primary" onclick="addC()">${ec?'Save changes':'Add'}</button>${ec?'<button onclick="ec=null;render()">Cancel</button>':''}</div>
- <div class="box">${tbl(['Date','Type','Amount','Note',''],S.c.map(x=>`<tr><td>${x.flow_date}</td><td>${esc(x.type)}</td><td>${f(+x.amount)}</td><td>${esc(x.note)}</td><td><button onclick="editRow('c','${x.id}')">Edit</button> <button class="danger" onclick="delRow('cashflow','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan=5>No deposits or withdrawals yet.</td></tr>')}</div>`},
+ <div class="selectbar"><label class="selectall"><input id="selectAllCash" type="checkbox" onchange="toggleAllEntries('cash',this.checked)"> Select all cash-flow entries</label><button class="danger" id="deleteSelectedCash" onclick="deleteSelectedEntries('cash')" disabled>Delete selected (<span id="cashSelectedCount">0</span>)</button></div>
+ <div class="box">${tbl(['Select','Date','Type','Amount','Note',''],S.c.map(x=>`<tr><td><input type="checkbox" data-cash-select="${esc(x.id)}" onchange="toggleEntry('cash','${esc(x.id)}',this.checked)" ${selectedCash.has(String(x.id))?'checked':''}></td><td>${x.flow_date}</td><td>${esc(x.type)}</td><td>${f(+x.amount)}</td><td>${esc(x.note)}</td><td><button onclick="editRow('c','${x.id}')">Edit</button> <button class="danger" onclick="delRow('cashflow','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan=6>No deposits or withdrawals yet.</td></tr>')}</div>`},
 Daily(){const n=new Date(Y,M,0).getDate();let run=bal(`${Y}-${pad(M)}-01`),cum=0,rows='',l=[],v=[];
  for(let d=1;d<=n;d++){const ds=`${Y}-${pad(M)}-${pad(d)}`,tr=S.t.filter(t=>t.trade_date===ds),s=st(tr),fl=sum(S.c.filter(x=>x.flow_date===ds).map(cs));
   const open=run;run+=fl+s.net;cum+=s.net;l.push(d);v.push(s.net);
@@ -217,12 +253,13 @@ Setup(){const s=S.s,i=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}
  <p class="muted">Net P/L = Gross P/L minus fees. Risk = |entry - stop loss| x lots x contract size. Return % = Net P/L / (opening balance + deposits). Planned RR = |take profit - entry| / |entry - stop loss|.</p>`}
 };
 function grid(){const k=q.toLowerCase(),a=S.t.filter(t=>(!fo||out(t)===fo)&&(!k||[t.strategy,t.notes,t.symbol].join(' ').toLowerCase().includes(k)));
- return a.length?a.map(t=>{const r=R(t);return `<div class="card" data-id="${t.id}">${urls[t.image_path]?`<img loading="lazy" src="${esc(urls[t.image_path])}" alt="">`:'<div class="ph"></div>'}<div class="in"><div class="row"><span class="sym">${esc(t.strategy||'No strategy')}</span><span class="${out(t)}">${out(t)}</span></div><div class="row muted"><span>${esc(t.trade_date)} ${esc(t.side||'')} ${t.lots||''}</span><span>${cl(net(t))}${r!=null?' | '+r.toFixed(2)+'R':''}</span></div><button style="margin-top:8px;padding:3px 12px">Edit</button></div></div>`}).join(''):'<div class="empty">No trades yet. Add your first one above.</div>'}
+ return a.length?a.map(t=>{const r=R(t),id=String(t.id);return `<div class="card" data-id="${esc(id)}"><label class="trade-pick" onclick="event.stopPropagation()"><input type="checkbox" data-trade-select="${esc(id)}" onchange="toggleEntry('trade','${esc(id)}',this.checked)" ${selectedTrades.has(id)?'checked':''} aria-label="Select trade"></label>${urls[t.image_path]?`<img loading="lazy" src="${esc(urls[t.image_path])}" alt="">`:'<div class="ph"></div>'}<div class="in"><div class="row"><span class="sym">${esc(t.strategy||'No strategy')}</span><span class="${out(t)}">${out(t)}</span></div><div class="row muted"><span>${esc(t.trade_date)} ${esc(t.side||'')} ${t.lots||''}</span><span>${cl(net(t))}${r!=null?' | '+r.toFixed(2)+'R':''}</span></div><button style="margin-top:8px;padding:3px 12px">Edit</button></div></div>`}).join(''):'<div class="empty">No trades yet. Add your first one above.</div>'}
 
 function render(){
  $('tabs').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
  $('per').style.display=PER.includes(tab)?'flex':'none';$('pY').value=Y;$('pM').value=M;
  $('view').innerHTML=V[tab]();
+ updateSelectionUI();
  if($('drop')){$('drop').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
   ['dragover','dragenter'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.add('over')}));
   ['dragleave','drop'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.remove('over')}));
@@ -231,7 +268,7 @@ function render(){
 $('pM').innerHTML=MN.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
 $('pY').onchange=e=>{Y=+e.target.value||Y;render()};$('pM').onchange=e=>{M=+e.target.value;render()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}};
-$('view').onclick=e=>{const c=e.target.closest('.card');if(c){const t=S.t.find(x=>x.id===c.dataset.id);if(t)openModal(t,null)}};
+$('view').onclick=e=>{const c=e.target.closest('.card');if(c&&!e.target.closest('.trade-pick')){const t=S.t.find(x=>String(x.id)===c.dataset.id);if(t)openModal(t,null)}};
 
 /* ---------- auth + data ---------- */
 async function showFor(session){user=session?session.user:null;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
