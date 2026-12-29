@@ -412,7 +412,7 @@ function makeImportedTrades(){
    const cashIndex=nearest(cashRows,t,usedCash);
    if(cashIndex>=0){
     usedCash.add(cashIndex);
-    let funding=0;fundRows.forEach((fr,i)=>{const ft=importedTime(fr.Date);if(!usedFunding.has(i)&&ft>openTime&&ft<=t){funding+=importedNumber(fr['Amount with GST'])*85;usedFunding.add(i)}});
+    let funding=0;fundRows.forEach((fr,i)=>{const ft=importedTime(fr.Date);if(!usedFunding.has(i)&&ft>openTime&&ft<=t+2500){funding+=importedNumber(fr['Amount with GST'])*85;usedFunding.add(i)}});
     const gross=importedNumber(cashRows[cashIndex]['Amount with GST'])*85,fees=openFee+closeFee*(matched/qty);
     const netPnl=gross-fees+funding,fillIds=[...openIds,String(r['Fill ID']||'')].filter(Boolean),side=sign>0?'Sell':'Buy';
     created.push({symbol:'XAUTUSD',trade_date:new Date(t).toISOString().slice(0,10),side,strategy:'Imported',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees,funding,pnl:netPnl,result:netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange files. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')});
