@@ -361,7 +361,7 @@ function analyticsView(){
 }
 const V={
 Dashboard(){return analyticsView()},
-Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screenshots, or paste or drop them here</div><button class="primary" onclick="openModal(null,null)">+ Add trade</button><button onclick="$("deltaFile").click()">⇧ Import Delta CSV</button><input type="file" id="deltaFile" accept=".csv,text/csv" hidden></div><input type="file" id="file" accept="image/*" multiple hidden>
+Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screenshots, or paste or drop them here</div><button class="primary" onclick="openModal(null,null)">+ Add trade</button><button id="importDeltaBtn">⇧ Import Delta CSV</button><input type="file" id="deltaFile" accept=".csv,text/csv" hidden></div><input type="file" id="file" accept="image/*" multiple hidden>
  <div class="bar"><input type="search" id="q" placeholder="Search strategy, notes..." value="${esc(q)}" oninput="q=this.value;$('grid').innerHTML=grid()"><select onchange="fo=this.value;$('grid').innerHTML=grid()"><option value="">All results</option>${['Win','Loss','BE'].map(o=>`<option ${fo===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div>
  <div class="selectbar"><label class="selectall"><input id="selectAllTrades" type="checkbox" onchange="toggleAllEntries('trade',this.checked)"> Select all trades</label><button class="danger" id="deleteSelectedTrades" onclick="deleteSelectedEntries('trade')" disabled>Delete selected (<span id="tradeSelectedCount">0</span>)</button></div>
@@ -408,6 +408,7 @@ function render(){
  if($('aPeriod'))$('aPeriod').onchange=e=>{analyticsPeriod=e.target.value;render()};
  if($('aStrategy'))$('aStrategy').onchange=e=>{analyticsStrategy=e.target.value;render()};
  updateSelectionUI();
+ if($('importDeltaBtn'))$('importDeltaBtn').onclick=()=>$('deltaFile').click();if($('deltaFile'))$('deltaFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(file)await importDeltaCSV(file)};
  if($('drop')){$('drop').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
   ['dragover','dragenter'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.add('over')}));
   ['dragleave','drop'].forEach(v=>$('drop').addEventListener(v,e=>{e.preventDefault();$('drop').classList.remove('over')}));
@@ -456,6 +457,72 @@ async function addC(){const a=+$('cA').value;if(!a)return toast('Enter an amount
 async function addN(){const t=$('nT').value.trim();if(!t)return toast('Write a note first');const o={note_date:$('nD').value||today(),category:$('nC').value,note:t};const{error}=en?await sb.from('notes').update(o).eq('id',en.id):await sb.from('notes').insert(o);if(error)return toast(error.message);en=null;toast('Saved');load()}
 function editRow(k,id){if(k==='c')ec=S.c.find(x=>x.id===id);else en=S.n.find(x=>x.id===id);render();window.scrollTo(0,0)}
 async function delRow(tb,id){if(!confirm('Delete this entry?'))return;const{error}=await sb.from(tb).delete().eq('id',id);if(error)return toast(error.message);load()}
+
+
+/* Delta Exchange Fill History CSV importer */
+function parseDeltaCSV(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}
+  else if(c==='"')quoted=true;
+  else if(c===','){row.push(cell);cell=''}
+  else if(c.charCodeAt(0)===10){row.push(cell);rows.push(row);row=[];cell=''}
+  else if(c.charCodeAt(0)!==13)cell+=c;
+ }
+ if(cell.length||row.length){row.push(cell);rows.push(row)}
+ return rows;
+}
+async function importDeltaCSV(file){
+ try{
+  const rows=parseDeltaCSV(await file.text());
+  if(rows.length<2)throw new Error('The CSV has no transaction rows.');
+  const headers=rows.shift().map(x=>x.trim().toLowerCase()),col=n=>headers.indexOf(n.toLowerCase());
+  const required=['Time','Contract','Filled Qty','Exec.Price','Fill ID','Side','Fees paid'];
+  const missing=required.filter(n=>col(n)<0);
+  if(missing.length)throw new Error('Missing columns: '+missing.join(', '));
+  const fills=rows.filter(r=>r.some(x=>String(x||'').trim())).map(r=>({
+   time:r[col('Time')],date:String(r[col('Time')]||'').slice(0,10),
+   symbol:String(r[col('Contract')]||'').trim().toUpperCase(),
+   qty:Number(r[col('Filled Qty')]),price:Number(r[col('Exec.Price')])/USD_INR,
+   fee:Number(r[col('Fees paid')])||0,id:String(r[col('Fill ID')]||'').trim(),
+   side:String(r[col('Side')]||'').trim().toLowerCase()
+  })).filter(x=>x.symbol==='XAUTUSD'&&x.date&&x.qty>0&&x.price>0&&(x.side==='buy'||x.side==='sell'));
+  if(!fills.length)throw new Error('No valid XAUTUSD fills were found.');
+  fills.sort((a,b)=>a.time.localeCompare(b.time));
+  const made=[],seen=new Set();
+  let pos=0,avg=0,entryFee=0,entryDate='',cycleQty=0,exitValue=0,exitFee=0,gross=0,cycleEntryFee=0,ids=[],posWasLong=true;
+  const commit=()=>{
+   if(cycleQty>0){
+    const entry=avg,exit=exitValue/cycleQty,side=posWasLong?'Buy':'Sell',lots=cycleQty,fees=cycleEntryFee+exitFee,g=gross;
+    const key=[entryDate,side,lots.toFixed(8),entry.toFixed(8),exit.toFixed(8),g.toFixed(6)].join('|');
+    const exists=S.t.some(t=>[t.trade_date,t.side,(+t.lots||0).toFixed(8),(+t.entry||0).toFixed(8),(+t.exit_price||0).toFixed(8),(+t.gross||0).toFixed(6)].join('|')===key);
+    if(!seen.has(key)&&!exists){
+     seen.add(key);
+     made.push({trade_date:entryDate,strategy:'Delta Import',side,lots,entry,stop_loss:null,take_profit:null,exit_price:exit,gross:g,fees,pnl:g-fees,result:g-fees>0?'Win':g-fees<0?'Loss':'BE',symbol:'XAUTUSD',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+ids.join(', ')});
+    }
+   }
+   cycleQty=0;exitValue=0;exitFee=0;gross=0;cycleEntryFee=0;ids=[];
+  };
+  for(const x of fills){
+   const dir=x.side==='buy'?1:-1;let q=x.qty,feeLeft=x.fee;
+   if(pos===0){posWasLong=dir>0;pos=dir*q;avg=x.price;entryFee=feeLeft;entryDate=x.date;continue}
+   if(Math.sign(pos)===dir){const old=Math.abs(pos),next=old+q;avg=(avg*old+x.price*q)/next;pos+=dir*q;entryFee+=feeLeft;continue}
+   const closeQty=Math.min(Math.abs(pos),q),entryPart=entryFee*(closeQty/Math.abs(pos)),exitPart=feeLeft*(closeQty/q);
+   if(cycleQty===0){posWasLong=pos>0;entryDate=entryDate||x.date;cycleEntryFee=0}
+   cycleEntryFee+=entryPart;cycleQty+=closeQty;exitValue+=x.price*closeQty;exitFee+=exitPart;
+   gross+=(pos>0?x.price-avg:avg-x.price)*closeQty*XAUT_LOT_SIZE*USD_INR;
+   ids.push(x.id);pos+=dir*closeQty;entryFee-=entryPart;feeLeft-=exitPart;q-=closeQty;
+   if(Math.abs(pos)<1e-8){pos=0;commit();avg=0;entryFee=0;entryDate=''}
+   if(q>1e-8){pos=dir*q;avg=x.price;entryFee=feeLeft;entryDate=x.date;posWasLong=dir>0}
+  }
+  if(!made.length)throw new Error('No new completed trades found. Use an All Time export so opening fills are included, or check whether these trades were already imported.');
+  const {error}=await sb.from('trades').insert(made);
+  if(error)throw error;
+  toast('Imported '+made.length+' completed trades. Add SL and TP manually.');
+  await load();
+  if(Math.abs(pos)>1e-8)toast('Closed trades imported; any still-open position was skipped.');
+ }catch(err){toast('Import failed: '+(err.message||err))}
+}
 
 /* ---------- screenshots + trade modal ---------- */
 async function compress(file){try{const b=await createImageBitmap(file),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||file),'image/jpeg',.85))}catch(e){return file}}
