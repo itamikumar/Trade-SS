@@ -399,6 +399,17 @@ button:active:not(:disabled),.tabs button:active:not(:disabled){
  button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.drop,.theme-switch,.tabs button{transition:none!important}
 }
 
+
+/* Premium quantitative chart styling */
+.analytics-panel.chart-panel,.analytics-panel:has(.bar-chart),.analytics-panel:has(.line-chart){background:linear-gradient(155deg,var(--card),color-mix(in srgb,var(--bg) 38%,var(--card)));border-color:color-mix(in srgb,var(--accent) 13%,var(--line));box-shadow:0 14px 34px rgba(18,34,66,.055),inset 0 1px rgba(255,255,255,.45)}
+.analytics-panel .ch{display:block;width:100%;height:auto;min-height:220px;overflow:visible}
+.chart-gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:3 6;opacity:.85}
+.chart-zero{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.55}
+.chart-axis{font-size:10px;fill:var(--muted);font-weight:550}
+.chart-label{font-size:11px;fill:var(--text);font-weight:600}
+.chart-value{font-size:10px;fill:var(--muted);font-weight:700}
+.chart-hit{fill:transparent;stroke:transparent;stroke-width:1}
+@media(max-width:520px){.analytics-panel .ch{min-height:205px}.chart-label{font-size:10px}.chart-axis{font-size:9px}}
 </style>
 </head>
 <body>
@@ -523,16 +534,33 @@ function per(a,b){const tr=S.t.filter(x=>x.trade_date>=a&&x.trade_date<b),cf=S.c
 const mr=(y,m)=>[`${y}-${pad(m)}-01`,m===12?`${y+1}-01-01`:`${y}-${pad(m+1)}-01`];
 const months=()=>MN.map((_,i)=>per(...mr(Y,i+1)));
 
-/* ---------- charts (inline SVG) ---------- */
-function bars(l,v){const W=600,H=200,P=24,n=v.length,mx=Math.max(0,...v),mn=Math.min(0,...v),r=(mx-mn)||1,y=x=>P+(mx-x)/r*(H-2*P),bw=(W-2*P)/n;
- let s=`<svg viewBox="0 0 ${W} ${H}" class="ch"><line x1="${P}" x2="${W-P}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
- v.forEach((x,i)=>{s+=`<rect x="${P+i*bw+bw*.15}" y="${Math.min(y(x),y(0))}" width="${bw*.7}" height="${Math.max(Math.abs(y(x)-y(0)),1)}" fill="${x>=0?'var(--win)':'var(--loss)'}"><title>${l[i]}: ${f(x)}</title></rect><text x="${P+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="${n>14?7:10}" fill="var(--muted)">${l[i]}</text>`});
- return s+`<text x="2" y="12" font-size="10" fill="var(--muted)">${f(mx)}</text><text x="2" y="${H-18}" font-size="10" fill="var(--muted)">${f(mn)}</text></svg>`}
-function lines(l,v){const W=600,H=200,P=28,mx=Math.max(...v),mn=Math.min(...v),r=(mx-mn)||1,x=i=>P+i*(W-2*P)/Math.max(1,v.length-1),y=t=>P+(mx-t)/r*(H-2*P);
- let s=`<svg viewBox="0 0 ${W} ${H}" class="ch"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${v.map((t,i)=>x(i)+','+y(t)).join(' ')}"/>`;
- v.forEach((t,i)=>{s+=`<circle cx="${x(i)}" cy="${y(t)}" r="3" fill="var(--accent)"><title>${l[i]}: ${f(t)}</title></circle><text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${l[i]}</text>`});
- return s+`<text x="2" y="12" font-size="10" fill="var(--muted)">${f(mx)}</text><text x="2" y="${H-18}" font-size="10" fill="var(--muted)">${f(mn)}</text></svg>`}
-const kpi=(a,b)=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`;
+/* ---------- premium analytics charts (inline SVG) ---------- */
+ function bars(labels,values){
+  const W=640,H=250,L=150,R=66,T=22,B=20,plotW=W-L-R,rowH=(H-T-B)/Math.max(1,values.length),max=Math.max(1,...values.map(v=>Math.abs(+v||0))),zero=L+plotW/2,scale=plotW/2/max;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="ch bar-chart" role="img" aria-label="Horizontal comparison chart">';
+  for(let j=0;j<=4;j++){const x=L+plotW*j/4;s+='<line class="chart-gridline" x1="'+x+'" x2="'+x+'" y1="'+(T-5)+'" y2="'+(H-B)+'"/><text class="chart-axis" x="'+x+'" y="'+(H-3)+'" text-anchor="middle">'+f(max*(j/2-1))+'</text>'}
+  s+='<line class="chart-zero" x1="'+zero+'" x2="'+zero+'" y1="'+(T-5)+'" y2="'+(H-B)+'"/>';
+  values.forEach((raw,i)=>{const v=+raw||0,y=T+i*rowH+rowH*.2,h=Math.min(24,rowH*.56),w=Math.abs(v)*scale,x=v>=0?zero:zero-w,label=String(labels[i]),short=label.length>19?label.slice(0,17)+'…':label,color=v>=0?'var(--win)':'var(--loss)';
+   s+='<text class="chart-label" x="'+(L-13)+'" y="'+(y+h*.72)+'" text-anchor="end">'+esc(short)+'</text><rect x="'+x+'" y="'+y+'" width="'+Math.max(1,w)+'" height="'+h+'" rx="5" fill="'+color+'" opacity=".9"><title>'+esc(label)+': '+f(v)+'</title></rect><text class="chart-value" x="'+(v>=0?Math.min(W-R+5,zero+w+9):Math.max(L-3,x-9))+'" y="'+(y+h*.72)+'" text-anchor="'+(v>=0?'start':'end')+'">'+f(v)+'</text>';
+  });
+  return s+'</svg>';
+ }
+ function lines(labels,values){
+  const W=640,H=260,L=76,R=22,T=22,B=38,n=values.length,lo=Math.min(0,...values),hi=Math.max(0,...values),pad=(hi-lo)*.12||1,mn=lo-pad,mx=hi+pad,plotW=W-L-R,plotH=H-T-B,x=i=>L+(n<=1?plotW/2:i*plotW/(n-1)),y=v=>T+(mx-v)/(mx-mn)*plotH;
+  const pts=values.map((v,i)=>[x(i),y(v)]);let path='';
+  pts.forEach((p,i)=>{if(!i)path='M '+p[0]+' '+p[1];else{const prev=pts[i-1],mid=(prev[0]+p[0])/2;path+=' C '+mid+' '+prev[1]+', '+mid+' '+p[1]+', '+p[0]+' '+p[1]}});
+  const area=path+' L '+pts[pts.length-1][0]+' '+(H-B)+' L '+pts[0][0]+' '+(H-B)+' Z';
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="ch line-chart" role="img" aria-label="Performance line chart"><defs><linearGradient id="chartAreaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>';
+  for(let j=0;j<=4;j++){const v=mx-(mx-mn)*j/4,yy=y(v);s+='<line class="chart-gridline" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text class="chart-axis" x="'+(L-12)+'" y="'+(yy+4)+'" text-anchor="end">'+f(v)+'</text>'}
+  if(mn<=0&&mx>=0)s+='<line class="chart-zero" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'"/>';
+  s+='<path d="'+area+'" fill="url(#chartAreaFill)"/><path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  const last=pts[pts.length-1];s+='<circle cx="'+last[0]+'" cy="'+last[1]+'" r="7" fill="var(--accent)" opacity=".18"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--accent)"/>';
+  const ticks=[...new Set([0,Math.round((n-1)/4),Math.round((n-1)/2),Math.round(3*(n-1)/4),n-1])];
+  ticks.forEach(i=>{if(i>=0&&i<n)s+='<text class="chart-axis" x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle">'+esc(String(labels[i]))+'</text>'});
+  values.forEach((v,i)=>{s+='<circle class="chart-hit" cx="'+x(i)+'" cy="'+y(v)+'" r="7"><title>'+esc(String(labels[i]))+': '+f(v)+'</title></circle>'});
+  return s+'</svg>';
+ }
+ const kpi=(a,b)=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`;
 
 /* ---------- table helpers ---------- */
 const PH=['Opening','Deposits','Withdrawals','Net P/L','Closing','Return %','Trades','Wins','Losses','BE','Win rate','Profit factor','Avg R','Best','Worst'];
