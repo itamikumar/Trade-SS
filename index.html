@@ -114,7 +114,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
       <div><label>Stop loss</label><input id="mSL" type="number" step="any"></div>
       <div><label>Take profit</label><input id="mTP" type="number" step="any"></div>
       <div><label>Exit price</label><input id="mExit" type="number" step="any"></div>
-      <div><label>Gross P/L</label><input id="mGross" type="number" step="any"></div>
+      <div><label>Gross P/L (auto, USD)</label><input id="mGross" type="number" step="any" readonly></div>
       <div><label>Fees / swap (cost)</label><input id="mFees" type="number" step="any" value="0"></div>
     </div>
     <label>Notes</label><textarea id="mNotes" rows="3"></textarea>
@@ -320,13 +320,15 @@ function openModal(t,blob){cur={trade:t,blob};const x=t||{};
  $('mFees').value=x.fees||0;$('mNotes').value=x.notes||'';$('mErr').textContent='';$('mDel').style.visibility=t?'visible':'hidden';$('modal').classList.add('open');calc()}
 function closeModal(){$('modal').classList.remove('open');cur=null}
 const gv=i=>$(i).value===''?null:Number($(i).value);
-function form(){return{trade_date:$('mDate').value||today(),strategy:$('mStrat').value,side:$('mDir').value,lots:gv('mLots'),entry:gv('mEntry'),stop_loss:gv('mSL'),take_profit:gv('mTP'),exit_price:gv('mExit'),gross:gv('mGross'),fees:gv('mFees')||0,notes:$('mNotes').value.trim(),symbol:'XAUUSD'}}
-function calc(){const o=form();if(o.gross==null){$('mCalc').textContent='Enter Gross P/L to see Net P/L, Risk, RR and R.';return}const r=risk(o),p=rr(o),k=R(o);
- $('mCalc').innerHTML=`Net P/L <b>${f(net(o))}</b> | Risk ${r!=null?f(r):'-'} | Planned RR ${p!=null?'1:'+p.toFixed(1):'-'} | Result ${k!=null?k.toFixed(2)+'R':'-'} | <b class="${out(o)}">${out(o)}</b>`}
+const LEVERAGE=100,USD_INR=85;
+function autoGross(o){if(!(o.lots>0)||!(o.entry>0)||!(o.exit_price>0))return null;const move=o.side==='Sell'?o.entry-o.exit_price:o.exit_price-o.entry;return move*o.lots*S.s.contract}
+function marginInfo(o){if(!(o.lots>0)||!(o.entry>0))return null;const notional=o.entry*o.lots*S.s.contract,margin=notional/LEVERAGE;return{notional,margin}}
+function form(){const o={trade_date:$('mDate').value||today(),strategy:$('mStrat').value,side:$('mDir').value,lots:gv('mLots'),entry:gv('mEntry'),stop_loss:gv('mSL'),take_profit:gv('mTP'),exit_price:gv('mExit'),fees:gv('mFees')||0,notes:$('mNotes').value.trim(),symbol:'XAUUSD'};o.gross=autoGross(o);return o}
+function calc(){const o=form(),r=risk(o),p=rr(o),k=R(o),mi=marginInfo(o);$('mGross').value=o.gross==null?'':o.gross.toFixed(2);const pl=o.gross==null?'Enter lots, entry and exit prices to calculate Gross P/L automatically.':`Gross P/L <b>${f(o.gross)} USD</b> | Net P/L <b>${f(net(o))} USD / ₹${f(net(o)*USD_INR)}</b> | Risk ${r!=null?f(r):'-'} USD | Planned RR ${p!=null?'1:'+p.toFixed(1):'-'} | Result ${k!=null?k.toFixed(2)+'R':'-'} | <b class="${out(o)}">${out(o)}</b>`;const mg=mi?`<br>Trade value: <b>${f(mi.notional)} USD / ₹${f(mi.notional*USD_INR)}</b> | Estimated margin at 100×: <b>${f(mi.margin)} USD / ₹${f(mi.margin*USD_INR)}</b>`:'';$('mCalc').innerHTML=pl+mg}
 MI.forEach(i=>$(i).addEventListener('input',calc));
 $('mFile').onchange=async e=>{const x=e.target.files[0];if(!x||!cur)return;cur.blob=await compress(x);$('mImg').src=URL.createObjectURL(cur.blob);$('mImg').hidden=false};
 $('mCancel').onclick=()=>{if(cur&&!cur.trade&&queue.length)nextQ();else{queue=[];closeModal()}};
-$('mSave').onclick=async()=>{if(!cur)return;const o=form();if(o.gross==null){$('mErr').textContent='Enter Gross P/L (the broker result before fees).';return}
+$('mSave').onclick=async()=>{if(!cur)return;const o=form();if(o.gross==null){$('mErr').textContent='Enter valid Lots, Entry price and Exit price. Gross P/L is calculated automatically.';return}
  $('mSave').disabled=true;$('mErr').textContent='';o.pnl=net(o);o.result=out(o);const old=cur.trade?.image_path;
  try{let np=null;if(cur.blob){np=user.id+'/'+crypto.randomUUID()+'.jpg';const up=await sb.storage.from(BUCKET).upload(np,cur.blob,{contentType:'image/jpeg'});if(up.error)throw up.error;o.image_path=np}
   const r=cur.trade?await sb.from('trades').update(o).eq('id',cur.trade.id):await sb.from('trades').insert(o);
