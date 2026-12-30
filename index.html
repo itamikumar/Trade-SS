@@ -1316,8 +1316,8 @@ function render(){
 
  if(tab==='Live Chart')initLiveChart();else stopLiveChart();
  syncThemeButtons();
- if($('dashboardMonth'))$('dashboardMonth').onchange=e=>{M=+e.target.value;render()};
- if($('dashboardYear'))$('dashboardYear').onchange=e=>{Y=Math.max(2000,Math.min(2100,+e.target.value||Y));render()};
+ if($('dashboardMonth'))$('dashboardMonth').onchange=e=>{M=+e.target.value;dashboardCalMonth=M;dashboardCalYear=Y;render()};
+ if($('dashboardYear'))$('dashboardYear').onchange=e=>{Y=Math.max(2000,Math.min(2100,+e.target.value||Y));dashboardCalMonth=M;dashboardCalYear=Y;render()};
  if($('aStrategy'))$('aStrategy').onchange=e=>{analyticsStrategy=e.target.value;render()};
  updateSelectionUI();
  if($('drop')){$('drop').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
