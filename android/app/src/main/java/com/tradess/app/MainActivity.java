@@ -41,6 +41,9 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
+        // Always fetch the latest hosted app instead of displaying a cached WebView page.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -88,11 +91,8 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState == null) {
-            webView.loadUrl(APP_URL);
-        } else {
-            webView.restoreState(savedInstanceState);
-        }
+        // Reload the live website on every app launch; don't restore stale WebView content.
+        webView.loadUrl(APP_URL);
     }
 
     @Override
