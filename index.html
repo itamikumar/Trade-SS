@@ -559,6 +559,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 
+/* Remove duplicate secondary toolbar below global header; keep controls for existing filter logic. */
+#per{display:none!important}
+#view{margin-top:0!important;padding-top:0!important}
 /* Keep workspace navigation in the brand header */
 .app-header{display:flex;align-items:center;gap:clamp(10px,1.5vw,24px);padding:12px 0 14px!important;margin-bottom:10px}
 .app-header .brand-lockup{flex:0 0 auto}
