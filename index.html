@@ -749,6 +749,28 @@ button.primary{background:linear-gradient(135deg,#6688f5,#4568d8);border-color:r
  .analytics-panel,.pro-dash-panel,.daily-pro-panel,.live-shell,.chart-empty{border-radius:16px!important}
 }
 
+
+/* SIMPLE SOLID UI — remove frosted / liquid glass styling */
+:root{--card:#fff;--glass-bg:#fff;--glass-bg-strong:#fff;--glass-stroke:var(--line);--glass-depth:0 2px 8px rgba(20,35,60,.045);--glass-shadow:0 2px 8px rgba(20,35,60,.045)}
+:root[data-theme="dark"]{--card:#111b2d;--glass-bg:#111b2d;--glass-bg-strong:#111b2d;--glass-stroke:var(--line);--glass-depth:0 2px 10px rgba(0,0,0,.12);--glass-shadow:0 2px 10px rgba(0,0,0,.12)}
+body{background:var(--bg)!important;background-image:none!important;background-attachment:scroll!important}
+.app-header,.kpi,.box,.card,.panel,.login,.quant-metric,.analytics-panel,.pro-dash-panel,.daily-pro-panel,.strategy-page,.strategy-summary article,.strategy-workspace>*,.strategy-leaderboard,.live-shell,.dashboard-calendars,.calendar-panel,.pro-dash-insights,.drop,.calc,.pro-dash-kpi,.pro-strategy-panel,.pro-dash-equity,.pro-dash-risk,.daily-pro-chart,.daily-pro-calendar,.live-chart-wrap,.chart-empty{
+ background:var(--card)!important;background-color:var(--card)!important;border:1px solid var(--line)!important;
+ box-shadow:0 2px 8px rgba(20,35,60,.045)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root[data-theme="dark"] .app-header,:root[data-theme="dark"] .kpi,:root[data-theme="dark"] .box,:root[data-theme="dark"] .card,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .login,:root[data-theme="dark"] .quant-metric,:root[data-theme="dark"] .analytics-panel,:root[data-theme="dark"] .pro-dash-panel,:root[data-theme="dark"] .daily-pro-panel,:root[data-theme="dark"] .strategy-page,:root[data-theme="dark"] .strategy-summary article,:root[data-theme="dark"] .strategy-workspace>*,:root[data-theme="dark"] .strategy-leaderboard,:root[data-theme="dark"] .live-shell,:root[data-theme="dark"] .dashboard-calendars,:root[data-theme="dark"] .calendar-panel,:root[data-theme="dark"] .pro-dash-insights,:root[data-theme="dark"] .drop,:root[data-theme="dark"] .calc{
+ background:var(--card)!important;background-color:var(--card)!important;border-color:var(--line)!important;
+}
+input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters select,.live-controls button,.panel-chip,button:not(.primary):not(.danger){
+ background:var(--card)!important;border-color:var(--line)!important;
+ box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.modal{background:rgba(0,0,0,.55)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.modal .panel{background:var(--card)!important;box-shadow:0 16px 40px rgba(0,0,0,.18)!important}
+.toast{background:var(--text)!important;color:var(--bg)!important;border-color:var(--line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tbl th{backdrop-filter:none!important}
+
 </style>
 </head>
 <body>
