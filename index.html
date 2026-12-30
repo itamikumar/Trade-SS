@@ -772,21 +772,23 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 .tbl th{backdrop-filter:none!important}
 
 
-/* Clean section selector redesign */
+/* Consistent section selector geometry */
 .app-header .header-tabs{
- display:flex;align-items:center;gap:4px;
+ display:flex;align-items:center;gap:5px;
  padding:5px;background:var(--bg);
- border:1px solid var(--line);border-radius:13px;
+ border:1px solid var(--line);border-radius:10px!important;
  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
 }
 .app-header .header-tabs::-webkit-scrollbar{display:none}
-.app-header .header-tabs button{
+.app-header .header-tabs button,
+.app-header .header-tabs button.on,
+.app-header .header-tabs button:hover{
  position:relative;flex:0 0 auto;white-space:nowrap;
- border:1px solid transparent!important;border-radius:9px!important;
- background:transparent!important;color:var(--muted)!important;
+ border:1px solid transparent!important;border-radius:7px!important;
+ background:transparent;color:var(--muted);
  padding:9px 12px!important;font-size:12px;font-weight:650;
  box-shadow:none!important;transform:none!important;
- transition:background-color .32s ease,color .32s ease,border-color .32s ease,box-shadow .32s ease!important;
+ transition:background-color .32s ease,color .32s ease,border-color .32s ease!important;
 }
 .app-header .header-tabs button:hover:not(.on){
  background:var(--card)!important;color:var(--text)!important;
@@ -794,14 +796,14 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 .app-header .header-tabs button.on{
  background:var(--accent)!important;color:#fff!important;
  border-color:var(--accent)!important;
- box-shadow:0 2px 7px rgba(37,99,235,.18)!important;
 }
 @media(max-width:1050px){
- .app-header .header-tabs{width:100%;flex:1 0 100%;padding:5px;gap:4px;border-top:1px solid var(--line)}
+ .app-header .header-tabs{width:100%;flex:1 0 100%;padding:5px;gap:5px;border-top:1px solid var(--line)}
 }
 @media(max-width:520px){
- .app-header .header-tabs{border-radius:11px;padding:4px;gap:3px}
- .app-header .header-tabs button{padding:8px 11px!important;font-size:11px}
+ .app-header .header-tabs{border-radius:10px!important;padding:4px;gap:4px}
+ .app-header .header-tabs button,
+ .app-header .header-tabs button.on{border-radius:7px!important;padding:8px 11px!important;font-size:11px}
 }
 
 </style>
