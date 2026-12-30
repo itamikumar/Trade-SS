@@ -807,7 +807,7 @@ function tradeInsightsHTML(trades){
  const ordered=trades.slice().sort((x,y)=>tradeDateValue(x).localeCompare(tradeDateValue(y))||String(x.trade_time||x.entry_time||'').localeCompare(String(y.trade_time||y.entry_time||'')));
  let running=0;const curve=ordered.map(t=>(running+=net(t)));
  const hours=Array.from({length:24},(_,h)=>({h,n:0,p:0}));
- trades.forEach(t=>{const raw=String(t.trade_time||t.entry_time||''),m=raw.match(/T(\\d{2})|^(\\d{2}):/),h=m?Number(m[1]||m[2]):NaN;if(Number.isInteger(h)&&h>=0&&h<24){hours[h].n++;hours[h].p+=net(t)}});
+ trades.forEach(t=>{const raw=String(t.trade_time||t.entry_time||''),m=raw.match(/T(\d{2})|^(\d{2}):/),h=m?Number(m[1]||m[2]):NaN;if(Number.isInteger(h)&&h>=0&&h<24){hours[h].n++;hours[h].p+=net(t)}});
  const best=hours.filter(x=>x.n).sort((x,y)=>y.p-x.p)[0],top=hours.filter(x=>x.n).sort((x,y)=>y.p-x.p).slice(0,4),max=Math.max(1,...top.map(x=>Math.abs(x.p)));
  const money=cl(profit),pct=changePct==null?'—':(changePct>=0?'+':'')+changePct.toFixed(2)+'%';
  return '<div class="trade-insight-card"><div class="trade-insight-head"><div><span class="eyebrow">PERFORMANCE SNAPSHOT</span><strong>Selected trades</strong></div><span class="trade-insight-count">'+summary.n+' trades</span></div>'+
