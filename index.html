@@ -696,6 +696,59 @@ button.primary{background:linear-gradient(135deg,#6688f5,#4568d8);border-color:r
 @media(max-width:600px){.app-header{padding:10px!important;border-radius:16px}.kpi,.box,.card,.panel,.login,.quant-metric,.analytics-panel,.pro-dash-panel,.daily-pro-panel,.live-shell,.dashboard-calendars{border-radius:15px}}
 @media(prefers-reduced-transparency:reduce){.app-header,.kpi,.box,.card,.panel,.login,.quant-metric,.analytics-panel,.pro-dash-panel,.daily-pro-panel,.strategy-page,.strategy-summary article,.strategy-workspace>*,.strategy-leaderboard,.live-shell,.dashboard-calendars,.calendar-panel,.drop,input,select,textarea{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}}
 
+
+/* GLASS CHART SURFACES — remove opaque white/dark chart rectangles */
+.analytics-panel,.analytics-panel.chart-panel,
+.analytics-panel:has(.bar-chart),.analytics-panel:has(.line-chart),
+.pro-dash-panel,.pro-dash-equity,.pro-dash-risk,
+.pro-dashboard .pro-dash-panel,.pro-strategy-panel,
+.daily-pro-panel,.daily-pro-chart,.daily-pro-calendar,
+.strategy-workspace,.strategy-workspace>*,.strategy-leaderboard,
+.live-shell,.live-chart-wrap,.chart-empty,
+.analytics-chart-grid>.analytics-panel,
+.analytics-bottom-grid>.analytics-panel{
+ background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.16))!important;
+ background-color:rgba(255,255,255,.20)!important;
+ border:1px solid rgba(255,255,255,.58)!important;
+ box-shadow:0 18px 48px rgba(38,57,91,.075),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,255,255,.18)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(185%)!important;
+ backdrop-filter:blur(28px) saturate(185%)!important;
+}
+:root[data-theme="dark"] .analytics-panel,
+:root[data-theme="dark"] .analytics-panel.chart-panel,
+:root[data-theme="dark"] .analytics-panel:has(.bar-chart),
+:root[data-theme="dark"] .analytics-panel:has(.line-chart),
+:root[data-theme="dark"] .pro-dash-panel,
+:root[data-theme="dark"] .pro-dash-equity,
+:root[data-theme="dark"] .pro-dash-risk,
+:root[data-theme="dark"] .pro-dashboard .pro-dash-panel,
+:root[data-theme="dark"] .pro-strategy-panel,
+:root[data-theme="dark"] .daily-pro-panel,
+:root[data-theme="dark"] .daily-pro-chart,
+:root[data-theme="dark"] .daily-pro-calendar,
+:root[data-theme="dark"] .strategy-workspace>*,
+:root[data-theme="dark"] .strategy-leaderboard,
+:root[data-theme="dark"] .live-shell,
+:root[data-theme="dark"] .live-chart-wrap,
+:root[data-theme="dark"] .chart-empty{
+ background:linear-gradient(145deg,rgba(31,45,69,.62),rgba(16,26,43,.42))!important;
+ background-color:rgba(20,31,50,.38)!important;
+ border-color:rgba(176,197,231,.17)!important;
+ box-shadow:0 20px 54px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(255,255,255,.025)!important;
+}
+.analytics-panel .ch,.pro-dash-panel svg,.daily-pro-panel svg,
+.daily-pro-chart svg,.chart-svg{background:transparent!important}
+.chart-empty{border-radius:14px!important}
+.analytics-panel .panel-heading,.pro-panel-head,.daily-pro-panel-head{
+ background:transparent!important;
+}
+.pro-dashboard,.daily-pro-shell,.analytics-shell{background:transparent!important}
+.pro-dashboard{--pd-panel:rgba(255,255,255,.18)!important;--pd-panel2:rgba(255,255,255,.12)!important}
+:root[data-theme="dark"] .pro-dashboard{--pd-panel:rgba(24,37,59,.38)!important;--pd-panel2:rgba(18,29,47,.3)!important}
+@media(max-width:600px){
+ .analytics-panel,.pro-dash-panel,.daily-pro-panel,.live-shell,.chart-empty{border-radius:16px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1348,7 +1401,7 @@ let liveResolution='5m',liveChart=null,liveCandleSeries=null,liveVolumeSeries=nu
 const LIVE_WS='wss://public-socket.india.delta.exchange',LIVE_REST='https://api.india.delta.exchange/v2/history/candles';
 const LIVE_SECONDS={'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'12h':43200,'1d':86400};
 function liveSetStatus(s,ok){const el=$('liveStatus'),dot=$('liveDot');if(el)el.textContent=s;if(dot)dot.classList.toggle('on',!!ok)}
-function liveTheme(){const dark=document.documentElement.getAttribute('data-theme')==='dark';return{background:dark?'#111720':'#ffffff',text:dark?'#cbd5e1':'#334155',grid:dark?'#202a36':'#edf0f4',border:dark?'#303b49':'#e2e8f0'}}
+function liveTheme(){const dark=document.documentElement.getAttribute('data-theme')==='dark';return{background:'rgba(0,0,0,0)',text:dark?'#cbd5e1':'#334155',grid:dark?'rgba(150,170,205,.12)':'rgba(100,125,165,.14)',border:dark?'rgba(150,170,205,.18)':'rgba(100,125,165,.18)'}}
 function stopLiveChart(){liveChartActive=false;cancelAnimationFrame(liveOverlayFrame);clearTimeout(liveReconnectTimer);if(liveTradeOverlay){liveTradeOverlay.remove();liveTradeOverlay=null;}liveReconnectTimer=null;if(liveChartSocket){try{liveChartSocket.onclose=null;liveChartSocket.close()}catch(e){}liveChartSocket=null}if(liveResizeObserver){liveResizeObserver.disconnect();liveResizeObserver=null}if(liveChart){try{liveChart.remove()}catch(e){}liveChart=null}liveCandleSeries=null;liveVolumeSeries=null;liveLastCandle=null;liveCandleRows=[];liveVolumeRows=[];liveOlderLoading=false;liveHasOlder=true;liveOlderArmed=false;liveHistoryRequest++}
 
 function liveTradeDirection(t){if(t.direction==='Long'||t.direction==='Short')return t.direction;return t.side==='Sell'?'Short':'Long'}
