@@ -723,34 +723,44 @@ function makeImportedTrades(){
  const fills=S.x.filter(x=>x.source==='fill_history').map(x=>({raw:x.row_data||{},row:x.row_number})).filter(x=>String(x.raw.Contract||'').toUpperCase()==='XAUTUSD'&&String(x.raw.Status||'').toLowerCase()==='cleared'&&importedNumber(x.raw['Filled Qty'])>0).sort((a,b)=>importedTime(a.raw.Time)-importedTime(b.raw.Time));
  const assets=S.x.filter(x=>x.source==='asset_history').map(x=>x.row_data||{});
  const cashRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='cashflow'),fundRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='funding');
- const usedCash=new Set(),usedFunding=new Set(),queue=[],created=[];
- const nearest=(rows,time,used)=>{let best=-1,delta=2500;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(importedTime(r.Date)-time);if(Number.isFinite(d)&&d<delta){best=i;delta=d}});return best};
- for(const fill of fills){
-  const r=fill.raw,t=importedTime(r.Time),qty=importedNumber(r['Filled Qty']),price=importedNumber(r['Exec.Price'])/100,sign=String(r.Side).toLowerCase()==='buy'?1:-1;
+ const feeRows=assets.filter(x=>String(x['Transaction type']||'').toLowerCase()==='trading fees'&&(!x['Contract/Fund']||String(x['Contract/Fund']).toUpperCase()==='XAUTUSD'));
+ const usedCash=new Set(),usedFunding=new Set(),usedFees=new Set(),queue=[],created=[];
+ const nearest=(rows,time,used,limit=2500)=>{let best=-1,delta=limit;rows.forEach((r,i)=>{if(used.has(i))return;const d=Math.abs(importedTime(r.Date)-time);if(Number.isFinite(d)&&d<delta){best=i;delta=d}});return best};
+ // Match each Asset History fee debit to its corresponding cleared fill by timestamp.
+ // Delta's Fill History "Fees paid" is already in INR; use it only as a fallback
+ // when the matching USD Asset History fee row is absent.
+ const fillFees=fills.map(fill=>{
+  const time=importedTime(fill.raw.Time),i=nearest(feeRows,time,usedFees,10000);
+  if(i>=0){usedFees.add(i);return Math.abs(importedNumber(feeRows[i]['Amount with GST']))*USD_INR}
+  return Math.abs(importedNumber(fill.raw['Fees paid']));
+ });
+ for(let fi=0;fi<fills.length;fi++){
+  const fill=fills[fi],r=fill.raw,t=importedTime(r.Time),qty=importedNumber(r['Filled Qty']),price=importedNumber(r['Exec.Price'])/100,sign=String(r.Side).toLowerCase()==='buy'?1:-1,feeForFill=fillFees[fi]||0;
   if(!Number.isFinite(t)||!(qty>0)||!(price>0))continue;
-  let remaining=qty,matched=0,entryValue=0,openTime=t,openIds=[],openOrders=[];
+  let remaining=qty,matched=0,entryValue=0,openFee=0,openTime=t,openIds=[],openOrders=[];
   while(remaining>1e-8&&queue.length&&queue[0].sign!==sign){
    const lot=queue[0],take=Math.min(remaining,lot.qty);
-   matched+=take;entryValue+=take*lot.price;openTime=Math.min(openTime,lot.time);openIds.push(lot.fillId);openOrders.push(lot.orderId);
+   matched+=take;entryValue+=take*lot.price;openFee+=take*lot.feePerQty;openTime=Math.min(openTime,lot.time);openIds.push(lot.fillId);openOrders.push(lot.orderId);
    lot.qty-=take;remaining-=take;if(lot.qty<=1e-8)queue.shift();
   }
   if(matched>1e-8){
    const cashIndex=nearest(cashRows,t,usedCash);
    let gross=null,funding=0;
-   if(cashIndex>=0){usedCash.add(cashIndex);gross=importedNumber(cashRows[cashIndex]['Amount with GST'])*85}
-   fundRows.forEach((fr,i)=>{const ft=importedTime(fr.Date);if(!usedFunding.has(i)&&ft>openTime&&ft<=t+2500){funding+=importedNumber(fr['Amount with GST'])*85;usedFunding.add(i)}});
+   if(cashIndex>=0){usedCash.add(cashIndex);gross=importedNumber(cashRows[cashIndex]['Amount with GST'])*USD_INR}
+   fundRows.forEach((fr,i)=>{const ft=importedTime(fr.Date);if(!usedFunding.has(i)&&ft>openTime&&ft<=t+2500){funding+=importedNumber(fr['Amount with GST'])*USD_INR;usedFunding.add(i)}});
+   const closeFee=feeForFill*(matched/qty),fees=openFee+closeFee;
    const fillIds=[...openIds,String(r['Fill ID']||'')].filter(Boolean),identity=fillIds.join('|')||String(fill.row);
    const id='delta-'+exchangeRowHash('completed_trade',identity);
-   const side=sign>0?'Sell':'Buy',netPnl=gross==null?null:gross+funding;
-   created.push({id,is_imported:true,symbol:'XAUTUSD',trade_date:new Date(openTime).toISOString().slice(0,10),trade_time:new Date(openTime).toISOString(),close_time:new Date(t).toISOString(),side,strategy:'Delta import',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees:0,funding,pnl:netPnl,result:netPnl==null?'Imported':netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')+(gross==null?' · Realised cash-flow row not matched; P/L unavailable.':' · Fees are not estimated.')});
+   const side=sign>0?'Sell':'Buy',netPnl=gross==null?null:gross+funding-fees;
+   created.push({id,is_imported:true,symbol:'XAUTUSD',trade_date:new Date(openTime).toISOString().slice(0,10),trade_time:new Date(openTime).toISOString(),close_time:new Date(t).toISOString(),side,strategy:'Delta import',lots:matched,entry:entryValue/matched,exit_price:price,stop_loss:null,take_profit:null,gross,fees,funding,pnl:netPnl,result:netPnl==null?'Imported':netPnl>0?'Win':netPnl<0?'Loss':'BE',notes:'Imported from Delta Exchange Fill History. Fill IDs: '+fillIds.join(', ')+'; Order IDs: '+[...openOrders,String(r['Order ID']||'')].filter(Boolean).join(', ')+(gross==null?' · Realised cash-flow row not matched; P/L unavailable.':' · Fees matched from Asset History, with Fill History INR fee fallback where needed.')});
   }
-  if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||'')});
+  if(remaining>1e-8)queue.push({sign,qty:remaining,price,time:t,fillId:String(r['Fill ID']||''),orderId:String(r['Order ID']||''),feePerQty:feeForFill/qty});
  }
- // Keep unmatched FIFO lots as open positions so they can be drawn on the live chart.
+ // Keep unmatched FIFO lots as open positions and retain the fee already charged on their opening fills.
  queue.forEach(lot=>{
   if(!(lot.qty>1e-8)||!(lot.price>0)||!Number.isFinite(lot.time))return;
-  const direction=lot.sign>0?'Long':'Short',identity='open|'+(lot.fillId||lot.time+'|'+lot.price+'|'+lot.qty);
-  created.push({id:'delta-open-'+exchangeRowHash('open_trade',identity),is_imported:true,symbol:'XAUTUSD',trade_date:new Date(lot.time).toISOString().slice(0,10),trade_time:new Date(lot.time).toISOString(),close_time:null,side:direction==='Long'?'Buy':'Sell',direction,strategy:'Delta import · Open position',lots:lot.qty,entry:lot.price,exit_price:null,stop_loss:null,take_profit:null,gross:null,fees:0,funding:0,pnl:null,result:'Open',notes:'Open position reconstructed from unmatched Delta Exchange Fill History.'});
+  const direction=lot.sign>0?'Long':'Short',identity='open|'+(lot.fillId||lot.time+'|'+lot.price+'|'+lot.qty),fees=lot.qty*lot.feePerQty;
+  created.push({id:'delta-open-'+exchangeRowHash('open_trade',identity),is_imported:true,symbol:'XAUTUSD',trade_date:new Date(lot.time).toISOString().slice(0,10),trade_time:new Date(lot.time).toISOString(),close_time:null,side:direction==='Long'?'Buy':'Sell',direction,strategy:'Delta import · Open position',lots:lot.qty,entry:lot.price,exit_price:null,stop_loss:null,take_profit:null,gross:null,fees,funding:0,pnl:null,result:'Open',notes:'Open position reconstructed from unmatched Delta Exchange Fill History. Opening fee included.'});
  });
  return created;
 }
