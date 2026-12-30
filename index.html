@@ -595,12 +595,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
 .calendar-panel-head>small{font-size:9px;color:#8294aa;text-align:right}
 .calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .calendar-weekdays span{text-align:center;font-size:8px;color:#8192a8;padding:2px 0 5px}
-.calendar-day{min-width:0;min-height:43px;border:1px solid #29384b;border-radius:6px;padding:4px 3px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden
+.calendar-day{min-width:0;min-height:43px;border:1px solid #29384b;border-radius:6px;padding:4px 3px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 .calendar-day b{font-size:10px;color:#e4ebf5;font-weight:700}
 .calendar-day small{font-size:7px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums}
 .calendar-pad{min-height:43px}
 .calendar-period-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.calendar-period{min-width:0;min-height:66px;border:1px solid #29384b;border-radius:8px;padding:8px 7px;display:flex;flex-direction:column;justify-content:space-between;gap:5px
+.calendar-period{min-width:0;min-height:66px;border:1px solid #29384b;border-radius:8px;padding:8px 7px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
 .calendar-period b{font-size:10px;color:#e5edf7}
 .calendar-period strong{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums}
 .calendar-profit{background:rgba(33,201,149,.13)!important;border-color:rgba(33,201,149,.36)!important}
@@ -610,7 +610,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
 .calendar-flat{background:rgba(232,173,54,.1)!important;border-color:rgba(232,173,54,.3)!important}
 .calendar-flat small,.calendar-flat strong{color:#e8bd67!important}
 .calendar-none{background:#172334;border-color:#29384b}
-.calendar-none small,.calendar-none strong{color:#74869d!important}.calendar-holiday{background:#343d4b!important;border-color:#596678!important}.calendar-holiday b{color:#f0f3f7!important}.calendar-holiday small{color:#d1d8e2!important;font-size:6px;letter-spacing:-.02em}[data-theme="light"] .pro-dashboard .calendar-holiday{background:#e4e9f0!important;border-color:#b9c4d2!important}[data-theme="light"] .pro-dashboard .calendar-holiday b{color:#354255!important}[data-theme="light"] .pro-dashboard .calendar-holiday small{color:#596779!important}.calendar-none small{font-size:6px;letter-spacing:-.02em}
+.calendar-none small,.calendar-none strong{color:#74869d!important}
 .calendar-note{font-size:9px;color:#8294aa;margin:0}
 @media(max-width:1000px){.dashboard-calendar-grid{grid-template-columns:1fr 1fr}.daily-calendar{grid-column:1/-1}}
 @media(max-width:600px){.dashboard-calendars{padding:10px}.dashboard-calendar-grid{grid-template-columns:1fr}.daily-calendar{grid-column:auto}.calendar-day{min-height:42px}.calendar-day small{font-size:7px}.calendar-period-grid{gap:6px}.calendar-period{min-height:59px;padding:7px}}
@@ -772,6 +772,21 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 .tbl th{backdrop-filter:none!important}
 
 
+/* Explicit dashboard light-mode surface and text restoration */
+:root[data-theme="light"] .pro-dashboard{background:#f5f7fb!important;color:#182536!important}
+:root[data-theme="light"] .pro-dashboard .pro-dash-panel,
+:root[data-theme="light"] .pro-dashboard .calendar-panel,
+:root[data-theme="light"] .pro-dashboard .dashboard-calendars,
+:root[data-theme="light"] .pro-dashboard .pro-dash-kpi,
+:root[data-theme="light"] .pro-dashboard .pro-dash-insights{background:#fff!important;background-color:#fff!important;border-color:#dce4ed!important;color:#25364a!important}
+:root[data-theme="light"] .pro-dashboard .calendar-day b,
+:root[data-theme="light"] .pro-dashboard .calendar-period b,
+:root[data-theme="light"] .pro-dashboard .calendar-panel-head b,
+:root[data-theme="light"] .pro-dashboard .calendar-section-head h3{color:#25364a!important}
+:root[data-theme="light"] .pro-dashboard .calendar-day.calendar-profit{background:#e7f7ef!important;border-color:#a8dec3!important}
+:root[data-theme="light"] .pro-dashboard .calendar-day.calendar-loss{background:#fdebed!important;border-color:#efb8bf!important}
+:root[data-theme="light"] .pro-dashboard .calendar-day.calendar-flat{background:#fff5df!important;border-color:#ead39a!important}
+:root[data-theme="light"] .pro-dashboard .calendar-day.calendar-none{background:#f0f3f7!important;border-color:#dce4ed!important}
 /* Refined section navigation with a single moving active indicator */
 .app-header .header-tabs{
  position:relative;isolation:isolate;
