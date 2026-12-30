@@ -772,30 +772,42 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 .tbl th{backdrop-filter:none!important}
 
 
-/* Consistent section selector geometry */
+/* Refined section navigation with a single moving active indicator */
 .app-header .header-tabs{
+ position:relative;isolation:isolate;
  display:flex;align-items:center;gap:5px;
  padding:5px;background:var(--bg);
  border:1px solid var(--line);border-radius:10px!important;
  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+ -webkit-overflow-scrolling:touch;
 }
 .app-header .header-tabs::-webkit-scrollbar{display:none}
+.app-header .header-tabs::before{
+ content:"";position:absolute;z-index:0;pointer-events:none;
+ left:0;top:0;
+ width:var(--tab-indicator-w,0px);height:var(--tab-indicator-h,0px);
+ transform:translate3d(var(--tab-indicator-x,0px),var(--tab-indicator-y,0px),0);
+ border-radius:7px;
+ background:var(--accent);
+ box-shadow:0 2px 7px rgba(37,99,235,.20),inset 0 1px 0 rgba(255,255,255,.12);
+ opacity:1;
+ transition:transform .48s cubic-bezier(.22,.8,.25,1),width .38s cubic-bezier(.22,.8,.25,1),height .38s cubic-bezier(.22,.8,.25,1);
+ will-change:transform,width,height;
+}
 .app-header .header-tabs button,
 .app-header .header-tabs button.on,
 .app-header .header-tabs button:hover{
- position:relative;flex:0 0 auto;white-space:nowrap;
+ position:relative;z-index:1;flex:0 0 auto;white-space:nowrap;
  border:1px solid transparent!important;border-radius:7px!important;
- background:transparent;color:var(--muted);
- padding:9px 12px!important;font-size:12px;font-weight:650;
+ background:transparent!important;color:var(--muted)!important;
+ padding:9px 12px!important;font-size:12px;font-weight:650;letter-spacing:.005em;
  box-shadow:none!important;transform:none!important;
- transition:background-color .32s ease,color .32s ease,border-color .32s ease!important;
+ transition:color .28s ease,border-color .28s ease!important;
 }
-.app-header .header-tabs button:hover:not(.on){
- background:var(--card)!important;color:var(--text)!important;
-}
+.app-header .header-tabs button:hover:not(.on){color:var(--text)!important}
 .app-header .header-tabs button.on{
- background:var(--accent)!important;color:#fff!important;
- border-color:var(--accent)!important;
+ background:transparent!important;color:#fff!important;
+ border-color:transparent!important;
 }
 @media(max-width:1050px){
  .app-header .header-tabs{width:100%;flex:1 0 100%;padding:5px;gap:5px;border-top:1px solid var(--line)}
@@ -804,6 +816,10 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
  .app-header .header-tabs{border-radius:10px!important;padding:4px;gap:4px}
  .app-header .header-tabs button,
  .app-header .header-tabs button.on{border-radius:7px!important;padding:8px 11px!important;font-size:11px}
+ .app-header .header-tabs::before{border-radius:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .app-header .header-tabs::before,.app-header .header-tabs button{transition:none!important}
 }
 
 </style>
