@@ -587,8 +587,9 @@ const bal=d=>S.s.initcap+sum(S.c.filter(x=>x.flow_date<d).map(cs))+sum(S.t.filte
 // REF_USD is a separate referral asset and is deliberately excluded.
 function importedExchangeBalance(){
  const rows=(S.x||[]).filter(x=>x.source==='asset_history'&&x.row_data&&String(x.row_data['Asset Symbol']||'').trim().toUpperCase()==='USD'&&Number.isFinite(Number(x.row_data.Balance))&&x.row_data.Date);
- rows.sort((a,b)=>new Date(b.row_data.Date).getTime()-new Date(a.row_data.Date).getTime());
- return rows.length?Number(rows[0].row_data.Balance)*USD_INR:null;
+ rows.sort((a,b)=>importedTime(b.row_data.Date)-importedTime(a.row_data.Date));
+ const latest=rows.find(x=>Number.isFinite(importedTime(x.row_data.Date)));
+ return latest?Number(latest.row_data.Balance)*USD_INR:null;
 }
 const currentBalance=()=>{const imported=importedExchangeBalance();return imported!=null?imported:bal('9999')};
 function st(a){const n=a.length,v=a.map(net),w=v.filter(x=>x>0),l=v.filter(x=>x<0),gp=sum(w),gl=-sum(l),rs=a.map(R).filter(x=>x!=null);
