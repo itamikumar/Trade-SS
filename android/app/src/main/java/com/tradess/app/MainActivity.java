@@ -73,11 +73,42 @@ public class MainActivity extends Activity {
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*"});
+
+                // Respect the file types requested by the website. The Fill History
+                // and Asset History inputs accept CSV only; screenshot inputs accept images.
+                String[] accepted = params.getAcceptTypes();
+                boolean csvOnly = false;
+                boolean imageOnly = false;
+                if (accepted != null) {
+                    for (String type : accepted) {
+                        if (type == null) continue;
+                        String value = type.toLowerCase(java.util.Locale.ROOT);
+                        if (value.contains(".csv") || value.contains("csv")) csvOnly = true;
+                        if (value.startsWith("image/")) imageOnly = true;
+                    }
+                }
+
+                String chooserTitle;
+                if (csvOnly) {
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "text/csv",
+                        "application/csv",
+                        "application/vnd.ms-excel",
+                        "text/comma-separated-values",
+                        "text/plain"
+                    });
+                    chooserTitle = "Choose CSV file";
+                } else if (imageOnly) {
+                    intent.setType("image/*");
+                    chooserTitle = "Choose image";
+                } else {
+                    intent.setType("*/*");
+                    chooserTitle = "Choose file";
+                }
                 intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "Choose trade screenshot"), FILE_CHOOSER_REQUEST);
+                    startActivityForResult(Intent.createChooser(intent, chooserTitle), FILE_CHOOSER_REQUEST);
                 } catch (ActivityNotFoundException e) {
                     filePathCallback = null;
                     callback.onReceiveValue(null);
