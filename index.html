@@ -558,6 +558,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
  #view.view-enter>.analytics-shell>* ,.modal.open .panel{animation:none!important}
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Keep workspace navigation in the brand header */
+.app-header{display:flex;align-items:center;gap:clamp(10px,1.5vw,24px);padding:12px 0 14px!important;margin-bottom:10px}
+.app-header .brand-lockup{flex:0 0 auto}
+.app-header .header-tabs{display:flex;flex:1 1 auto;min-width:0;align-items:center;gap:3px;overflow-x:auto;overflow-y:hidden;padding:5px 2px;margin:0;scrollbar-width:none}
+.app-header .header-tabs::-webkit-scrollbar{display:none}
+.app-header .header-tabs button{font-size:clamp(10px,.78vw,12px);padding:8px clamp(7px,.8vw,12px);flex:0 0 auto}
+.app-header .header-actions{flex:0 0 auto}
+@media(max-width:1050px){.app-header{flex-wrap:wrap;row-gap:8px}.app-header .brand-lockup{order:1}.app-header .header-actions{order:2;margin-left:auto}.app-header .header-tabs{order:3;flex:1 0 100%;width:100%;border-top:1px solid var(--line);padding-top:9px}}
+@media(max-width:520px){.app-header{gap:7px}.app-header .brand-mark{width:31px;height:31px}.app-header .brand-lockup h1{font-size:14px}.app-header .brand-lockup small{font-size:7px}.app-header .theme-switch button{padding:6px 7px;font-size:10px}.app-header .header-tabs button{font-size:10px;padding:7px 9px}}
 </style>
 </head>
 <body>
@@ -574,8 +584,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
 </div>
 
 <div id="app" class="wrap" hidden>
-  <div class="top app-header"><div class="brand-lockup"><div class="brand-mark">T</div><div><h1>TRADE<span> / </span>SS</h1><small>PERSONAL TRADING JOURNAL</small></div></div><div class="header-actions"><div class="theme-switch" aria-label="Choose theme"><button type="button" data-theme-choice="light" onclick="setTheme('light')">☀ Light</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">☾ Dark</button></div><button id="logout" class="logout-btn">Log out</button></div></div>
-  <nav class="tabs" id="tabs"></nav>
+  <div class="top app-header"><div class="brand-lockup"><div class="brand-mark">T</div><div><h1>TRADE<span> / </span>SS</h1><small>PERSONAL TRADING JOURNAL</small></div></div><nav class="tabs header-tabs" id="tabs"></nav><div class="header-actions"><div class="theme-switch" aria-label="Choose theme"><button type="button" data-theme-choice="light" onclick="setTheme('light')">☀ Light</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">☾ Dark</button></div><button id="logout" class="logout-btn">Log out</button></div></div>
   <div class="bar" id="per">
     <label style="margin:0">Year</label><input type="number" id="pY" style="width:90px">
     <label style="margin:0">Month</label><select id="pM"></select>
