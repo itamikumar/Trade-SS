@@ -45,9 +45,9 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
-        // Always fetch the latest hosted app instead of displaying a cached WebView page.
-        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        webView.clearCache(true);
+        // Keep the WebView disk cache so the last downloaded app shell can open offline.
+        // LOAD_DEFAULT prefers fresh online content and falls back to cached resources offline.
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -126,8 +126,12 @@ public class MainActivity extends Activity {
             }
         });
 
-        // Reload the live website on every app launch; don't restore stale WebView content.
-        webView.loadUrl(APP_URL);
+        // Restore the last page when Android recreates the Activity; otherwise load the hosted app.
+        if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) {
+            // Existing WebView state restored from its retained disk cache.
+        } else {
+            webView.loadUrl(APP_URL);
+        }
     }
 
     @Override
