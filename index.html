@@ -581,6 +581,39 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
 .pro-insight-hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:6px;padding-top:7px;border-top:1px solid rgba(145,163,184,.16)}.pro-insight-hours>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 6px;min-width:0}.pro-insight-hours span{font-size:8px;color:#a9b9cc}.pro-insight-hours i{height:5px;border-radius:8px;background:#26364a;overflow:hidden}.pro-insight-hours i b{display:block;height:100%;border-radius:8px}.pro-insight-hours i b.gain{background:#21c995}.pro-insight-hours i b.loss{background:#ef6570}.pro-insight-hours strong{grid-column:1/-1;font-size:9px;white-space:nowrap}.pro-insight-hours>small{font-size:9px;color:#91a3b8}
 @media(min-width:761px) and (max-width:1000px){.pro-dash-top{grid-template-columns:minmax(220px,1fr) auto}.pro-dash-insights{grid-column:1/-1}}
 @media(max-width:760px){.pro-dash-top{grid-template-columns:1fr auto}.pro-dash-insights{grid-column:1/-1}.pro-insight-grid{grid-template-columns:1fr 1fr}}
+.dashboard-calendars{border:1px solid var(--pd-line);border-radius:13px;background:#101a28;padding:14px;display:flex;flex-direction:column;gap:12px}
+.calendar-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.calendar-section-head h3{font-size:14px;margin:3px 0 0;letter-spacing:-.02em}
+.calendar-legend{display:flex;align-items:center;gap:6px;color:#9aabc0;font-size:9px}
+.calendar-legend i{width:8px;height:8px;border-radius:3px;display:inline-block;margin-left:5px}
+.dashboard-calendar-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;align-items:stretch}
+.calendar-panel{min-width:0;padding:12px;border:1px solid var(--pd-line);border-radius:10px;background:linear-gradient(150deg,#172334,#121c2a)}
+.calendar-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:11px}
+.calendar-panel-head div{display:flex;flex-direction:column;gap:3px}
+.calendar-panel-head span{font-size:8px;color:#8799af;letter-spacing:.12em;font-weight:800}
+.calendar-panel-head b{font-size:13px;color:#eaf1fa}
+.calendar-panel-head>small{font-size:9px;color:#8294aa;text-align:right}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calendar-weekdays span{text-align:center;font-size:8px;color:#8192a8;padding:2px 0 5px}
+.calendar-day{min-width:0;min-height:43px;border:1px solid #29384b;border-radius:6px;padding:4px 3px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.calendar-day b{font-size:10px;color:#e4ebf5;font-weight:700}
+.calendar-day small{font-size:7px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums}
+.calendar-pad{min-height:43px}
+.calendar-period-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.calendar-period{min-width:0;min-height:66px;border:1px solid #29384b;border-radius:8px;padding:8px 7px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+.calendar-period b{font-size:10px;color:#e5edf7}
+.calendar-period strong{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums}
+.calendar-profit{background:rgba(33,201,149,.13)!important;border-color:rgba(33,201,149,.36)!important}
+.calendar-profit small,.calendar-profit strong{color:#42d9aa!important}
+.calendar-loss{background:rgba(239,101,112,.13)!important;border-color:rgba(239,101,112,.36)!important}
+.calendar-loss small,.calendar-loss strong{color:#ff8790!important}
+.calendar-flat{background:rgba(232,173,54,.1)!important;border-color:rgba(232,173,54,.3)!important}
+.calendar-flat small,.calendar-flat strong{color:#e8bd67!important}
+.calendar-none{background:#172334;border-color:#29384b}
+.calendar-none small,.calendar-none strong{color:#74869d!important}
+.calendar-note{font-size:9px;color:#8294aa;margin:0}
+@media(max-width:1000px){.dashboard-calendar-grid{grid-template-columns:1fr 1fr}.daily-calendar{grid-column:1/-1}}
+@media(max-width:600px){.dashboard-calendars{padding:10px}.dashboard-calendar-grid{grid-template-columns:1fr}.daily-calendar{grid-column:auto}.calendar-day{min-height:42px}.calendar-day small{font-size:7px}.calendar-period-grid{gap:6px}.calendar-period{min-height:59px;padding:7px}}
 </style>
 </head>
 <body>
@@ -772,6 +805,15 @@ function analyticsView(){
  const sideShare=totalLots?long.lots/totalLots:0,shortShare=totalLots?short.lots/totalLots:0;
  const hours=Array.from({length:24},(_,h)=>({h,n:0,p:0}));a.forEach(t=>{const raw=t.trade_time||t.entry_time||'',match=String(raw).match(/T(\d{2})|^(\d{2}):/),h=match?Number(match[1]||match[2]):NaN;if(Number.isFinite(h)&&hours[h]){hours[h].n++;hours[h].p+=net(t)}});const activeHours=hours.filter(x=>x.n);
  const openingCapital=bal(selectedRange[0]),capitalReturn=openingCapital>0?s.net/openingCapital*100:null;
+ const calendarTrades=S.t.filter(t=>t.trade_date&&/^\\d{4}-\\d{2}-\\d{2}$/.test(t.trade_date)&&(analyticsStrategy==='all'||t.strategy===analyticsStrategy));
+ const dayPL={},monthPL={},yearPL={};calendarTrades.forEach(t=>{const d=t.trade_date,k=d.slice(0,7),y=d.slice(0,4);dayPL[d]=(dayPL[d]||0)+net(t);monthPL[k]=(monthPL[k]||0)+net(t);yearPL[y]=(yearPL[y]||0)+net(t)});
+ const calTone=(v,has)=>!has?'calendar-none':v>0?'calendar-profit':v<0?'calendar-loss':'calendar-flat',calMoney=v=>(v>0?'+':'')+f(v);
+ const dayCount=new Date(Y,M,0).getDate(),offset=new Date(Y,M-1,1).getDay();
+ const dailyCells=Array.from({length:offset},()=>'<span class="calendar-pad"></span>').join('')+Array.from({length:dayCount},(_,i)=>{const d=Y+'-'+pad(M)+'-'+pad(i+1),has=Object.prototype.hasOwnProperty.call(dayPL,d),v=dayPL[d]||0;return '<div class="calendar-day '+calTone(v,has)+'" title="'+d+' · '+(has?esc(f(v)):'No trades')+'"><b>'+(i+1)+'</b><small>'+(has?esc(calMoney(v)):'—')+'</small></div>'}).join('');
+ const monthCells=MN.map((name,i)=>{const k=Y+'-'+pad(i+1),has=Object.prototype.hasOwnProperty.call(monthPL,k),v=monthPL[k]||0;return '<div class="calendar-period '+calTone(v,has)+'" title="'+name+' '+Y+' · '+(has?esc(f(v)):'No trades')+'"><b>'+name.slice(0,3)+'</b><strong>'+(has?esc(calMoney(v)):'—')+'</strong></div>'}).join('');
+ const firstYear=Math.min(+(S.s.firstYear||Y),...calendarTrades.map(t=>+t.trade_date.slice(0,4)),Y),lastYear=Math.max(Y,...calendarTrades.map(t=>+t.trade_date.slice(0,4)));
+ const yearCells=Array.from({length:Math.max(1,lastYear-firstYear+1)},(_,i)=>{const y=String(firstYear+i),has=Object.prototype.hasOwnProperty.call(yearPL,y),v=yearPL[y]||0;return '<div class="calendar-period '+calTone(v,has)+'" title="'+y+' · '+(has?esc(f(v)):'No trades')+'"><b>'+y+'</b><strong>'+(has?esc(calMoney(v)):'—')+'</strong></div>'}).join('');
+ const dashboardCalendars='<section class="dashboard-calendars"><div class="calendar-section-head"><div><span class="eyebrow">PERFORMANCE CALENDARS</span><h3>Profit &amp; loss overview</h3></div><span class="calendar-legend"><i class="calendar-profit"></i> Profit <i class="calendar-loss"></i> Loss <i class="calendar-none"></i> No trades</span></div><div class="dashboard-calendar-grid"><article class="calendar-panel daily-calendar"><div class="calendar-panel-head"><div><span>DAILY CALENDAR</span><b>'+esc(selectedMonth)+'</b></div><small>Net P/L per day</small></div><div class="calendar-weekdays">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-days">'+dailyCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>MONTHLY CALENDAR</span><b>'+Y+'</b></div><small>Net P/L per month</small></div><div class="calendar-period-grid">'+monthCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>YEARLY CALENDAR</span><b>'+firstYear+' – '+lastYear+'</b></div><small>Net P/L per year</small></div><div class="calendar-period-grid yearly-period-grid">'+yearCells+'</div></article></div><p class="calendar-note">Calendar colours use realized net trade P/L after recorded fees and funding. The selected strategy filter applies to all three calendars.</p></section>';
  const topHours=activeHours.slice().sort((x,y)=>y.p-x.p).slice(0,3),hourMax=Math.max(1,...topHours.map(x=>Math.abs(x.p)));
  const dashboardInsights='<div class="pro-dash-insights"><div class="pro-insight-top"><span class="eyebrow">PERIOD INSIGHTS</span><span>'+s.n+' TRADES</span></div><div class="pro-insight-grid"><div class="pro-insight-donut">'+donutChart([{label:'Wins',value:s.w,color:'#21c995'},{label:'Losses',value:s.l,color:'#ef6570'},{label:'Breakeven',value:s.be,color:'#e8ad36'}],'RESULTS')+'</div><div class="pro-insight-stats"><div><span>Capital growth</span><strong class="'+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</strong><small>'+(capitalReturn==null?'Opening balance unavailable':(capitalReturn>=0?'+':'')+capitalReturn.toFixed(2)+'% of opening capital')+'</small></div><div><span>Best trading hour</span><strong>'+(topHours.length?String(topHours[0].h).padStart(2,'0')+':00 – '+String((topHours[0].h+1)%24).padStart(2,'0')+':00':'—')+'</strong><small>'+(topHours.length?cl(topHours[0].p)+' · '+topHours[0].n+' trades':'Trade time unavailable')+'</small></div></div></div><div class="pro-insight-hours">'+(topHours.length?topHours.map(x=>'<div><span>'+String(x.h).padStart(2,'0')+':00</span><i><b class="'+(x.p>=0?'gain':'loss')+'" style="width:'+Math.max(3,Math.abs(x.p)/hourMax*100)+'%"></b></i><strong class="'+(x.p>=0?'positive':'negative')+'">'+cl(x.p)+'</strong></div>').join(''):'<small>No trade-time data for this period.</small>')+'</div></div>';
  return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top"><div class="pro-dash-title"><span class="eyebrow">TRADING PERFORMANCE / QUANTITATIVE REVIEW</span><h2>Dashboard overview</h2><p>Review your trading edge, account performance and risk at a glance.</p></div><div class="analytics-filters"><span class="panel-chip">'+esc(selectedMonth)+'</span><select id="aStrategy"><option value="all">All strategies</option>'+S.s.strategies.map(x=>'<option value="'+esc(x)+'" '+(analyticsStrategy===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>'+dashboardInsights+'</div>'+
@@ -782,7 +824,7 @@ function analyticsView(){
  '<article class="pro-dash-kpi"><span>Profit factor</span><strong>'+s.pf.toFixed(2)+'</strong><small>Gross wins ÷ gross losses</small></article>'+
  '<article class="pro-dash-kpi"><span>Maximum drawdown</span><strong class="negative">'+f(maxDD)+'</strong><small>Peak-to-trough net P/L</small></article>'+
  '<article class="pro-dash-kpi"><span>Trading fees</span><strong>'+f(fees)+'</strong><small>Recorded fees deducted</small></article></div>'+
- '<div class="pro-dash-main"><article class="pro-dash-panel pro-dash-equity"><div class="pro-panel-head"><div><span class="eyebrow">CUMULATIVE PERFORMANCE</span><h3>Net trading P/L</h3><p>Running total of realized trade results after recorded fees and funding.</p></div><span class="pro-live-label"><i></i> ACCOUNT ANALYTICS</span></div><div class="pro-equity-value '+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</div>'+(curve.length?lines(a.map((t,i)=>i+1),curve):'<div class="chart-empty">Your performance curve will appear after you record closed trades.</div>')+'<div class="pro-chart-footer"><span>'+a.length+' trades analysed</span><span>Win rate '+pc(s.wr)+'</span><span>Expectancy '+cl(expectancy)+' / trade</span></div></article>'+
+ dashboardCalendars+'<div class="pro-dash-main"><article class="pro-dash-panel pro-dash-equity"><div class="pro-panel-head"><div><span class="eyebrow">CUMULATIVE PERFORMANCE</span><h3>Net trading P/L</h3><p>Running total of realized trade results after recorded fees and funding.</p></div><span class="pro-live-label"><i></i> ACCOUNT ANALYTICS</span></div><div class="pro-equity-value '+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</div>'+(curve.length?lines(a.map((t,i)=>i+1),curve):'<div class="chart-empty">Your performance curve will appear after you record closed trades.</div>')+'<div class="pro-chart-footer"><span>'+a.length+' trades analysed</span><span>Win rate '+pc(s.wr)+'</span><span>Expectancy '+cl(expectancy)+' / trade</span></div></article>'+
  '<article class="pro-dash-panel pro-dash-risk"><div class="pro-panel-head"><div><span class="eyebrow">QUANTITATIVE RISK METRICS</span><h3>Risk &amp; execution</h3></div></div><div class="pro-risk-list">'+
  '<div><span>Average win / loss</span><b>'+f(s.aw)+' / '+f(s.al)+'</b></div>'+
  '<div><span>Expectancy per trade</span><b class="'+(expectancy>=0?'positive':'negative')+'">'+cl(expectancy)+'</b></div>'+
