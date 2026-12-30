@@ -1032,6 +1032,41 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 #view .dashboard-date-controls select{flex:0 0 auto!important;width:clamp(88px,10vw,112px);min-width:0!important;height:34px;padding:5px 25px 5px 9px;font-size:11px;border-radius:9px}
 @media(max-width:760px){#view .pro-dash-top{grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:8px}#view .dashboard-date-controls{width:auto!important;flex-direction:column;align-items:stretch;gap:5px}#view .dashboard-date-controls select{width:86px;height:30px;padding:4px 20px 4px 7px;font-size:10px}}
 @media(max-width:360px){#view .pro-dash-title h2{font-size:18px}#view .dashboard-date-controls select{width:78px}}
+
+/* Runtime performance profile: prioritize stable frame pacing on desktop and phones */
+#app *{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+#app .app-header,#app .kpi,#app .box,#app .card,#app .panel,#app .login,
+#app .quant-metric,#app .analytics-panel,#app .pro-dash-panel,#app .daily-pro-panel,
+#app .strategy-page,#app .strategy-summary article,#app .strategy-workspace>*,
+#app .strategy-leaderboard,#app .live-shell,#app .dashboard-calendars,#app .calendar-panel{
+ box-shadow:0 2px 9px rgba(20,35,60,.055)!important;
+}
+#app .tabs::before{
+ transition:transform 180ms cubic-bezier(.2,.75,.25,1),width 180ms ease,height 180ms ease!important;
+}
+#app .tabs button,#app button,#app input,#app select,#app textarea,
+#app .kpi,#app .card,#app .panel,#app .pro-dash-kpi,#app .pro-dash-panel{
+ transition-duration:140ms!important;
+}
+#app .panel{animation:glassIn 140ms ease-out both!important}
+#app .modal{transition:opacity 140ms ease!important}
+#app .dashboard-detail-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#app .pro-dashboard [data-dashboard-expand]:hover{filter:none!important;transform:translateY(-1px)}
+@media(max-width:760px){
+ #app .app-header,#app .kpi,#app .box,#app .card,#app .panel,#app .login,
+ #app .quant-metric,#app .analytics-panel,#app .pro-dash-panel,#app .daily-pro-panel,
+ #app .strategy-page,#app .strategy-summary article,#app .strategy-workspace>*,
+ #app .strategy-leaderboard,#app .live-shell,#app .dashboard-calendars,#app .calendar-panel{
+  box-shadow:0 1px 5px rgba(20,35,60,.045)!important;
+ }
+ #app .card:hover,#app .kpi:hover,#app .pro-dashboard [data-dashboard-expand]:hover{transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #app *,#app *::before,#app *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
