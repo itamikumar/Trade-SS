@@ -5,112 +5,824 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gold Trading Journal</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#0B0F17">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--text:#14181f;--muted:#6b7380;--line:#e2e5ea;--accent:#2563eb;--win:#12935a;--loss:#d6403a;--be:#8a6d1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1217;--card:#181c23;--text:#e8ebf0;--muted:#8d96a5;--line:#2a303a;--accent:#4f8cff;--win:#3ac98a;--loss:#ff6b64;--be:#d9b44a}}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{
+  --bg:#F4F6F9;
+  --card:#FFFFFF;
+  --surface-alt:#F8FAFC;
+  --text:#0F172A;
+  --muted:#475569;
+  --line:#E2E8F0;
+  --line-strong:#CBD5E1;
+  --accent:#B45309;
+  --accent-hover:#92400E;
+  --accent-fg:#FFFFFF;
+  --accent-text:#92400E;
+  --accent-soft:rgba(180,83,9,.09);
+  --win:#047857;
+  --win-bg:#ECFDF5;
+  --loss:#B91C1C;
+  --loss-bg:#FEF2F2;
+  --be:#92400E;
+  --be-bg:#FFFBEB;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+  --shadow-md:0 6px 18px rgba(15,23,42,.08);
+  --shadow-lg:0 20px 50px rgba(15,23,42,.18);
+  --header-bg:rgba(255,255,255,.88);
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --font-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B0F17;
+    --card:#111827;
+    --surface-alt:#161F30;
+    --text:#F1F5F9;
+    --muted:#94A3B8;
+    --line:#243045;
+    --line-strong:#334155;
+    --accent:#D4AF37;
+    --accent-hover:#E6C65C;
+    --accent-fg:#0B0F17;
+    --accent-text:#E6C65C;
+    --accent-soft:rgba(212,175,55,.14);
+    --win:#34D399;
+    --win-bg:#064E3B;
+    --loss:#F87171;
+    --loss-bg:#450A0A;
+    --be:#FBBF24;
+    --be-bg:#451A03;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.35);
+    --shadow-md:0 10px 24px rgba(0,0,0,.45);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.65);
+    --header-bg:rgba(17,24,39,.88);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B0F17;
+  --card:#111827;
+  --surface-alt:#161F30;
+  --text:#F1F5F9;
+  --muted:#94A3B8;
+  --line:#243045;
+  --line-strong:#334155;
+  --accent:#D4AF37;
+  --accent-hover:#E6C65C;
+  --accent-fg:#0B0F17;
+  --accent-text:#E6C65C;
+  --accent-soft:rgba(212,175,55,.14);
+  --win:#34D399;
+  --win-bg:#064E3B;
+  --loss:#F87171;
+  --loss-bg:#450A0A;
+  --be:#FBBF24;
+  --be-bg:#451A03;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.35);
+  --shadow-md:0 10px 24px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.65);
+  --header-bg:rgba(17,24,39,.88);
+  color-scheme:dark;
+}
+
+html{
+  scroll-padding-top:env(safe-area-inset-top,0px);
+  -webkit-text-size-adjust:100%;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:14px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:14px/1.5 var(--font-sans);
+  overflow-x:clip;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
 [hidden]{display:none!important}
-h1{font-size:20px;margin:4px 0}
-h2{font-size:15px;margin:18px 0 8px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-input,select,textarea,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
-button{cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-button.danger{color:var(--loss)}
-button:disabled{opacity:.6}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:6px 0}
-.tabs button{white-space:nowrap;border-radius:99px}
-.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.bar{display:flex;gap:8px;margin:6px 0 10px;flex-wrap:wrap;align-items:center}
-.bar input[type=search]{flex:1;min-width:140px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
-.kpi span{display:block;font-size:12px;color:var(--muted)}
-.kpi b{font-size:18px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:700px){.two{grid-template-columns:1fr}}
-.ch{width:100%;height:auto;display:block}
-.scroll{overflow-x:auto}
-.tbl{border-collapse:collapse;font-size:13px;width:100%;min-width:600px}
-.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-.tbl th:first-child,.tbl td:first-child{text-align:left}
-.tbl th{color:var(--muted);font-weight:600}
-.tbl tr.tot td{font-weight:700}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);background:var(--card);cursor:pointer;flex:1}
-.drop.over{border-color:var(--accent);color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
-.card img,.card .ph{width:100%;height:140px;object-fit:cover;display:block;background:var(--line)}
-.card .in{padding:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.sym{font-weight:700}
-.Win{color:var(--win)}.Loss{color:var(--loss)}.BE{color:var(--be)}
+
+/* ---------- container ---------- */
+.wrap{
+  max-width:1280px;
+  margin:0 auto;
+  padding:0 16px;
+}
+#app.wrap{padding-bottom:24px}
+
+/* ---------- typography ---------- */
+h1{
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:-.015em;
+  margin:0;
+  line-height:1.25;
+}
+h2{
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:-.005em;
+  margin:20px 0 10px;
+}
 .muted{color:var(--muted);font-size:12px}
-.empty{text-align:center;color:var(--muted);padding:30px 0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- brand header ---------- */
+.top-shell{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:40;
+  background:var(--header-bg);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  margin:0 -16px 14px;
+  padding:12px 16px 0;
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding-bottom:10px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.brand-mark{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:var(--accent-soft);
+  border:1px solid var(--accent);
+  color:var(--accent-text);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.brand-text{min-width:0}
+.brand-sub{
+  display:block;
+  font-size:11px;
+  font-weight:500;
+  color:var(--muted);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.top-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+}
+
+/* ---------- controls ---------- */
+input,select,textarea,button{
+  font:inherit;
+  color:var(--text);
+  background:var(--card);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  padding:8px 12px;
+  min-height:38px;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease,transform .1s ease;
+}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+textarea{
+  resize:vertical;
+  min-height:68px;
+  line-height:1.45;
+}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.78}
+button{
+  cursor:pointer;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  white-space:nowrap;
+}
+button:hover:not(:disabled){
+  background:var(--surface-alt);
+  border-color:var(--muted);
+}
+button:active:not(:disabled){transform:translateY(.5px)}
+button.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--accent-fg);
+}
+button.primary:hover:not(:disabled){
+  background:var(--accent-hover);
+  border-color:var(--accent-hover);
+}
+button.danger{
+  color:var(--loss);
+  border-color:var(--line);
+  background:transparent;
+}
+button.danger:hover:not(:disabled){
+  background:var(--loss-bg);
+  border-color:var(--loss);
+}
+button.icon-btn{
+  width:38px;
+  padding:0;
+  color:var(--muted);
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+/* ---------- tabs ---------- */
+.tabs{
+  display:flex;
+  gap:4px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:2px 0 0;
+  margin:0;
+  -webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  background:transparent;
+  border:none;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  padding:10px 14px;
+  min-height:42px;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:600;
+  position:relative;
+}
+.tabs button:hover{
+  background:var(--surface-alt);
+  color:var(--text);
+  border-color:transparent;
+}
+.tabs button.on{
+  color:var(--accent-text);
+  border-bottom-color:var(--accent);
+  background:transparent;
+}
+
+/* ---------- filter bar ---------- */
+.bar{
+  display:flex;
+  gap:10px;
+  margin:0 0 14px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+#per{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:8px 12px;
+  box-shadow:var(--shadow-sm);
+  margin-bottom:14px;
+}
+#per label{
+  margin:0;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+}
+#per input,#per select{
+  min-height:36px;
+  padding:5px 10px;
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+}
+.bar input[type=search]{
+  flex:1;
+  min-width:180px;
+}
+
+/* ---------- KPI grid ---------- */
+.kpis{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+  gap:10px;
+}
+.kpi{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:14px 16px;
+  box-shadow:var(--shadow-sm);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  transition:border-color .15s ease,transform .15s ease;
+}
+.kpi:hover{border-color:var(--line-strong)}
+.kpi span{
+  display:block;
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--muted);
+  line-height:1.3;
+}
+.kpi b{
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+  line-height:1.2;
+}
+.kpi b span{
+  display:inline;
+  font-size:inherit;
+  font-weight:inherit;
+  text-transform:none;
+  letter-spacing:inherit;
+}
+
+/* ---------- section boxes & grid ---------- */
+.box{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  padding:16px;
+  margin-top:14px;
+  box-shadow:var(--shadow-sm);
+}
+.box > b{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:-.005em;
+  color:var(--text);
+  margin-bottom:12px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--line);
+}
+.two{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+
+/* ---------- charts ---------- */
+.ch{
+  width:100%;
+  height:auto;
+  display:block;
+  overflow:visible;
+}
+.ch text{
+  font-family:var(--font-sans);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- institutional sticky tables ---------- */
+.scroll{
+  overflow:auto;
+  max-height:72vh;
+  -webkit-overflow-scrolling:touch;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--card);
+}
+.box .scroll{margin:0}
+.tbl{
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:13px;
+  width:100%;
+  min-width:640px;
+  font-variant-numeric:tabular-nums;
+}
+.tbl th,.tbl td{
+  padding:10px 12px;
+  border-bottom:1px solid var(--line);
+  text-align:right;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+.tbl thead th{
+  position:sticky;
+  top:0;
+  z-index:3;
+  background:var(--surface-alt);
+  color:var(--muted);
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  border-bottom:1px solid var(--line-strong);
+}
+.tbl th:first-child,.tbl td:first-child{
+  position:sticky;
+  left:0;
+  text-align:left;
+  font-weight:600;
+  border-right:1px solid var(--line);
+}
+.tbl thead th:first-child{
+  z-index:5;
+  background:var(--surface-alt);
+}
+.tbl tbody td:first-child{
+  z-index:2;
+  background:var(--card);
+}
+.tbl tbody tr:nth-child(even) td{background:var(--surface-alt)}
+.tbl tbody tr:nth-child(even) td:first-child{background:var(--surface-alt)}
+.tbl tbody tr:hover td,
+.tbl tbody tr:hover td:first-child{
+  background:var(--accent-soft);
+}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tr.tot td{
+  font-weight:700;
+  background:var(--surface-alt);
+  border-top:2px solid var(--line-strong);
+  border-bottom:2px solid var(--line-strong);
+  color:var(--text);
+}
+.tbl tr.tot td:first-child{background:var(--surface-alt)}
+.tbl td button.danger{
+  min-height:32px;
+  padding:4px 10px;
+  font-size:12px;
+}
+
+/* ---------- semantic colors ---------- */
+.Win{color:var(--win)}
+.Loss{color:var(--loss)}
+.BE{color:var(--be)}
+
+/* ---------- dropzone & trade cards ---------- */
+.drop{
+  border:2px dashed var(--line-strong);
+  border-radius:var(--radius-md);
+  padding:20px 16px;
+  text-align:center;
+  color:var(--muted);
+  background:var(--card);
+  cursor:pointer;
+  flex:1;
+  min-width:220px;
+  font-weight:500;
+  transition:border-color .15s ease,background-color .15s ease,color .15s ease;
+}
+.drop:hover,.drop.over{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  color:var(--accent-text);
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  gap:14px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius-md);
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:var(--shadow-sm);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.card:hover{
+  transform:translateY(-2px);
+  border-color:var(--accent);
+  box-shadow:var(--shadow-md);
+}
+.card img,.card .ph{
+  width:100%;
+  aspect-ratio:16/10;
+  height:auto;
+  object-fit:cover;
+  display:block;
+  background:var(--surface-alt);
+  border-bottom:1px solid var(--line);
+}
+.card .ph{
+  background-image:linear-gradient(135deg,var(--surface-alt) 25%,var(--line) 25%,var(--line) 50%,var(--surface-alt) 50%,var(--surface-alt) 75%,var(--line) 75%,var(--line) 100%);
+  background-size:20px 20px;
+  opacity:.45;
+}
+.card .in{
+  padding:12px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.sym{
+  font-weight:700;
+  font-size:14px;
+  color:var(--text);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.card .row:first-child .Win,
+.card .row:first-child .Loss,
+.card .row:first-child .BE{
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  padding:2px 8px;
+  border-radius:99px;
+  flex-shrink:0;
+}
+.card .row:first-child .Win{background:var(--win-bg);color:var(--win)}
+.card .row:first-child .Loss{background:var(--loss-bg);color:var(--loss)}
+.card .row:first-child .BE{background:var(--be-bg);color:var(--be)}
+.card .muted{
+  font-variant-numeric:tabular-nums;
+  font-size:12px;
+}
+.empty{
+  grid-column:1/-1;
+  text-align:center;
+  color:var(--muted);
+  padding:44px 16px;
+  background:var(--card);
+  border:1px dashed var(--line-strong);
+  border-radius:var(--radius-md);
+}
+
+/* ---------- forms ---------- */
+label{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--muted);
+  margin:10px 0 5px;
+}
+.panel input,.panel select,.panel textarea,
+.form input,.form select,.form textarea{
+  width:100%;
+}
+.form{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(175px,1fr));
+  gap:12px;
+  align-items:end;
+}
+.form label{margin:0 0 5px}
+.three{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.f2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+@media(max-width:600px){
+  .three{grid-template-columns:1fr 1fr}
+}
+
+/* ---------- modal ---------- */
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(11,15,23,.72);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  display:none;
+  align-items:flex-start;
+  justify-content:center;
+  overflow:auto;
+  padding:20px 14px calc(24px + env(safe-area-inset-bottom,0px));
+}
 .modal.open{display:flex}
-.panel{background:var(--card);border-radius:14px;max-width:600px;width:100%;padding:14px}
-.panel img{width:100%;border-radius:8px;display:block;margin-bottom:10px}
-label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
-.panel input,.panel select,.panel textarea,.form input,.form select,.form textarea{width:100%}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:520px){.three{grid-template-columns:1fr 1fr}}
-.calc{margin-top:10px;padding:8px;border-radius:8px;background:var(--bg);font-size:13px}
-.actions{display:flex;gap:8px;margin-top:14px;justify-content:space-between}
-.login{max-width:360px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.login input{width:100%;margin-bottom:10px}.login button{width:100%}
-.err{color:var(--loss);font-size:13px;min-height:18px;margin:6px 0 0}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;display:none}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  max-width:660px;
+  width:100%;
+  padding:20px;
+  box-shadow:var(--shadow-lg);
+  margin:auto 0;
+}
+.panel img{
+  width:100%;
+  max-height:360px;
+  object-fit:contain;
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  display:block;
+  margin-bottom:12px;
+}
+.calc{
+  margin-top:14px;
+  padding:12px 14px;
+  border-radius:var(--radius-sm);
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.5;
+}
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* ---------- login screen ---------- */
+.login-shell{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 0;
+}
+.login{
+  max-width:400px;
+  width:100%;
+  margin:0 auto;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:32px 28px;
+  box-shadow:var(--shadow-lg);
+}
+.login-head{
+  text-align:center;
+  margin-bottom:24px;
+}
+.login-head .brand-mark{
+  width:46px;
+  height:46px;
+  margin:0 auto 14px;
+  border-radius:12px;
+}
+.login-head h1{
+  font-size:21px;
+  margin-bottom:4px;
+}
+.login-head p{
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+}
+.login input{
+  width:100%;
+  margin-bottom:12px;
+  min-height:44px;
+}
+.login button{
+  width:100%;
+  min-height:44px;
+  margin-top:6px;
+  font-size:14px;
+}
+.login label{margin:0 0 5px}
+.err{
+  color:var(--loss);
+  font-size:13px;
+  font-weight:500;
+  min-height:18px;
+  margin:8px 0 0;
+}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  z-index:200;
+  background:var(--text);
+  color:var(--bg);
+  padding:10px 18px;
+  border-radius:99px;
+  font-size:13px;
+  font-weight:600;
+  box-shadow:var(--shadow-md);
+  display:none;
+  max-width:calc(100vw - 32px);
+  text-align:center;
+}
+
+/* ---------- mobile polish ---------- */
+@media(max-width:640px){
+  .wrap{padding:0 12px}
+  .top-shell{margin:0 -12px 12px;padding:10px 12px 0}
+  input,select,textarea,button{min-height:44px}
+  button.icon-btn{width:44px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi{padding:12px}
+  .kpi b{font-size:17px}
+  .box{padding:12px}
+  .panel{padding:16px}
+  .login{padding:26px 20px}
+}
 </style>
 </head>
 <body>
 
 <div id="login" class="wrap" hidden>
-  <div class="login">
-    <h1>Gold Trading Journal</h1>
-    <input id="email" type="email" placeholder="Email" autocomplete="username">
-    <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
-    <button class="primary" id="loginBtn">Log in</button>
-    <p class="err" id="loginErr"></p>
+  <div class="login-shell">
+    <div class="login">
+      <div class="login-head">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+        </div>
+        <h1>Gold Trading Journal</h1>
+        <p>XAUUSD Execution &amp; Performance Terminal</p>
+      </div>
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="you@domain.com" autocomplete="username">
+      <label for="pass">Password</label>
+      <input id="pass" type="password" placeholder="Enter your password" autocomplete="current-password">
+      <button class="primary" id="loginBtn">Log in</button>
+      <p class="err" id="loginErr"></p>
+    </div>
   </div>
 </div>
 
 <div id="app" class="wrap" hidden>
-  <div class="top"><h1>Gold Trading Journal</h1><button id="logout">Log out</button></div>
-  <nav class="tabs" id="tabs"></nav>
+  <header class="top-shell">
+    <div class="top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Gold Trading Journal</h1>
+          <span class="brand-sub">XAUUSD Performance</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        </button>
+        <button id="logout">Log out</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Journal sections"></nav>
+  </header>
+
   <div class="bar" id="per">
-    <label style="margin:0">Year</label><input type="number" id="pY" style="width:90px">
-    <label style="margin:0">Month</label><select id="pM"></select>
+    <label for="pY">Year</label><input type="number" id="pY" style="width:94px">
+    <label for="pM">Month</label><select id="pM"></select>
   </div>
-  <div id="view"></div>
+  <main id="view"></main>
 </div>
 
-<div class="modal" id="modal">
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Trade details">
   <div class="panel">
     <img id="mImg" alt="Trade screenshot" hidden>
-    <label>Screenshot (optional)</label><input type="file" id="mFile" accept="image/*">
+    <label for="mFile">Screenshot (optional)</label><input type="file" id="mFile" accept="image/*">
     <div class="three">
-      <div><label>Date</label><input id="mDate" type="date"></div>
-      <div><label>Strategy</label><select id="mStrat"></select></div>
-      <div><label>Direction</label><select id="mDir"><option>Buy</option><option>Sell</option></select></div>
-      <div><label>Lots</label><input id="mLots" type="number" step="any"></div>
-      <div><label>Entry price</label><input id="mEntry" type="number" step="any"></div>
-      <div><label>Stop loss</label><input id="mSL" type="number" step="any"></div>
-      <div><label>Take profit</label><input id="mTP" type="number" step="any"></div>
-      <div><label>Exit price</label><input id="mExit" type="number" step="any"></div>
-      <div><label>Gross P/L</label><input id="mGross" type="number" step="any"></div>
-      <div><label>Fees / swap (cost)</label><input id="mFees" type="number" step="any" value="0"></div>
+      <div><label for="mDate">Date</label><input id="mDate" type="date"></div>
+      <div><label for="mStrat">Strategy</label><select id="mStrat"></select></div>
+      <div><label for="mDir">Direction</label><select id="mDir"><option>Buy</option><option>Sell</option></select></div>
+      <div><label for="mLots">Lots</label><input id="mLots" type="number" step="any"></div>
+      <div><label for="mEntry">Entry price</label><input id="mEntry" type="number" step="any"></div>
+      <div><label for="mSL">Stop loss</label><input id="mSL" type="number" step="any"></div>
+      <div><label for="mTP">Take profit</label><input id="mTP" type="number" step="any"></div>
+      <div><label for="mExit">Exit price</label><input id="mExit" type="number" step="any"></div>
+      <div><label for="mGross">Gross P/L</label><input id="mGross" type="number" step="any"></div>
+      <div><label for="mFees">Fees / swap (cost)</label><input id="mFees" type="number" step="any" value="0"></div>
     </div>
-    <label>Notes</label><textarea id="mNotes" rows="3"></textarea>
+    <label for="mNotes">Notes</label><textarea id="mNotes" rows="3"></textarea>
     <div class="calc" id="mCalc"></div>
     <p class="err" id="mErr"></p>
     <div class="actions">
@@ -119,7 +831,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
     </div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -140,6 +852,17 @@ const DEF={account:'My Gold Account',instrument:'XAUUSD (Gold)',currency:'USD',i
  plan:{primary:'Trend pullback at key levels',secondary:'Breakout of Asian range',htf:'Daily / H4 trend direction',etf:'M15 / M5',sessions:'London open & New York overlap',indicators:'EMA 50/200, previous day high/low, round numbers, order blocks',entry:'1) HTF trend agrees  2) Price reacts at key level  3) Candle confirmation on entry TF',exit:'SL beyond structure. Move to break-even at 1R. Partial profit at 1.5R, rest at TP.',riskPct:1,dailyLossPct:3,weeklyLossPct:6,maxTrades:3,minRR:2,slDist:5,dailyTgt:1,monthlyTgt:5,yearlyTgt:60}};
 let user=null,S={t:[],c:[],n:[],s:DEF},urls={},tab='Dashboard',Y=+today().slice(0,4),M=+today().slice(5,7),queue=[],cur=null,q='',fo='';
 
+/* ---------- theme toggle (purely visual) ---------- */
+(function(){
+  const btn=document.getElementById('themeBtn');
+  if(!btn)return;
+  btn.addEventListener('click',()=>{
+    const r=document.documentElement;
+    const isDark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+    r.setAttribute('data-theme',isDark?'light':'dark');
+  });
+})();
+
 /* ---------- calculations ---------- */
 const net=t=>t.gross!=null?t.gross-(t.fees||0):(t.pnl||0);
 const risk=t=>t.lots&&t.entry!=null&&t.stop_loss!=null?Math.abs(t.entry-t.stop_loss)*t.lots*S.s.contract:null;
@@ -156,20 +879,50 @@ const mr=(y,m)=>[`${y}-${pad(m)}-01`,m===12?`${y+1}-01-01`:`${y}-${pad(m+1)}-01`
 const months=()=>MN.map((_,i)=>per(...mr(Y,i+1)));
 
 /* ---------- charts (inline SVG) ---------- */
-function bars(l,v){const W=600,H=200,P=24,n=v.length,mx=Math.max(0,...v),mn=Math.min(0,...v),r=(mx-mn)||1,y=x=>P+(mx-x)/r*(H-2*P),bw=(W-2*P)/n;
- let s=`<svg viewBox="0 0 ${W} ${H}" class="ch"><line x1="${P}" x2="${W-P}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
- v.forEach((x,i)=>{s+=`<rect x="${P+i*bw+bw*.15}" y="${Math.min(y(x),y(0))}" width="${bw*.7}" height="${Math.max(Math.abs(y(x)-y(0)),1)}" fill="${x>=0?'var(--win)':'var(--loss)'}"><title>${l[i]}: ${f(x)}</title></rect><text x="${P+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="${n>14?7:10}" fill="var(--muted)">${l[i]}</text>`});
- return s+`<text x="2" y="12" font-size="10" fill="var(--muted)">${f(mx)}</text><text x="2" y="${H-18}" font-size="10" fill="var(--muted)">${f(mn)}</text></svg>`}
-function lines(l,v){const W=600,H=200,P=28,mx=Math.max(...v),mn=Math.min(...v),r=(mx-mn)||1,x=i=>P+i*(W-2*P)/Math.max(1,v.length-1),y=t=>P+(mx-t)/r*(H-2*P);
- let s=`<svg viewBox="0 0 ${W} ${H}" class="ch"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${v.map((t,i)=>x(i)+','+y(t)).join(' ')}"/>`;
- v.forEach((t,i)=>{s+=`<circle cx="${x(i)}" cy="${y(t)}" r="3" fill="var(--accent)"><title>${l[i]}: ${f(t)}</title></circle><text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${l[i]}</text>`});
- return s+`<text x="2" y="12" font-size="10" fill="var(--muted)">${f(mx)}</text><text x="2" y="${H-18}" font-size="10" fill="var(--muted)">${f(mn)}</text></svg>`}
+function bars(l,v){
+  const W=620,H=220,PL=52,PR=14,PT=18,PB=28,n=Math.max(1,v.length);
+  const mx=Math.max(0,...v),mn=Math.min(0,...v),r=(mx-mn)||1;
+  const y=x=>PT+(mx-x)/r*(H-PT-PB),bw=(W-PL-PR)/n;
+  let g='';
+  for(let i=0;i<=4;i++){
+    const val=mn+(r*i/4),gy=y(val);
+    g+=`<line x1="${PL}" x2="${W-PR}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="1"/>`;
+    g+=`<text x="${PL-6}" y="${(gy+3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)">${f(val)}</text>`;
+  }
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" preserveAspectRatio="xMidYMid meet">${g}<line x1="${PL}" x2="${W-PR}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--line-strong)" stroke-width="1.2"/>`;
+  v.forEach((x,i)=>{
+    const h=Math.max(Math.abs(y(x)-y(0)),1.5),by=Math.min(y(x),y(0)),bx=PL+i*bw+bw*.16,w=Math.max(2,bw*.68);
+    s+=`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${x>=0?'var(--win)':'var(--loss)'}" opacity=".9"><title>${esc(l[i])}: ${f(x)}</title></rect>`;
+    s+=`<text x="${(PL+i*bw+bw/2).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="${n>14?7.5:10}" fill="var(--muted)">${esc(l[i])}</text>`;
+  });
+  return s+`</svg>`;
+}
+function lines(l,v){
+  const W=620,H=220,PL=56,PR=16,PT=18,PB=28;
+  const mx=Math.max(...v),mn=Math.min(...v),r=(mx-mn)||1;
+  const x=i=>PL+i*(W-PL-PR)/Math.max(1,v.length-1),y=t=>PT+(mx-t)/r*(H-PT-PB);
+  const gid='lg'+Math.random().toString(36).slice(2,8);
+  let g='';
+  for(let i=0;i<=4;i++){
+    const val=mn+(r*i/4),gy=y(val);
+    g+=`<line x1="${PL}" x2="${W-PR}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="1"/>`;
+    g+=`<text x="${PL-6}" y="${(gy+3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)">${f(val)}</text>`;
+  }
+  const pts=v.map((t,i)=>`${x(i).toFixed(1)},${y(t).toFixed(1)}`).join(' ');
+  const area=`${x(0).toFixed(1)},${(H-PB).toFixed(1)} ${pts} ${x(v.length-1).toFixed(1)},${(H-PB).toFixed(1)}`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".26"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${g}<polygon points="${area}" fill="url(#${gid})"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>`;
+  v.forEach((t,i)=>{
+    s+=`<circle cx="${x(i).toFixed(1)}" cy="${y(t).toFixed(1)}" r="3.2" fill="var(--card)" stroke="var(--accent)" stroke-width="2"><title>${esc(l[i])}: ${f(t)}</title></circle>`;
+    s+=`<text x="${x(i).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(l[i])}</text>`;
+  });
+  return s+`</svg>`;
+}
 const kpi=(a,b)=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`;
 
 /* ---------- table helpers ---------- */
 const PH=['Opening','Deposits','Withdrawals','Net P/L','Closing','Return %','Trades','Wins','Losses','BE','Win rate','Profit factor','Avg R','Best','Worst'];
 const prow=(lab,r,cls='')=>`<tr class="${cls}"><td>${lab}</td><td>${f(r.open)}</td><td>${f(r.dep)}</td><td>${f(r.wd)}</td><td>${cl(r.net)}</td><td>${f(r.close)}</td><td>${pc(r.ret)}</td><td>${r.n}</td><td>${r.w}</td><td>${r.l}</td><td>${r.be}</td><td>${pc(r.wr)}</td><td>${r.pf?r.pf.toFixed(2):'-'}</td><td>${r.avgR.toFixed(2)}</td><td>${f(r.best)}</td><td>${f(r.worst)}</td></tr>`;
-const tbl=(h,rows)=>`<div class="scroll"><table class="tbl"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows}</table></div>`;
+const tbl=(h,rows)=>`<div class="scroll"><table class="tbl"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 
 /* ---------- views ---------- */
 const V={
@@ -184,7 +937,7 @@ Dashboard(){
  <div class="box"><b>Closing balance by month ${Y}</b>${lines(MN.map(m=>m.slice(0,3)),ms.map(x=>x.close))}</div></div>`},
 Trades(){return `<div class="bar"><div class="drop" id="drop">Tap to add screenshots, or paste or drop them here</div><button class="primary" onclick="openModal(null,null)">+ Add trade</button></div><input type="file" id="file" accept="image/*" multiple hidden>
  <div class="bar"><input type="search" id="q" placeholder="Search strategy, notes..." value="${esc(q)}" oninput="q=this.value;$('grid').innerHTML=grid()"><select onchange="fo=this.value;$('grid').innerHTML=grid()"><option value="">All results</option>${['Win','Loss','BE'].map(o=>`<option ${fo===o?'selected':''}>${o}</option>`).join('')}</select></div>
- <div class="muted" style="margin-bottom:8px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div><div class="grid" id="grid">${grid()}</div>`},
+ <div class="muted num" style="margin-bottom:10px">${S.t.length} trades, net ${f(sum(S.t.map(net)))}</div><div class="grid" id="grid">${grid()}</div>`},
 'Cash Flow'(){const dep=sum(S.c.filter(x=>x.type==='Deposit').map(x=>+x.amount)),wd=sum(S.c.filter(x=>x.type!=='Deposit').map(x=>+x.amount));
  return `<div class="kpis">${kpi('Total deposits',f(dep))}${kpi('Withdrawals',f(wd))}${kpi('Net flow',f(dep-wd))}</div>
  <div class="box form"><div><label>Date</label><input id="cD" type="date" value="${today()}"></div><div><label>Type</label><select id="cT"><option>Deposit</option><option>Withdrawal</option></select></div><div><label>Amount</label><input id="cA" type="number" step="any"></div><div><label>Note / method</label><input id="cN"></div><button class="primary" onclick="addC()">Add</button></div>
@@ -206,14 +959,14 @@ Plan(){const P=S.s.plan,b=bal('9999'),rk=b*P.riskPct/100,ms=months()[M-1],yr=per
  const nm=(k,l)=>`<div><label>${l}</label><input type="number" step="any" data-p="${k}" value="${P[k]}" onchange="setP(this)"></div>`;
  return `<div class="box"><b>Strategy</b><div class="form">${[['primary','Primary strategy'],['secondary','Secondary strategy'],['htf','Higher-timeframe bias'],['etf','Entry timeframe'],['sessions','Sessions traded'],['indicators','Indicators / key levels'],['entry','Entry rules'],['exit','Exit & trade management']].map(a=>tx(...a)).join('')}</div></div>
  <div class="box"><b>Risk rules and targets</b><div class="form">${[['riskPct','Risk per trade (% of balance)'],['dailyLossPct','Max daily loss (%)'],['weeklyLossPct','Max weekly loss (%)'],['maxTrades','Max trades per day'],['minRR','Minimum RR (1 : X)'],['slDist','Stop-loss distance ($)'],['dailyTgt','Daily target (%)'],['monthlyTgt','Monthly target (%)'],['yearlyTgt','Yearly target (%)']].map(a=>nm(...a)).join('')}</div></div>
- <div class="kpis" style="margin-top:10px">${kpi('Current balance',f(b))}${kpi('Risk per trade ($)',f(rk))}${kpi('Max daily loss ($)',f(b*P.dailyLossPct/100))}${kpi('Max weekly loss ($)',f(b*P.weeklyLossPct/100))}${kpi('Target reward / trade ($)',f(rk*P.minRR))}${kpi('Break-even win rate',pc(P.minRR>0?1/(1+P.minRR):0))}
+ <div class="kpis" style="margin-top:14px">${kpi('Current balance',f(b))}${kpi('Risk per trade ($)',f(rk))}${kpi('Max daily loss ($)',f(b*P.dailyLossPct/100))}${kpi('Max weekly loss ($)',f(b*P.weeklyLossPct/100))}${kpi('Target reward / trade ($)',f(rk*P.minRR))}${kpi('Break-even win rate',pc(P.minRR>0?1/(1+P.minRR):0))}
  ${kpi('Suggested lot size',P.slDist>0?(Math.floor(rk/(P.slDist*S.s.contract)*100)/100).toFixed(2):'0')}${kpi('Take-profit distance ($)',f(P.slDist*P.minRR))}${kpi('Daily target ($)',f(b*P.dailyTgt/100))}${kpi('Monthly target ($)',f(mt))}${kpi('Net P/L '+MN[M-1],cl(ms.net))}${kpi('Monthly target progress',pc(mt>0?ms.net/mt:0))}${kpi('Yearly target ($)',f(yt))}${kpi('Net P/L year',cl(yr.net))}</div>`},
 Notes(){return `<div class="box form"><div><label>Date</label><input id="nD" type="date" value="${today()}"></div><div><label>Category</label><select id="nC">${['Lesson','Mistake','Idea','Market view','Monthly review','Rule change'].map(x=>`<option>${x}</option>`).join('')}</select></div><div style="grid-column:1/-1"><label>Note</label><textarea id="nT" rows="3"></textarea></div><button class="primary" onclick="addN()">Add note</button></div>
  <div class="box">${tbl(['Date','Category','Note',''],S.n.map(x=>`<tr><td>${x.note_date}</td><td>${esc(x.category)}</td><td style="text-align:left;white-space:normal">${esc(x.note)}</td><td><button class="danger" onclick="delRow('notes','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan=4>No notes yet.</td></tr>')}</div>`},
 Setup(){const s=S.s,i=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" data-s="${k}" value="${esc(s[k])}" onchange="setS(this)"></div>`;
  return `<div class="box form">${i('account','Account / broker name')}${i('instrument','Instrument')}${i('currency','Account currency')}${i('initcap','Initial capital','number')}${i('start','Tracking start date','date')}${i('firstYear','First year on Yearly tab','number')}${i('contract','Contract size (oz per 1.00 lot)','number')}
  <div style="grid-column:1/-1"><label>Strategy list (one per line, feeds the Strategy dropdown)</label><textarea rows="6" data-s="strategies" onchange="setS(this)">${esc(s.strategies.join('\n'))}</textarea></div></div>
- <p class="muted">Net P/L = Gross P/L minus fees. Risk = |entry - stop loss| x lots x contract size. Return % = Net P/L / (opening balance + deposits). Planned RR = |take profit - entry| / |entry - stop loss|.</p>`}
+ <p class="muted" style="margin-top:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px">Net P/L = Gross P/L minus fees. Risk = |entry - stop loss| x lots x contract size. Return % = Net P/L / (opening balance + deposits). Planned RR = |take profit - entry| / |entry - stop loss|.</p>`}
 };
 function grid(){const k=q.toLowerCase(),a=S.t.filter(t=>(!fo||out(t)===fo)&&(!k||[t.strategy,t.notes,t.symbol].join(' ').toLowerCase().includes(k)));
  return a.length?a.map(t=>{const r=R(t);return `<div class="card" data-id="${t.id}">${urls[t.image_path]?`<img loading="lazy" src="${esc(urls[t.image_path])}" alt="">`:'<div class="ph"></div>'}<div class="in"><div class="row"><span class="sym">${esc(t.strategy||'No strategy')}</span><span class="${out(t)}">${out(t)}</span></div><div class="row muted"><span>${esc(t.trade_date)} ${esc(t.side||'')} ${t.lots||''}</span><span>${cl(net(t))}${r!=null?' | '+r.toFixed(2)+'R':''}</span></div></div></div>`}).join(''):'<div class="empty">No trades yet. Add your first one above.</div>'}
