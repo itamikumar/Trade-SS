@@ -29,6 +29,8 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(15, 18, 23));
         webView.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
