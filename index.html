@@ -576,8 +576,8 @@ const pc=n=>(n*100).toFixed(1)+'%', pad=n=>String(n).padStart(2,'0');
 const cl=n=>`<span class="${n>0?'Win':n<0?'Loss':''}">${f(n)}</span>`;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const TABS=['Dashboard','Trades','Transactions','Live Chart','Cash Flow','Daily','Monthly','Yearly','Strategies','Plan','Notes','Setup'];
-const PER=['Dashboard','Daily','Monthly','Strategies','Plan'];
+const TABS=['Dashboard','Trades','Transactions','Live Chart','Cash Flow','Daily','Monthly','Yearly','Strategies','Notes','Setup'];
+const PER=['Dashboard','Daily','Monthly','Strategies'];
 const DEF={account:'My Delta Account',instrument:'XAUTUSD',currency:'INR',initcap:5000,start:'2026-01-01',firstYear:2026,contract:0.001,
  strategies:['Breakout','Trend Pullback','Support / Resistance','News Trading','Scalping'],
  plan:{primary:'Trend pullback at key levels',secondary:'Breakout of Asian range',htf:'Daily / H4 trend direction',etf:'M15 / M5',sessions:'London open & New York overlap',indicators:'EMA 50/200, previous day high/low, round numbers, order blocks',entry:'1) HTF trend agrees  2) Price reacts at key level  3) Candle confirmation on entry TF',exit:'SL beyond structure. Move to break-even at 1R. Partial profit at 1.5R, rest at TP.',riskPct:1,dailyLossPct:3,weeklyLossPct:6,maxTrades:3,minRR:2,slDist:5,dailyTgt:1,monthlyTgt:5,yearlyTgt:60}};
