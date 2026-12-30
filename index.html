@@ -719,7 +719,7 @@ Notes(){const e=en||{};return `<div class="box form"><div><label>Date</label><in
  <p class="muted">XAUTUSD: 1 lot = 0.001 XAUT; price tick = $0.01. Gross P/L (INR) = price move (USD) × lots × 0.001 × ₹85. Risk uses the same formula with the entry-to-stop distance. Estimated margin = entry price × lots × 0.001 × ₹85 ÷ 100. Maker and taker fees are both 0.01% of each execution's USD position notional (entry and exit), converted to INR at ₹85/USD and deducted from trade P&amp;L. Funding is entered separately in INR: positive means received, negative means paid. Entry, exit, stop-loss and take-profit prices are entered in USD.</p>`}
 };
 function importedNumber(v){const n=Number(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0}
-function importedTime(v){if(!v)return NaN;let s=String(v).replace(/ IST Asia\/Kolkata$/,'').trim().replace(' ','T').replace(/(\.\d{3})\d+/,'$1');return Date.parse(s)}
+function importedTime(v){if(!v)return NaN;let s=String(v).replace(/ IST Asia\/Kolkata$/,'').trim().replace(' ','T'),extra=0;const m=s.match(/\.(\d+)(?=[+-]\d{2}:\d{2}$)/);if(m){const digits=m[1],ms=Number((digits+'000').slice(0,3));extra=Number('0.'+digits)*1000-ms;s=s.replace('.'+digits,'.'+String(ms).padStart(3,'0'))}return Date.parse(s)+extra}
 function makeImportedTrades(){
  const fills=S.x.filter(x=>x.source==='fill_history').map(x=>({raw:x.row_data||{},row:x.row_number})).filter(x=>String(x.raw.Contract||'').toUpperCase()==='XAUTUSD'&&String(x.raw.Status||'').toLowerCase()==='cleared'&&importedNumber(x.raw['Filled Qty'])>0).sort((a,b)=>importedTime(a.raw.Time)-importedTime(b.raw.Time));
  const assets=S.x.filter(x=>x.source==='asset_history').map(x=>x.row_data||{});
