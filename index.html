@@ -510,6 +510,54 @@ button:active:not(:disabled),.tabs button:active:not(:disabled){
 .strategy-leaderboard{padding:15px 0 0;overflow:hidden}.strategy-table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px 13px}.strategy-table-head h3{font-size:16px}.strategy-table-head p{font-size:9px;color:#899bad;margin:0}.strategy-sort-label{font-size:8px;letter-spacing:.1em;font-weight:850;color:#9fb2c7;border:1px solid #34465a;border-radius:6px;padding:7px 8px;white-space:nowrap}.strategy-table-scroll{width:100%;overflow-x:auto}.strategy-leaderboard table{width:100%;border-collapse:collapse;min-width:760px}.strategy-leaderboard th{text-align:left;padding:11px 12px;background:#111b28;border-top:1px solid #2a394b;border-bottom:1px solid #2a394b;font-size:8px;letter-spacing:.1em;color:#8fa1b5;font-weight:850;white-space:nowrap}.strategy-leaderboard td{padding:13px 12px;border-bottom:1px solid rgba(135,157,182,.12);font-size:10px;color:#c8d3df;white-space:nowrap;font-variant-numeric:tabular-nums}.strategy-leaderboard tbody tr:hover{background:rgba(65,100,140,.12)}.strategy-leaderboard tbody tr:last-child td{border-bottom:0}.strategy-id{display:flex;align-items:center;gap:9px;min-width:145px}.strategy-id>span{width:27px;height:27px;display:grid;place-items:center;border-radius:7px;background:#223247;color:#a9bbcf;font-size:9px;font-weight:850}.strategy-id b{display:block;font-size:11px;color:#edf3fa}.strategy-id small{display:block;font-size:8px;color:#8798ab;margin-top:3px}.strategy-winrate{display:flex;align-items:center;gap:8px}.strategy-winrate b{min-width:34px;color:#eaf1f8}.strategy-winrate i{display:block;width:38px;height:4px;background:#713b48;border-radius:5px;overflow:hidden}.strategy-winrate em{display:block;height:100%;background:#25c99a;border-radius:5px}.strategy-factor{display:inline-block;padding:4px 7px;border-radius:5px;background:#243346;color:#e2c477;font-weight:800}.strategy-profit-cell{min-width:105px}.strategy-profit-cell>b{font-size:11px;font-weight:850}.strategy-profit-track{height:3px;background:#2a394a;border-radius:4px;margin-top:6px;overflow:hidden}.strategy-profit-track i{display:block;height:100%;border-radius:4px}.strategy-profit-track i.gain{background:linear-gradient(90deg,#138b73,#29d2a1)}.strategy-profit-track i.loss{background:linear-gradient(90deg,#a43c50,#ef6d7a)}.strategy-leaderboard .positive{color:#28ce9e!important}.strategy-leaderboard .negative{color:#f0717b!important}.strategy-empty{text-align:center!important;padding:30px!important;color:#91a1b4!important;white-space:normal!important}.strategy-leaderboard footer{padding:10px 15px;border-top:1px solid rgba(135,157,182,.13);font-size:8px;line-height:1.5;color:#8192a6}
 @media(max-width:850px){.strategy-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.strategy-workspace{grid-template-columns:1fr}.strategy-top-metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:13px}}
 @media(max-width:560px){.strategy-page{gap:10px}.strategy-page-head{align-items:flex-start}.strategy-page-head h2{font-size:21px}.strategy-period{min-width:95px;padding:8px}.strategy-summary article{padding:11px}.strategy-summary article>strong{font-size:19px}.strategy-table-head{align-items:flex-start;flex-direction:column}}
+
+/* Global motion refinement: slower, consistent easing and fewer competing animations */
+:root{--motion-ease:cubic-bezier(.22,.72,.18,1);--motion-fast:220ms;--motion-normal:420ms;--motion-slow:900ms}
+html{scroll-behavior:smooth}
+body{transition:background-color 500ms var(--motion-ease),color 500ms var(--motion-ease)}
+/* Tab changes: one composed animation instead of stacking parent and child slides */
+#view.view-slide-forward,#view.view-slide-backward{animation:workspaceSlideIn 760ms var(--motion-ease) both;will-change:opacity,transform}
+#view.view-slide-forward>* ,#view.view-slide-backward>*{animation:none!important}
+#view.view-enter{animation:workspaceSoftIn 520ms var(--motion-ease) both;will-change:opacity,transform}
+#view.view-enter>.analytics-shell>*{animation:panelSoftIn 560ms var(--motion-ease) both}
+#view.view-enter>.analytics-shell>*:nth-child(2){animation-delay:35ms}
+#view.view-enter>.analytics-shell>*:nth-child(3){animation-delay:70ms}
+#view.view-enter>.analytics-shell>*:nth-child(4){animation-delay:105ms}
+#view.view-enter>.analytics-shell>*:nth-child(5){animation-delay:140ms}
+@keyframes workspaceSlideIn{from{opacity:.82;transform:translate3d(22px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes workspaceSoftIn{from{opacity:.78;transform:translate3d(0,7px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes panelSoftIn{from{opacity:0;transform:translate3d(0,11px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+/* Consistent, eased interaction feedback */
+button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.drop,.theme-switch,.pro-dash-panel,.pro-dash-kpi,.pro-strategy-table tbody tr,.tbl tbody tr,.trade-date-filters,.panel,.login{
+ transition-property:color,background-color,border-color,box-shadow,transform,opacity,filter;
+ transition-duration:var(--motion-normal);
+ transition-timing-function:var(--motion-ease);
+}
+button:hover:not(:disabled){transform:translate3d(0,-1px,0)}
+button:active:not(:disabled){transform:scale(.975)}
+.card,.kpi,.quant-metric,.analytics-panel,.box,.pro-dash-panel{transform:translateZ(0);backface-visibility:hidden}
+@media(hover:hover) and (pointer:fine){
+ .card:hover,.kpi:hover,.quant-metric:hover,.analytics-panel:hover,.pro-dash-panel:hover{transform:translate3d(0,-2px,0)}
+ .tbl tbody tr:hover,.pro-strategy-table tbody tr:hover{transition:background-color 260ms var(--motion-ease)}
+}
+.tabs::before{transition:transform 920ms cubic-bezier(.18,.78,.16,1),width 920ms cubic-bezier(.18,.78,.16,1),height 920ms cubic-bezier(.18,.78,.16,1)}
+.tabs button{transition:color 420ms var(--motion-ease),background-color 420ms var(--motion-ease),border-color 420ms var(--motion-ease),transform 420ms var(--motion-ease)}
+/* Modal and image viewer entrances/exits */
+.modal{transition:opacity 360ms var(--motion-ease),backdrop-filter 360ms var(--motion-ease)}
+.modal.open .panel{animation:modalFloatIn 460ms var(--motion-ease) both}
+@keyframes modalFloatIn{from{opacity:0;transform:translate3d(0,16px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.toast{transition:opacity 280ms var(--motion-ease),transform 360ms var(--motion-ease)}
+/* Inputs and controls get a subtle, non-jumpy focus state */
+input,select,textarea{transition:border-color 300ms var(--motion-ease),box-shadow 300ms var(--motion-ease),background-color 300ms var(--motion-ease)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
+/* Smooth scrolling for long tables and horizontally scrolling sections */
+.scroll,.pro-strategy-table-wrap,.tabs{scroll-behavior:smooth;overscroll-behavior-inline:contain}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ #view.view-slide-forward,#view.view-slide-backward,#view.view-enter,
+ #view.view-enter>.analytics-shell>* ,.modal.open .panel{animation:none!important}
+ *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
 </style>
 </head>
 <body>
