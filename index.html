@@ -2040,7 +2040,23 @@ function syncThemeButtons(){const mode=document.documentElement.getAttribute('da
 async function showFor(session){user=session?session.user:null;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
 sb.auth.getSession().then(({data})=>showFor(data.session));
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')showFor(null)});
-$('loginBtn').onclick=async()=>{$('loginErr').textContent='';$('loginBtn').disabled=true;const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});$('loginBtn').disabled=false;if(error){$('loginErr').textContent=error.message;return}showFor(data.session)};
+$('loginBtn').onclick=async()=>{
+ $('loginErr').textContent='';
+ const btn=$('loginBtn');
+ btn.disabled=true;
+ btn.textContent='Signing in…';
+ try{
+  const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+  if(error)throw error;
+  if(!data||!data.session)throw new Error('Login was not completed. Check your email confirmation and try again.');
+  await showFor(data.session);
+ }catch(error){
+  $('loginErr').textContent='Login failed: '+(error&&error.message?error.message:'Connection problem. Please try again.');
+ }finally{
+  btn.disabled=false;
+  btn.textContent='Log in';
+ }
+};
 $('signupBtn').onclick=async()=>{
  $('loginErr').textContent='';
  const email=$('email').value.trim(),password=$('pass').value;
