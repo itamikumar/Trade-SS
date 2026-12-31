@@ -1371,7 +1371,8 @@ async function loadDeltaConnectionStatus(){
  try{
   const{data,error}=await sb.functions.invoke('delta-account',{body:{action:'status'}});
   if(error)throw error;
-  if(data?.connected){badge.textContent='Connected';badge.style.color='var(--win)';disconnect.hidden=false;status.textContent='Your Delta account is connected securely. Automatic history syncing will be enabled after the history importer is completed.'}
+  if(data?.error){badge.textContent='Backend error';badge.style.color='var(--loss)';disconnect.hidden=true;status.textContent='Supabase: '+String(data.error)}
+  else if(data?.connected){badge.textContent='Connected';badge.style.color='var(--win)';disconnect.hidden=false;status.textContent='Your Delta account is connected securely. Automatic history syncing will be enabled after the history importer is completed.'}
   else{badge.textContent='Not connected';badge.style.color='var(--muted)';disconnect.hidden=true;status.textContent='Enter your Delta Read Data API credentials to connect this account.'}
  }catch(e){let detail=e?.message||'Unknown status error';try{const response=e?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();if(payload?.error)detail=String(payload.error);else if(payload?.message)detail=String(payload.message)}}catch(_){}badge.textContent='Status unavailable';status.textContent='Could not check connection: '+detail}
 }
