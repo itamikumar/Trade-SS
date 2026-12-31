@@ -2071,6 +2071,30 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .daily-calendar .calendar-day small{font-size:5px!important}
 }
 
+
+/* Keep Strategy Profitability compact and horizontal on phones */
+@media(max-width:760px){
+ .pro-strategy-heading{flex-direction:row;align-items:center;gap:8px}
+ .pro-strategy-heading>div:first-child{min-width:0}
+ .pro-strategy-heading h3{font-size:15px}
+ .pro-strategy-heading p{font-size:9px}
+ .pro-strategy-count{flex:0 0 auto;padding:6px;font-size:8px}
+ .pro-strategy-highlight{grid-template-columns:1.5fr 1fr 1fr .7fr}
+ .pro-strategy-highlight>div{padding:8px 6px;border-bottom:0!important;border-right:1px solid rgba(150,175,205,.16)!important}
+ .pro-strategy-highlight>div:last-child{border-right:0!important}
+ .pro-strategy-highlight span{font-size:6px;letter-spacing:.04em}
+ .pro-strategy-highlight strong{font-size:10px}
+}
+@media(max-width:380px){
+ .pro-strategy-panel{padding:10px}
+ .pro-strategy-heading{gap:5px}
+ .pro-strategy-heading h3{font-size:14px}
+ .pro-strategy-count{font-size:7px;padding:5px}
+ .pro-strategy-highlight>div{padding:7px 4px}
+ .pro-strategy-highlight span{font-size:5.5px}
+ .pro-strategy-highlight strong{font-size:9px}
+}
+
 </style>
 </head>
 <body>
