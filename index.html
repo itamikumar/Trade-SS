@@ -2755,24 +2755,22 @@ async function load(){
   }
   S.c=b.data||[];S.n=c.data||[];
   const sd=d.data?.data||{};applyCachedSettings(sd);
-  S.x=readLocalExchangeRows();mergeImportedCashflows();buildTradeState(a.data||[]);
-  writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
-  urls={};render();
 
-  // Exchange history sync is deliberately kept off the critical dashboard path.
-  (async()=>{
-   try{
-    const localRows=readLocalExchangeRows();
-    if(localRows.length)await syncExchangeRowsToCloud(localRows);
-    const cloudRows=await fetchCloudExchangeRows();
-    S.x=cloudRows;writeLocalExchangeRows(cloudRows);
-    mergeImportedCashflows();buildTradeState(a.data||[]);
-    writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
-    render(true);
-   }catch(exchangeError){
-    console.warn('Background exchange history sync failed',exchangeError);
-   }
-  })();
+  // Load the account's cloud CSV history before the first dashboard render.
+  // Previously this ran only after render(); a dashboard render exception could
+  // prevent imported trades, cash activity, and all dependent charts from loading.
+  S.x=readLocalExchangeRows();
+  try{
+   if(S.x.length)await syncExchangeRowsToCloud(S.x);
+   const cloudRows=await fetchCloudExchangeRows();
+   S.x=cloudRows;writeLocalExchangeRows(cloudRows);
+  }catch(exchangeError){
+   console.warn('Cloud exchange history could not be refreshed; using locally saved rows.',exchangeError);
+  }
+  mergeImportedCashflows();buildTradeState(a.data||[]);
+  writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
+  urls={};
+  try{render()}catch(renderError){console.error('Dashboard render failed',renderError);toast('Your data loaded, but the dashboard could not display it. Please refresh.');}
 
   // Signed screenshot URLs are also loaded after the dashboard is already visible.
   const paths=S.t.map(t=>t.image_path).filter(Boolean);
