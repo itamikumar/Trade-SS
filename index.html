@@ -569,6 +569,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
 @media(max-width:520px){.app-header{gap:7px}.app-header .brand-mark{width:31px;height:31px}.app-header .brand-lockup h1{font-size:14px}.app-header .brand-lockup small{font-size:7px}.app-header .theme-switch button{padding:6px 7px;font-size:10px}.app-header .header-tabs button{font-size:10px;padding:7px 9px}}
 
 
+/* Compact period insights in the reclaimed dashboard-heading space. */
+#view .pro-dash-insights{width:100%;max-width:560px;justify-self:end;padding:7px 9px;border-radius:10px}
+#view .pro-insight-top{margin-bottom:3px}
+#view .pro-insight-grid{grid-template-columns:minmax(118px,.8fr) minmax(0,1fr);gap:7px}
+#view .pro-insight-donut .pro-donut{min-height:66px;gap:5px}
+#view .pro-insight-donut .pro-donut svg{width:64px!important;max-width:45%!important}
+#view .pro-insight-stats{gap:5px}
+#view .pro-insight-stats strong{font-size:12px}
+#view .pro-insight-hours{margin-top:4px;padding-top:4px;gap:5px}
+#view .pro-insight-hours>div{gap:2px 4px}
+#view .pro-insight-hours span,#view .pro-insight-hours strong{font-size:8px}
+@media(max-width:760px){
+ #view .pro-dash-insights{max-width:none;justify-self:stretch;padding:7px 9px}
+ #view .pro-insight-grid{grid-template-columns:minmax(112px,.8fr) minmax(0,1fr)}
+ #view .pro-insight-donut .pro-donut{min-height:62px}
+ #view .pro-insight-donut .pro-donut svg{width:60px!important}
+}
+
 /* Dashboard header insights: uses the unused space beside date and strategy filters */
 .pro-dash-top{grid-template-columns:minmax(220px,1fr) auto minmax(330px,1.12fr)}
 .pro-dash-insights{min-width:0;padding:10px 12px;border:1px solid #2b3b50;border-radius:12px;background:linear-gradient(145deg,#172538,#111c2b)}
@@ -2080,27 +2098,32 @@ function openTradeDetails(id){
 }
  function animateDonutCharts(root){
   if(!root)return;
-  const circles=[...root.querySelectorAll('.pro-donut svg .chart-donut-segment')];
+  const circles=[...root.querySelectorAll('.pro-donut svg circle.chart-donut-segment')];
   if(!circles.length)return;
+  const shares=circles.map(circle=>Math.max(0,Math.min(100,Number(circle.getAttribute('data-share'))||0)));
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-   circles.forEach(circle=>{const share=Math.max(0,Math.min(100,Number(circle.dataset.share)||0));circle.setAttribute('stroke-dasharray',share+' '+(100-share))});
+   circles.forEach((circle,i)=>{const share=shares[i],value=share+' '+(100-share);circle.style.strokeDasharray=value;circle.setAttribute('stroke-dasharray',value);});
    return;
   }
-  const start=performance.now(),duration=1650,stagger=85;
-  circles.forEach((circle,index)=>{
-   const share=Math.max(0,Math.min(100,Number(circle.dataset.share)||0));
-   circle.setAttribute('stroke-dasharray','0 100');
-   const begin=start+index*stagger;
+  // Reset after each render, then draw only after the browser paints the empty arcs.
+  circles.forEach(circle=>{circle.style.animation='none';circle.style.strokeDasharray='0 100';circle.setAttribute('stroke-dasharray','0 100');});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const started=performance.now(),duration=1700,stagger=110;
    const draw=now=>{
-    const progress=Math.max(0,Math.min(1,(now-begin)/duration));
-    const eased=1-Math.pow(1-progress,3);
-    const visible=share*eased;
-    circle.setAttribute('stroke-dasharray',visible.toFixed(3)+' '+(100-visible).toFixed(3));
-    if(progress<1)requestAnimationFrame(draw);
+    let active=false;
+    circles.forEach((circle,index)=>{
+     const share=shares[index],progress=Math.max(0,Math.min(1,(now-started-index*stagger)/duration));
+     const visible=share*(1-Math.pow(1-progress,3)),value=visible.toFixed(3)+' '+(100-visible).toFixed(3);
+     circle.style.strokeDasharray=value;
+     circle.setAttribute('stroke-dasharray',value);
+     if(progress<1)active=true;
+    });
+    if(active)requestAnimationFrame(draw);
+    else circles.forEach((circle,index)=>{const share=shares[index],value=share+' '+(100-share);circle.style.strokeDasharray=value;circle.setAttribute('stroke-dasharray',value);});
    };
    requestAnimationFrame(draw);
-  });
- }
+  }));
+}
 function render(skipMotion=false){
  $('tabs').innerHTML=TABS.map(t=>{const short={Dashboard:'Dash',Trades:'Trades',Transactions:'Txns','Live Chart':'Chart','Cash Flow':'Cash',Daily:'Daily',Monthly:'Month',Yearly:'Year',Strategies:'Strategy',Notes:'Notes'}[t]||t;return `<button class="${t===tab?'on':''}" data-tab="${t}" aria-label="${t}" title="${t}">${short}</button>`}).join('');
  const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
