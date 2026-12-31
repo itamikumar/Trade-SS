@@ -1230,6 +1230,57 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
  #app .dashboard-detail-overlay,#app .dashboard-detail-window{animation:none!important}
 }
 
+
+/* Smooth, polished entrance motion for all interactive pop-ups and detail dialogs. */
+@keyframes popupBackdropArrive{
+ from{opacity:0}
+ to{opacity:1}
+}
+@keyframes popupPanelArrive{
+ 0%{opacity:0;transform:translate3d(0,22px,0) scale(.965);filter:blur(2px)}
+ 65%{opacity:1;transform:translate3d(0,-2px,0) scale(1.004);filter:blur(0)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+@keyframes popupSheetArrive{
+ 0%{opacity:.65;transform:translate3d(0,42px,0)}
+ 72%{opacity:1;transform:translate3d(0,-3px,0)}
+ 100%{opacity:1;transform:translate3d(0,0,0)}
+}
+#app .modal.open{
+ animation:popupBackdropArrive .24s cubic-bezier(.22,.75,.25,1) both!important;
+}
+#app .modal.open>.panel{
+ transform-origin:50% 60%;
+ animation:popupPanelArrive .46s cubic-bezier(.2,.8,.2,1) both!important;
+ will-change:transform,opacity;
+}
+#app .dashboard-detail-overlay{
+ animation:popupBackdropArrive .28s cubic-bezier(.22,.75,.25,1) both!important;
+}
+#app .dashboard-detail-window{
+ transform-origin:50% 60%;
+ animation:popupPanelArrive .48s cubic-bezier(.2,.8,.2,1) both!important;
+ will-change:transform,opacity;
+}
+@media(max-width:600px){
+ #app .modal.open{align-items:flex-end!important;padding:10px 9px calc(10px + env(safe-area-inset-bottom,0px))!important}
+ #app .modal.open>.panel{
+  transform-origin:50% 100%;
+  animation:popupSheetArrive .48s cubic-bezier(.18,.78,.22,1) both!important;
+ }
+ #app .dashboard-detail-overlay{align-items:flex-end!important}
+ #app .dashboard-detail-window{
+  transform-origin:50% 100%;
+  animation:popupSheetArrive .5s cubic-bezier(.18,.78,.22,1) both!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #app .modal.open,#app .modal.open>.panel,
+ #app .dashboard-detail-overlay,#app .dashboard-detail-window{
+  animation:none!important;filter:none!important;will-change:auto!important;
+ }
+}
+
 </style>
 </head>
 <body>
