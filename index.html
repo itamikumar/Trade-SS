@@ -1960,6 +1960,26 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
   }
 }
 
+
+/* Ensure the full month name (including December) is always visible. */
+#view .dashboard-date-controls #dashboardMonth{
+  width:94px!important;max-width:94px!important;min-width:94px!important;
+  padding-right:18px!important;padding-left:6px!important;
+  font-size:9px!important;
+}
+#view .dashboard-date-controls #dashboardYear{
+  width:66px!important;max-width:66px!important;min-width:66px!important;
+}
+@media(max-width:360px){
+  #view .dashboard-date-controls #dashboardMonth{
+    width:88px!important;max-width:88px!important;min-width:88px!important;
+    font-size:8px!important;
+  }
+  #view .dashboard-date-controls #dashboardYear{
+    width:60px!important;max-width:60px!important;min-width:60px!important;
+  }
+}
+
 </style>
 </head>
 <body>
