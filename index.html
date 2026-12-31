@@ -1651,7 +1651,7 @@ function openDashboardCalendarDetail(target){
  const title=document.createElement('div');title.className='calendar-trade-title';title.innerHTML='<span class="eyebrow">TRADE HISTORY</span><h3>'+esc(periodTitle)+'</h3><p>'+trades.length+' '+(trades.length===1?'trade':'trades')+' recorded</p>';
  const close=document.createElement('button');close.className='dashboard-detail-close';close.type='button';close.setAttribute('aria-label','Close details');close.textContent='×';head.append(title,close);
  const summary=document.createElement('div');summary.className='calendar-trade-summary';
- summary.innerHTML='<div><span>NET P/L</span><strong class="'+(total>=0?'positive':'negative')+'">'+esc(cl(total))+'</strong></div><div><span>WINNING TRADES</span><strong>'+wins+'</strong></div><div><span>LOSING TRADES</span><strong>'+losses+'</strong></div>';
+ summary.innerHTML='<div><span>NET P/L</span><strong class="'+(total>=0?'positive':'negative')+'">'+f(total)+'</strong></div><div><span>WINNING TRADES</span><strong>'+wins+'</strong></div><div><span>LOSING TRADES</span><strong>'+losses+'</strong></div>';
  const list=document.createElement('div');list.className='calendar-trade-list';
  if(!trades.length){list.innerHTML='<div class="calendar-trade-empty"><span>NO TRADES RECORDED</span><strong>No trades in this period</strong><p>Trades added in the Trade section will appear here automatically when their trade date matches this calendar period.</p></div>'}
  else list.innerHTML=trades.map(t=>{
@@ -1661,7 +1661,7 @@ function openDashboardCalendarDetail(target){
   const meta=[date,t.strategy||'No strategy',direction].filter(Boolean).join(' · ');
   const entry=Number(t.entry),exit=Number(t.exit),qty=Number(t.qty??t.quantity);
   const details=[Number.isFinite(entry)&&entry>0?'Entry '+f(entry):'',Number.isFinite(exit)&&exit>0?'Exit '+f(exit):'',Number.isFinite(qty)&&qty>0?'Qty '+qty:''].filter(Boolean).join('  ·  ');
-  return '<article class="calendar-trade-row"><div class="calendar-trade-main"><div><strong>'+esc(label)+'</strong><small>'+esc(meta)+'</small>'+(details?'<small>'+esc(details)+'</small>':'')+'</div><b class="'+(pnl>=0?'positive':'negative')+'">'+esc(cl(pnl))+'</b></div></article>';
+  return '<article class="calendar-trade-row"><div class="calendar-trade-main"><div><strong>'+esc(label)+'</strong><small>'+esc(meta)+'</small>'+(details?'<small>'+esc(details)+'</small>':'')+'</div><b class="'+(pnl>=0?'positive':'negative')+'">'+f(pnl)+'</b></div></article>';
  }).join('');
  win.append(head,summary,list);overlay.appendChild(win);document.body.appendChild(overlay);
  const dismiss=()=>{overlay.remove();document.removeEventListener('keydown',onKey)};close.onclick=dismiss;overlay.addEventListener('click',ev=>{if(ev.target===overlay)dismiss()});
