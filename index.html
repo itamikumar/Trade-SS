@@ -2139,6 +2139,19 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-strategy-name strong,#view .pro-strategy-wr strong,#view .pro-strategy-pf,#view .pro-strategy-net,#view .pro-strategy-profit-cell>b{font-size:6px!important}
 }
 
+
+/* Transactions: restore real table layout on mobile; keep wide CSV columns in a scrollable viewport. */
+.transactions-data .transactions-table-scroll{display:block;width:100%;max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.transactions-data .transactions-table{display:table!important;width:max-content!important;min-width:100%!important;max-width:none!important;border-collapse:collapse!important;table-layout:auto!important}
+.transactions-data .transactions-table thead{display:table-header-group!important}
+.transactions-data .transactions-table tbody{display:table-row-group!important}
+.transactions-data .transactions-table tr{display:table-row!important}
+.transactions-data .transactions-table th,.transactions-data .transactions-table td{display:table-cell!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;vertical-align:middle}
+@media(max-width:760px){
+ .transactions-data .transactions-table th,.transactions-data .transactions-table td{padding:8px 9px!important;font-size:11px!important}
+ .transactions-data .transactions-table th{font-size:9px!important;letter-spacing:.035em}
+ .transactions-data .transactions-table-scroll{margin-top:7px;margin-bottom:16px}
+}
 </style>
 </head>
 <body>
@@ -2552,8 +2565,8 @@ function makeImportedTrades(){
 }
 function importedExchangeView(){
  const fills=S.x.filter(x=>x.source==='fill_history').sort((a,b)=>a.row_number-b.row_number),assets=S.x.filter(x=>x.source==='asset_history').sort((a,b)=>a.row_number-b.row_number);
- const rawTable=(rows)=>{const objects=rows.map(x=>x.row_data||{}),keys=[...new Set(objects.flatMap(o=>Object.keys(o)))];if(!keys.length)return '<div class="empty">No imported rows.</div>';const head=keys.map(k=>'<th>'+esc(k)+'</th>').join('');const body=objects.map(o=>'<tr>'+keys.map(k=>'<td>'+esc(o[k]===undefined||o[k]===null?'':String(o[k]))+'</td>').join('')+'</tr>').join('');return '<div style="overflow-x:auto">'+tbl(keys,body)+'</div>'};
- return '<section class="box" style="margin-top:18px"><h2 style="margin-top:0">Delta Exchange — original imported data</h2><p class="muted">Every available column and value is shown exactly as stored from the CSV. No estimated lot value, fee, funding, P&amp;L, conversion, or reconstructed trade values are applied to these records.</p><div class="row"><b>Fill History</b><span class="muted">'+fills.length+' rows</span></div>'+rawTable(fills)+'<div class="row"><b>Asset History</b><span class="muted">'+assets.length+' rows</span></div>'+rawTable(assets)+'</section>';
+ const rawTable=(rows)=>{const objects=rows.map(x=>x.row_data||{}),keys=[...new Set(objects.flatMap(o=>Object.keys(o)))];if(!keys.length)return '<div class="empty">No imported rows.</div>';const body=objects.map(o=>'<tr>'+keys.map(k=>'<td>'+esc(o[k]===undefined||o[k]===null?'':String(o[k]))+'</td>').join('')+'</tr>').join('');return '<div class="transactions-table-scroll"><table class="tbl transactions-table"><thead><tr>'+keys.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'};
+ return '<section class="box transactions-data" style="margin-top:18px"><h2 style="margin-top:0">Delta Exchange — original imported data</h2><p class="muted">Every available column and value is shown exactly as stored from the CSV. No estimated lot value, fee, funding, P&amp;L, conversion, or reconstructed trade values are applied to these records.</p><div class="row"><b>Fill History</b><span class="muted">'+fills.length+' rows</span></div>'+rawTable(fills)+'<div class="row"><b>Asset History</b><span class="muted">'+assets.length+' rows</span></div>'+rawTable(assets)+'</section>';
 }
 function tradeDateValue(t){const d=String(t.trade_date||t.trade_time||t.entry_time||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)?d:''}
 function filteredTrades(){const k=q.toLowerCase();return S.t.filter(t=>{const d=tradeDateValue(t),year=d.slice(0,4),month=String(Number(d.slice(5,7)));return(!fo||out(t)===fo)&&(!k||[t.strategy,t.notes,t.symbol,(S.s.tradeNames||{})[String(t.id)]].join(' ').toLowerCase().includes(k))&&(tradeYear==='all'||year===tradeYear)&&(tradeMonth==='all'||month===tradeMonth)}).sort((a,b)=>tradeDateValue(b).localeCompare(tradeDateValue(a))||String(b.trade_time||b.created_at||'').localeCompare(String(a.trade_time||a.created_at||'')))}
