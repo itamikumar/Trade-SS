@@ -1626,6 +1626,45 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dash-insights{width:148px!important;height:148px!important;min-width:148px!important;max-width:148px!important;justify-self:end;grid-column:1/-1}
  #view .pro-dash-insights .pro-donut svg{width:62px!important}
 }
+
+/* Move Period Insights up beside the period selectors and use that vacant header space. */
+#view .pro-dash-top{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 190px!important;
+ align-items:start!important;
+ column-gap:12px!important;
+ row-gap:0!important;
+}
+#view .dashboard-date-controls{grid-column:1;grid-row:1;justify-self:start;align-self:start}
+#view .pro-dash-insights{
+ grid-column:2;grid-row:1;
+ width:190px!important;height:190px!important;
+ min-width:190px!important;max-width:190px!important;
+ margin:0!important;justify-self:end;align-self:start;
+}
+@media(max-width:760px){
+ #view .pro-dash-top{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 148px!important;
+  align-items:start!important;column-gap:8px!important;
+ }
+ #view .dashboard-date-controls{
+  grid-column:1!important;grid-row:1!important;
+  width:100%!important;max-width:100%!important;
+  flex-direction:column!important;align-items:flex-start!important;
+ }
+ #view .dashboard-date-controls select{width:min(100%,112px)!important}
+ #view .pro-dash-insights{
+  grid-column:2!important;grid-row:1!important;
+  width:148px!important;height:148px!important;
+  min-width:148px!important;max-width:148px!important;
+  justify-self:end!important;align-self:start!important;
+ }
+}
+@media(max-width:360px){
+ #view .pro-dash-top{grid-template-columns:minmax(0,1fr) 132px!important}
+ #view .pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
+}
 </style>
 </head>
 <body>
