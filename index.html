@@ -2474,6 +2474,62 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dashboard .calendar-period{min-height:36px!important;height:36px!important}
  .pro-return-card small{display:none!important}
 }
+
+/* DASHBOARD REDESIGN — calendar-first hierarchy, compact strategy panel */
+#view .pro-dashboard{display:flex!important;flex-direction:column!important;gap:12px!important}
+#view .pro-dashboard .dashboard-calendars{order:2!important;width:100%!important;padding:14px!important;gap:12px!important}
+#view .pro-dashboard .dashboard-calendar-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:start!important}
+#view .pro-dashboard .daily-calendar{grid-column:1/-1!important;padding:14px!important}
+#view .pro-dashboard .calendar-section-head{margin-bottom:5px!important}
+#view .pro-dashboard .calendar-section-head h3{font-size:16px!important}
+#view .pro-dashboard .calendar-panel{padding:12px!important;border-radius:13px!important}
+#view .pro-dashboard .calendar-panel-head{margin-bottom:10px!important}
+#view .pro-dashboard .calendar-panel-head b{font-size:14px!important}
+#view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{gap:6px!important}
+#view .pro-dashboard .calendar-weekdays span{font-size:10px!important;padding:5px 0!important}
+#view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:clamp(68px,9vw,104px)!important;min-height:clamp(68px,9vw,104px)!important;padding:8px 4px!important;gap:5px!important;border-radius:9px!important}
+#view .pro-dashboard .calendar-day b{font-size:13px!important}
+#view .pro-dashboard .calendar-day-return{font-size:clamp(9px,1.1vw,12px)!important}
+#view .pro-dashboard .calendar-day small{font-size:9px!important}
+#view .pro-dashboard .calendar-period{height:auto!important;min-height:66px!important;padding:8px 5px!important;gap:4px!important}
+#view .pro-dashboard .calendar-period b{font-size:10px!important}
+#view .pro-dashboard .calendar-period-return{font-size:11px!important}
+#view .pro-dashboard .calendar-period small{font-size:8px!important}
+#view .pro-dashboard .pro-strategy-panel{order:8!important;padding:9px 11px!important;gap:7px!important}
+#view .pro-dashboard .pro-strategy-heading{margin:0 0 6px!important;align-items:center!important;flex-direction:row!important}
+#view .pro-dashboard .pro-strategy-heading h3{font-size:13px!important;margin:0!important}
+#view .pro-dashboard .pro-strategy-highlight{margin-bottom:6px!important}
+#view .pro-dashboard .pro-strategy-highlight>div{padding:6px 8px!important}
+#view .pro-dashboard .pro-strategy-highlight strong{font-size:12px!important}
+#view .pro-dashboard .pro-strategy-table th{padding:6px 8px!important;font-size:7px!important}
+#view .pro-dashboard .pro-strategy-table td{padding:7px 8px!important;font-size:9px!important}
+#view .pro-dashboard .pro-strategy-note{display:none!important}
+#view .pro-dashboard .calendar-note{display:none!important}
+@media(max-width:600px){
+ #view .pro-dashboard .dashboard-calendars{padding:9px!important}
+ #view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important}
+ #view .pro-dashboard .daily-calendar{grid-column:1/-1!important;padding:9px!important}
+ #view .pro-dashboard .calendar-panel{padding:8px!important}
+ #view .pro-dashboard .calendar-panel-head{gap:4px!important;margin-bottom:7px!important}
+ #view .pro-dashboard .calendar-panel-head b{font-size:12px!important}
+ #view .pro-dashboard .calendar-panel-head>small{font-size:8px!important}
+ #view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{gap:4px!important}
+ #view .pro-dashboard .calendar-weekdays span{font-size:9px!important}
+ #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:clamp(58px,17vw,76px)!important;min-height:clamp(58px,17vw,76px)!important;padding:6px 2px!important;gap:4px!important}
+ #view .pro-dashboard .calendar-day b{font-size:12px!important}
+ #view .pro-dashboard .calendar-day-return{font-size:clamp(8px,2.5vw,10px)!important}
+ #view .pro-dashboard .calendar-day small{display:block!important;font-size:8px!important}
+ #view .pro-dashboard .calendar-period{min-height:53px!important;padding:6px 3px!important}
+ #view .pro-dashboard .calendar-period b{font-size:9px!important}
+ #view .pro-dashboard .calendar-period-return{font-size:10px!important}
+ #view .pro-dashboard .calendar-period small{display:none!important}
+ #view .pro-dashboard .pro-strategy-panel{padding:8px!important}
+ #view .pro-dashboard .pro-strategy-highlight>div{padding:5px 6px!important}
+}
+@media(max-width:380px){
+ #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:56px!important;min-height:56px!important}
+ #view .pro-dashboard .calendar-day small{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -2691,7 +2747,7 @@ function analyticsView(){
  const monthCells=MN.map((name,i)=>{const k=dashboardCalYear+'-'+pad(i+1),has=Object.prototype.hasOwnProperty.call(monthPL,k),v=monthPL[k]||0,opening=bal(k),pct=has&&opening>0?v/opening*100:null,pctLabel=pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%';return '<div class="calendar-period '+calTone(v,has)+'" data-dashboard-expand tabindex="0" role="button" data-calendar-month="'+(i+1)+'" data-calendar-strategy="'+esc(analyticsStrategy)+'" data-dashboard-title="'+name+' '+dashboardCalYear+' monthly return '+pctLabel+'" title="'+name+' '+dashboardCalYear+' · '+(has?esc(pctLabel)+' return · '+esc(f(v))+' net P/L · Opening capital '+esc(f(opening)):'No trades')+'"><b>'+name.slice(0,3)+'</b>'+(has?'<strong class="calendar-period-return">'+esc(pctLabel)+'</strong><small>'+esc(calMoney(v))+'</small>':'<strong>—</strong>')+'</div>'}).join('');
  const firstYear=Math.min(+(S.s.firstYear||dashboardCalYear),...calendarTrades.map(x=>+x.date.slice(0,4)),dashboardCalYear),lastYear=Math.max(dashboardCalYear,...calendarTrades.map(x=>+x.date.slice(0,4)));
  const yearCells=Array.from({length:Math.max(1,lastYear-firstYear+1)},(_,i)=>{const y=String(firstYear+i),has=Object.prototype.hasOwnProperty.call(yearPL,y),v=yearPL[y]||0,opening=bal(y+'-01-01'),pct=has&&opening>0?v/opening*100:null,pctLabel=pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%';return '<div class="calendar-period '+calTone(v,has)+'" data-dashboard-expand tabindex="0" role="button" data-calendar-year="'+y+'" data-calendar-strategy="'+esc(analyticsStrategy)+'" data-dashboard-title="'+y+' yearly return '+pctLabel+'" title="'+y+' · '+(has?esc(pctLabel)+' return · '+esc(f(v))+' net P/L · Opening capital '+esc(f(opening)):'No trades')+'"><b>'+y+'</b>'+(has?'<strong class="calendar-period-return">'+esc(pctLabel)+'</strong><small>'+esc(calMoney(v))+'</small>':'<strong>—</strong>')+'</div>'}).join('');
- const dashboardCalendars='<section class="dashboard-calendars"><div class="calendar-section-head"><div><span class="eyebrow">PERFORMANCE CALENDARS</span><h3>Profit &amp; loss overview</h3></div><div class="calendar-nav"><select aria-label="Calendar month" onchange="dashboardCalMonth=+this.value;render()">'+MN.map((name,i)=>'<option value="'+(i+1)+'" '+(dashboardCalMonth===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select><select aria-label="Calendar year" onchange="dashboardCalYear=+this.value;render()">'+Array.from({length:Math.max(10,lastYear-firstYear+1)},(_,i)=>firstYear+i).map(y=>'<option value="'+y+'" '+(dashboardCalYear===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div><span class="calendar-legend"><i class="calendar-profit"></i> Profit <i class="calendar-loss"></i> Loss <i class="calendar-none"></i> No trades</span></div><div class="dashboard-calendar-grid"><article class="calendar-panel daily-calendar"><div class="calendar-panel-head"><div><span>DAILY CALENDAR</span><b>'+MN[dashboardCalMonth-1]+' '+dashboardCalYear+'</b></div><small>Net P/L per day</small></div><div class="calendar-weekdays">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-days">'+dailyCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>MONTHLY CALENDAR</span><b>'+dashboardCalYear+'</b></div><small>Net P/L per month</small></div><div class="calendar-period-grid">'+monthCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>YEARLY CALENDAR</span><b>'+firstYear+' – '+lastYear+'</b></div><small>Net P/L per year</small></div><div class="calendar-period-grid yearly-period-grid">'+yearCells+'</div></article></div><p class="calendar-note">Calendar colours use realized net trade P/L after recorded fees and funding. The selected strategy filter applies to all three calendars.</p></section>';
+ const dashboardCalendars='<section class="dashboard-calendars"><div class="calendar-section-head"><div><span class="eyebrow">PERFORMANCE CALENDARS</span><h3>Profit &amp; loss overview</h3></div><div class="calendar-nav"><select aria-label="Calendar month" onchange="dashboardCalMonth=+this.value;render()">'+MN.map((name,i)=>'<option value="'+(i+1)+'" '+(dashboardCalMonth===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select><select aria-label="Calendar year" onchange="dashboardCalYear=+this.value;render()">'+Array.from({length:Math.max(10,lastYear-firstYear+1)},(_,i)=>firstYear+i).map(y=>'<option value="'+y+'" '+(dashboardCalYear===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div><span class="calendar-legend"><i class="calendar-profit"></i> Profit <i class="calendar-loss"></i> Loss <i class="calendar-none"></i> No trades</span></div><div class="dashboard-calendar-grid"><article class="calendar-panel daily-calendar"><div class="calendar-panel-head"><div><span>DAILY CALENDAR</span><b>'+MN[dashboardCalMonth-1]+' '+dashboardCalYear+'</b></div><small>Net P/L per day</small></div><div class="calendar-weekdays">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-days">'+dailyCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>MONTHLY CALENDAR</span><b>'+dashboardCalYear+'</b></div><small>Net P/L per month</small></div><div class="calendar-period-grid">'+monthCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>YEARLY CALENDAR</span><b>'+firstYear+' – '+lastYear+'</b></div><small>Net P/L per year</small></div><div class="calendar-period-grid yearly-period-grid">'+yearCells+'</div></article></div></section>';
  const topHours=activeHours.slice().sort((x,y)=>y.p-x.p).slice(0,3),hourMax=Math.max(1,...topHours.map(x=>Math.abs(x.p)));
  const dashboardInsights='<div class="pro-dash-insights"><div class="pro-insight-top"><span class="eyebrow">PERIOD INSIGHTS</span><span>'+s.n+' TRADES</span></div><div class="pro-insight-donut">'+donutChart([{label:'Wins',value:s.w,color:'#21c995'},{label:'Losses',value:s.l,color:'#ef6570'},{label:'Breakeven',value:s.be,color:'#e8ad36'}],'RESULTS')+'</div></div>';
  return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top">'+dashboardInsights+'<div class="pro-dash-side"><div class="analytics-filters dashboard-date-controls"><div class="dash-custom-select" id="dashMonthSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;month&quot;)">'+MN[M-1]+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options" id="dashMonthOptions" role="listbox">'+MN.map((name,i)=>'<button type="button" role="option" aria-selected="'+(M===i+1)+'" onclick="setDashboardMonthChoice('+(i+1)+')">'+name+'</button>').join('')+'</div></div><div class="dash-custom-select dash-year-select" id="dashYearSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;year&quot;)">'+Y+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options dash-year-options" id="dashYearOptions" role="listbox">'+Array.from({length:101},(_,i)=>2000+i).map(y=>'<button type="button" role="option" aria-selected="'+(Y===y)+'" onclick="setDashboardYearChoice('+y+')">'+y+'</button>').join('')+'</div></div></div>'+weeklyChart+'</div>'+
@@ -2720,7 +2776,7 @@ function analyticsView(){
  '<article class="pro-dash-panel" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Dashboard chart details"><div class="pro-panel-head"><div><span class="eyebrow">TRADE OUTCOMES</span><h3>Win / loss / breakeven mix</h3><p>Closed trades by result, with directional split</p></div></div>'+donutChart([{label:'Wins',value:s.w,color:'#21c995'},{label:'Losses',value:s.l,color:'#ef6570'},{label:'Breakeven',value:s.be,color:'#e8ad36'}],'TRADES')+'<div class="pro-risk-list" style="margin-top:8px"><div><span>Long positions</span><b>'+long.tr.length+' trades · '+pc(a.length?long.tr.length/a.length:0)+'</b></div><div><span>Short positions</span><b>'+short.tr.length+' trades · '+pc(a.length?short.tr.length/a.length:0)+'</b></div></div></article>'+
 '<article class="pro-dash-panel" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Dashboard chart details"><div class="pro-panel-head"><div><span class="eyebrow">WEEKDAY EDGE</span><h3>Net P/L by weekday</h3><p>Compare results across trading days</p></div></div>'+(days.length?bars(days.map(x=>x.name),days.map(x=>x.s.net)):'<div class="chart-empty">No weekday data yet.</div>')+'</article>'+
  '</div>'+
-'<article class="pro-dash-panel pro-strategy-panel" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Strategy profitability details"><div class="pro-strategy-heading"><div><span class="eyebrow">STRATEGY PERFORMANCE / EDGE ANALYSIS</span><h3>Strategy profitability</h3><p>Compare which setups generate consistent returns after fees and funding.</p></div><div class="pro-strategy-count">'+strategies.length+' STRATEGIES TRACKED</div></div>'+
+'<article class="pro-dash-panel pro-strategy-panel" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Strategy profitability details"><div class="pro-strategy-heading"><div><h3>Strategy profitability</h3></div></div>'+
  (strategies.length?'<div class="pro-strategy-highlight"><div><span>TOP PERFORMING STRATEGY</span><strong>'+esc(bestStrat.name)+'</strong></div><div><span>NET PROFIT</span><strong class="'+(bestStrat.s.net>=0?'positive':'negative')+'">'+cl(bestStrat.s.net)+'</strong></div><div><span>WIN RATE</span><strong>'+pc(bestStrat.s.wr)+'</strong></div><div><span>TRADES</span><strong>'+bestStrat.s.n+'</strong></div></div>':'<div class="chart-empty">Assign strategies to your trades to see performance comparisons.</div>')+
  (strategies.length?'<div class="pro-strategy-table-wrap"><table class="pro-strategy-table"><thead><tr><th>RANK / STRATEGY</th><th>TRADES</th><th>WIN RATE</th><th>PROFIT FACTOR</th><th>AVG. NET / TRADE</th><th>NET PROFIT</th></tr></thead><tbody>'+strategies.map((x,i)=>{const max=Math.max(1,...strategies.map(z=>Math.abs(z.s.net))),width=Math.max(0,Math.min(100,Math.abs(x.s.net)/max*100));return '<tr><td><div class="pro-strategy-name"><span class="pro-strategy-rank">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(x.name)+'</strong></div><div class="pro-strategy-bar"><i class="'+(x.s.net>=0?'gain':'loss')+'" style="width:'+width+'%"></i></div></td><td>'+x.s.n+'</td><td><div class="pro-strategy-wr"><strong>'+pc(x.s.wr)+'</strong><i><b style="width:'+Math.max(0,Math.min(100,x.s.wr*100))+'%"></b></i></div></td><td><span class="pro-strategy-pf">'+x.s.pf.toFixed(2)+'</span></td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td><td class="'+(x.s.net>=0?'positive':'negative')+' pro-strategy-net">'+cl(x.s.net)+'</td></tr>'}).join('')+'</tbody></table></div>':'')+
  '<div class="pro-strategy-note">Net profit includes recorded trading fees and funding. Strategies are ranked by net profit for the selected period and active filters.</div></article>'+
