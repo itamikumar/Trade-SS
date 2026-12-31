@@ -1403,6 +1403,34 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
  }
 }
 
+
+/* Calendar trade-detail sheet: one short compositor-only rise, without blur or opacity repaint. */
+@keyframes calendarTradeSheetRise{
+  from{transform:translate3d(0,14px,0)}
+  to{transform:translate3d(0,0,0)}
+}
+#app .calendar-trade-overlay{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#app .calendar-trade-overlay .calendar-trade-window{
+  animation:calendarTradeSheetRise 220ms cubic-bezier(.22,.72,.18,1) both!important;
+  transform:translate3d(0,0,0);
+  backface-visibility:hidden;
+  will-change:transform;
+  contain:layout paint;
+}
+@media(max-width:760px){
+  #app .calendar-trade-overlay .calendar-trade-window{
+    animation:calendarTradeSheetRise 240ms cubic-bezier(.22,.72,.18,1) both!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #app .calendar-trade-overlay .calendar-trade-window{
+    animation:none!important;will-change:auto!important;
+  }
+}
+
 </style>
 </head>
 <body>
