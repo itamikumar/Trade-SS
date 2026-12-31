@@ -1386,7 +1386,7 @@ async function connectDeltaAccount(){
   $('deltaApiKey').value='';$('deltaApiSecret').value='';
   toast('Delta account connected securely.');
   await loadDeltaConnectionStatus();
- }catch(e){status.textContent='Connection failed: '+(e.message||e);toast('Delta connection failed.')}
+ }catch(e){let detail=e?.message||'Unknown connection error';try{const response=e?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();if(payload?.error)detail=String(payload.error);else if(payload?.message)detail=String(payload.message)}}catch(_){}status.textContent='Connection failed: '+detail;toast('Delta connection failed. Check the message below the buttons.');}
  finally{btn.disabled=false;btn.textContent='Verify & connect'}
 }
 async function disconnectDeltaAccount(){
