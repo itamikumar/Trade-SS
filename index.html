@@ -2035,65 +2035,84 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 [data-theme="light"] #view .dash-weekly-performance{background:linear-gradient(145deg,#fff,#f4f7fb);border-color:#dce4ed}
 @media(max-width:760px){#view .dash-weekly-performance{width:170px;max-width:100%;margin-top:6px}}
 
-/* Final dashboard header placement: insights left, month/year controls at the far right. */
+/* Dashboard header: Period Insights left; date selectors and weekly performance stacked on the right. */
 #view .pro-dashboard .pro-dash-top{
  display:grid!important;
- grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-columns:minmax(132px,1fr) max-content!important;
  grid-template-rows:auto!important;
  align-items:start!important;
  column-gap:8px!important;
  row-gap:0!important;
 }
-#view .pro-dashboard .pro-dash-top>.dashboard-date-controls{
+#view .pro-dashboard .pro-dash-top>.pro-dash-insights{
+ grid-column:1!important;
+ grid-row:1!important;
+ justify-self:start!important;
+ align-self:start!important;
+}
+#view .pro-dashboard .pro-dash-top>.pro-dash-side{
  grid-column:2!important;
  grid-row:1!important;
- justify-self:end!important;
- align-self:start!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-end!important;
+ justify-content:flex-start!important;
+ gap:5px!important;
  width:max-content!important;
- max-width:max-content!important;
- margin:0 0 0 auto!important;
+ max-width:100%!important;
+ min-width:0!important;
+}
+#view .pro-dashboard .pro-dash-top>.pro-dash-side>.dashboard-date-controls{
+ width:max-content!important;
+ max-width:100%!important;
+ margin:0!important;
  display:flex!important;
  flex-direction:row!important;
  flex-wrap:nowrap!important;
  align-items:center!important;
  justify-content:flex-end!important;
+ gap:5px!important;
 }
-#view .pro-dashboard .pro-dash-top>.pro-dash-insights{
- grid-column:1!important;
- grid-row:1!important;
- justify-self:start!important;
+#view .pro-dashboard .pro-dash-top>.pro-dash-side>.dash-weekly-performance{
+ width:170px!important;
+ max-width:100%!important;
+ margin:0!important;
+ align-self:flex-end!important;
 }
 @media(max-width:760px){
  #view .pro-dashboard .pro-dash-top{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto!important;
-  align-items:start!important;
- }
- #view .pro-dashboard .pro-dash-top>.dashboard-date-controls{
-  grid-column:2!important;grid-row:1!important;
-  width:max-content!important;max-width:max-content!important;
-  align-items:flex-end!important;
+  grid-template-columns:132px minmax(0,1fr)!important;
+  column-gap:8px!important;
  }
  #view .pro-dashboard .pro-dash-top>.pro-dash-insights{
-  grid-column:1!important;grid-row:1!important;
+  width:132px!important;height:132px!important;
+  min-width:132px!important;max-width:132px!important;
+ }
+ #view .pro-dashboard .pro-dash-top>.pro-dash-side{
+  width:100%!important;
+  align-items:flex-end!important;
+ }
+ #view .pro-dashboard .pro-dash-top>.pro-dash-side>.dashboard-date-controls{
+  width:100%!important;
+  max-width:100%!important;
+  gap:4px!important;
+ }
+ #view .pro-dashboard .pro-dash-top>.pro-dash-side>.dash-weekly-performance{
+  width:100%!important;
+  max-width:170px!important;
  }
 }
-
-
-/* Place current-week performance in the open right-hand space below the date selectors. */
-#view .pro-dashboard .pro-dash-top>.dash-weekly-performance{
- grid-column:2!important;
- grid-row:2!important;
- justify-self:end!important;
- align-self:start!important;
- width:min(100%,190px)!important;
- margin:5px 0 0!important;
-}
-@media(max-width:760px){
- #view .pro-dashboard .pro-dash-top>.dash-weekly-performance{
-  grid-column:2!important;
-  grid-row:2!important;
-  width:min(100%,170px)!important;
+@media(max-width:360px){
+ #view .pro-dashboard .pro-dash-top{
+  grid-template-columns:124px minmax(0,1fr)!important;
+  column-gap:7px!important;
+ }
+ #view .pro-dashboard .pro-dash-top>.pro-dash-insights{
+  width:124px!important;height:124px!important;
+  min-width:124px!important;max-width:124px!important;
+ }
+ #view .pro-dashboard .pro-dash-top>.pro-dash-side>.dash-weekly-performance{
+  max-width:100%!important;
  }
 }
 </style>
