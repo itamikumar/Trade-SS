@@ -1980,6 +1980,20 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
   }
 }
 
+
+/* Dashboard date selectors use compact in-page dropdowns, not Android's full-screen picker. */
+#view .dashboard-date-controls .dash-date-dropdown{position:relative;flex:0 0 auto;width:auto}
+#view .dashboard-date-controls .dash-date-dropdown>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:88px;height:27px;padding:3px 7px;border:1px solid var(--line);border-radius:7px;background:var(--glass-bg-strong);color:var(--text);font-size:9px;font-weight:600;white-space:nowrap}
+#view .dashboard-date-controls .dash-date-dropdown>summary::-webkit-details-marker{display:none}
+#view .dashboard-date-controls .dash-date-dropdown>summary:after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px;flex:0 0 auto}
+#view .dashboard-date-controls .dash-date-dropdown[open]>summary:after{transform:rotate(225deg);margin-top:3px}
+#view .dashboard-date-controls .dash-date-menu{position:absolute;z-index:1000;top:calc(100% + 5px);right:0;min-width:100%;max-height:220px;overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#view .dashboard-date-controls .dash-date-menu button{display:block;width:100%;min-height:29px;padding:5px 9px;border:0;border-radius:6px;background:transparent;color:var(--text);font-size:11px;text-align:left;white-space:nowrap}
+#view .dashboard-date-controls .dash-date-menu button[aria-current="true"]{background:var(--glass-bg-strong);font-weight:700}
+#view .dashboard-date-controls .dash-year-dropdown>summary{min-width:62px}
+#view .dashboard-date-controls .dash-year-menu{max-height:220px;min-width:72px}
+@media(max-width:360px){#view .dashboard-date-controls .dash-date-dropdown>summary{min-width:82px;height:25px;font-size:8px}#view .dashboard-date-controls .dash-year-dropdown>summary{min-width:58px}}
+
 </style>
 </head>
 <body>
@@ -2223,7 +2237,7 @@ function analyticsView(){
  const dashboardCalendars='<section class="dashboard-calendars"><div class="calendar-section-head"><div><span class="eyebrow">PERFORMANCE CALENDARS</span><h3>Profit &amp; loss overview</h3></div><div class="calendar-nav"><select aria-label="Calendar month" onchange="dashboardCalMonth=+this.value;render()">'+MN.map((name,i)=>'<option value="'+(i+1)+'" '+(dashboardCalMonth===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select><select aria-label="Calendar year" onchange="dashboardCalYear=+this.value;render()">'+Array.from({length:Math.max(10,lastYear-firstYear+1)},(_,i)=>firstYear+i).map(y=>'<option value="'+y+'" '+(dashboardCalYear===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div><span class="calendar-legend"><i class="calendar-profit"></i> Profit <i class="calendar-loss"></i> Loss <i class="calendar-none"></i> No trades</span></div><div class="dashboard-calendar-grid"><article class="calendar-panel daily-calendar"><div class="calendar-panel-head"><div><span>DAILY CALENDAR</span><b>'+MN[dashboardCalMonth-1]+' '+dashboardCalYear+'</b></div><small>Net P/L per day</small></div><div class="calendar-weekdays">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-days">'+dailyCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>MONTHLY CALENDAR</span><b>'+dashboardCalYear+'</b></div><small>Net P/L per month</small></div><div class="calendar-period-grid">'+monthCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>YEARLY CALENDAR</span><b>'+firstYear+' – '+lastYear+'</b></div><small>Net P/L per year</small></div><div class="calendar-period-grid yearly-period-grid">'+yearCells+'</div></article></div><p class="calendar-note">Calendar colours use realized net trade P/L after recorded fees and funding. The selected strategy filter applies to all three calendars.</p></section>';
  const topHours=activeHours.slice().sort((x,y)=>y.p-x.p).slice(0,3),hourMax=Math.max(1,...topHours.map(x=>Math.abs(x.p)));
  const dashboardInsights='<div class="pro-dash-insights"><div class="pro-insight-top"><span class="eyebrow">PERIOD INSIGHTS</span><span>'+s.n+' TRADES</span></div><div class="pro-insight-donut">'+donutChart([{label:'Wins',value:s.w,color:'#21c995'},{label:'Losses',value:s.l,color:'#ef6570'},{label:'Breakeven',value:s.be,color:'#e8ad36'}],'RESULTS')+'</div></div>';
- return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top"><div class="analytics-filters dashboard-date-controls"><select id="dashboardMonth" aria-label="Dashboard month">'+MN.map((name,i)=>'<option value="'+(i+1)+'" '+(M===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select><select id="dashboardYear" aria-label="Dashboard year">'+Array.from({length:101},(_,i)=>2000+i).map(y=>'<option value="'+y+'" '+(Y===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div>'+dashboardInsights+'</div>'+
+ return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top"><div class="analytics-filters dashboard-date-controls"><details class="dash-date-dropdown"><summary>'+MN[M-1]+'</summary><div class="dash-date-menu">'+MN.map((name,i)=>'<button type="button" '+(M===i+1?'aria-current="true"':'')+' onclick="setDashboardMonthChoice('+ (i+1) +')">'+name+'</button>').join('')+'</div></details><details class="dash-date-dropdown dash-year-dropdown"><summary>'+Y+'</summary><div class="dash-date-menu dash-year-menu">'+Array.from({length:101},(_,i)=>2000+i).map(y=>'<button type="button" '+(Y===y?'aria-current="true"':'')+' onclick="setDashboardYearChoice('+y+')">'+y+'</button>').join('')+'</div></details></div>'+dashboardInsights+'</div>'+
  returnPerformance+'\n'+
  '<div class="pro-dash-kpis">'+
  '<article class="pro-dash-kpi balance" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Current account balance"><span>Current account balance</span><strong>'+f(currentBalance())+'</strong><small>Latest recorded exchange balance</small></article>'+
@@ -2506,6 +2520,8 @@ function openTradeDetails(id){
    requestAnimationFrame(draw);
   }));
 }
+function setDashboardMonthChoice(value){M=Math.max(1,Math.min(12,+value||M));dashboardCalMonth=M;dashboardCalYear=Y;render()}
+function setDashboardYearChoice(value){Y=Math.max(2000,Math.min(2100,+value||Y));dashboardCalMonth=M;dashboardCalYear=Y;render()}
 function render(skipMotion=false){
  $('tabs').innerHTML=TABS.map(t=>{const short={Dashboard:'Dash',Trades:'Trades',Transactions:'Txns','Live Chart':'Chart','Cash Flow':'Cash',Daily:'Daily',Monthly:'Month',Yearly:'Year',Strategies:'Strategy',Notes:'Notes'}[t]||t;return `<button class="${t===tab?'on':''}" data-tab="${t}" aria-label="${t}" title="${t}">${short}</button>`}).join('');
  const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
@@ -2533,8 +2549,7 @@ function render(skipMotion=false){
 
  if(tab==='Live Chart')initLiveChart();else stopLiveChart();
  syncThemeButtons();
- if($('dashboardMonth'))$('dashboardMonth').onchange=e=>{M=+e.target.value;dashboardCalMonth=M;dashboardCalYear=Y;render()};
- if($('dashboardYear'))$('dashboardYear').onchange=e=>{Y=Math.max(2000,Math.min(2100,+e.target.value||Y));dashboardCalMonth=M;dashboardCalYear=Y;render()};
+ // Month/year are selected through the in-page dropdown menus.
  if($('aStrategy'))$('aStrategy').onchange=e=>{analyticsStrategy=e.target.value;render()};
  updateSelectionUI();
  if($('drop')){$('drop').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
