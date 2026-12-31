@@ -1468,7 +1468,7 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
     <h1>Gold Trading Journal</h1>
     <input id="email" type="email" placeholder="Email" autocomplete="username">
     <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
-    <button class="primary" id="loginBtn">Log in</button>
+    <button class="primary" id="loginBtn" onclick="if(!window.__tradeLoginReady){document.getElementById('loginErr').textContent='Login code did not start. Refresh the page; if this message remains, the app has a JavaScript loading error.';}">Log in</button>
     <button id="signupBtn" type="button" style="width:100%;margin-top:8px">＋ Create account</button>
     <p class="err" id="loginErr" aria-live="polite"></p>
   </div>
@@ -2069,6 +2069,7 @@ $('signupBtn').onclick=async()=>{
  $('loginErr').textContent='Account request submitted. Check your email for the confirmation link, then return here to log in.';
 };
 $('pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+window.__tradeLoginReady=true;
 $('logout').onclick=()=>sb.auth.signOut();
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
 const NUM=['lots','entry','stop_loss','take_profit','exit_price','gross','fees','pnl'];
