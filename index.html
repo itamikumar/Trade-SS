@@ -1281,6 +1281,67 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
  }
 }
 
+
+/* Full, deliberate bottom-sheet motion for dashboard graph and calendar details. */
+@keyframes detailBackdropFade{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes detailSheetRise{
+  0%{opacity:.88;transform:translate3d(0,100%,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes detailDialogRise{
+  0%{opacity:0;transform:translate3d(0,34px,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+}
+#app .dashboard-detail-overlay{
+  display:flex!important;
+  animation:detailBackdropFade .26s ease-out both!important;
+}
+#app .dashboard-detail-window{
+  animation:detailDialogRise .42s cubic-bezier(.22,.78,.18,1) both!important;
+  will-change:transform,opacity;
+}
+@media(max-width:760px){
+  #app .dashboard-detail-overlay{
+    align-items:flex-end!important;
+    justify-content:center!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  #app .dashboard-detail-window{
+    width:100%!important;
+    max-width:none!important;
+    height:min(92dvh,920px)!important;
+    max-height:92dvh!important;
+    min-height:68dvh!important;
+    margin:0!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    border-radius:24px 24px 0 0!important;
+    border-left:0!important;
+    border-right:0!important;
+    border-bottom:0!important;
+    padding:20px 17px calc(22px + env(safe-area-inset-bottom,0px))!important;
+    animation:detailSheetRise .56s cubic-bezier(.2,.82,.18,1) both!important;
+    transform:translate3d(0,0,0);
+    will-change:transform,opacity;
+    -webkit-overflow-scrolling:touch;
+  }
+  #app .dashboard-detail-head{
+    top:-20px!important;
+    padding-top:4px!important;
+    background:var(--card,#fff)!important;
+  }
+  #app .dashboard-detail-content{padding-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .dashboard-detail-overlay,#app .dashboard-detail-window{
+    animation:none!important;will-change:auto!important;
+  }
+}
+
 </style>
 </head>
 <body>
