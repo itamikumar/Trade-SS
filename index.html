@@ -2024,32 +2024,51 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 #view .dash-custom-select#dashYearSelect .dash-select-trigger{width:66px!important;min-width:66px!important;max-width:66px!important}
 @media(max-width:360px){#view .dash-custom-select#dashYearSelect .dash-select-trigger{width:60px!important;min-width:60px!important;max-width:60px!important}}
 
-/* Calendar cells: keep every value on a single line and give each day enough width. */
-#view .daily-calendar .calendar-day,
-#view .daily-calendar .calendar-day *{
- white-space:nowrap!important;
- overflow-wrap:normal!important;
- word-break:keep-all!important;
-}
-#view .daily-calendar .calendar-day{
- min-width:66px!important;
- min-height:72px!important;
- padding:6px 5px!important;
- gap:4px!important;
-}
-#view .daily-calendar .calendar-day-return,
-#view .daily-calendar .calendar-day small{
- font-size:clamp(8px,1.9vw,10px)!important;
- line-height:1.15!important;
-}
+/* Compact full-month calendar: all seven weekday columns fit on a phone screen. */
 @media(max-width:600px){
+ #view .daily-calendar{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
  #view .daily-calendar .calendar-weekdays,
- #view .daily-calendar .calendar-days{min-width:490px!important}
- #view .daily-calendar .calendar-day{min-width:0!important}
+ #view .daily-calendar .calendar-days{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  gap:2px!important;
+ }
+ #view .daily-calendar .calendar-weekdays span{
+  min-width:0!important;padding:3px 0 5px!important;
+  font-size:8px!important;white-space:nowrap!important;
+ }
+ #view .daily-calendar .calendar-day,
+ #view .daily-calendar .calendar-pad{
+  min-width:0!important;width:100%!important;min-height:48px!important;
+  height:48px!important;padding:3px 1px!important;gap:3px!important;
+  border-radius:5px!important;overflow:hidden!important;
+ }
+ #view .daily-calendar .calendar-day,
+ #view .daily-calendar .calendar-day *{
+  white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+ }
+ #view .daily-calendar .calendar-day b{
+  font-size:9px!important;line-height:1!important;
+ }
+ #view .daily-calendar .calendar-day-return{
+  display:block!important;width:100%!important;min-width:0!important;
+  font-size:clamp(6px,1.8vw,8px)!important;line-height:1!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ #view .daily-calendar .calendar-day small{
+  display:block!important;width:100%!important;min-width:0!important;
+  font-size:clamp(5px,1.55vw,7px)!important;line-height:1!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+ }
 }
 @media(max-width:380px){
  #view .daily-calendar .calendar-weekdays,
- #view .daily-calendar .calendar-days{min-width:490px!important}
+ #view .daily-calendar .calendar-days{gap:1px!important}
+ #view .daily-calendar .calendar-day,
+ #view .daily-calendar .calendar-pad{min-height:44px!important;height:44px!important;padding:2px 0!important}
+ #view .daily-calendar .calendar-day b{font-size:8px!important}
+ #view .daily-calendar .calendar-day-return{font-size:6px!important}
+ #view .daily-calendar .calendar-day small{font-size:5px!important}
 }
 
 </style>
