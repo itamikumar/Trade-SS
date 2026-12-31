@@ -1067,6 +1067,24 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 @media(prefers-reduced-motion:reduce){
  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Compact navigation: every section stays visible without horizontal scrolling. */
+#tabs.tabs{
+ display:flex!important;flex-wrap:nowrap!important;overflow:hidden!important;
+ gap:2px!important;width:100%;min-width:0;justify-content:space-between;
+ padding:6px 1px!important;margin-left:0!important;margin-right:0!important;
+}
+#tabs.tabs button{
+ flex:1 1 0!important;min-width:0!important;width:0;
+ padding:8px 1px!important;margin:0!important;
+ font-size:clamp(8px,2.25vw,11px)!important;letter-spacing:0!important;
+ line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip;
+ text-align:center;
+}
+@media(min-width:761px){
+ #tabs.tabs{gap:5px!important}
+ #tabs.tabs button{font-size:11px!important;padding:9px 3px!important}
+}
 </style>
 </head>
 <body>
@@ -1504,7 +1522,7 @@ function openTradeDetails(id){
  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
 }
 function render(){
- $('tabs').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('');
+ $('tabs').innerHTML=TABS.map(t=>{const short={Dashboard:'Dash',Trades:'Trades',Transactions:'Txns','Live Chart':'Chart','Cash Flow':'Cash',Daily:'Daily',Monthly:'Month',Yearly:'Year',Strategies:'Strategy',Notes:'Notes'}[t]||t;return `<button class="${t===tab?'on':''}" data-tab="${t}" aria-label="${t}" title="${t}">${short}</button>`}).join('');
  const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
  if(tab==='Dashboard'&&!workspaceCalendarHandlerBound){$('view').addEventListener('click',e=>{const month=e.target.closest('[data-calendar-month]'),year=e.target.closest('[data-calendar-year]');if(month){dashboardCalMonth=+month.dataset.calendarMonth;render()}else if(year){dashboardCalYear=+year.dataset.calendarYear;render()}});workspaceCalendarHandlerBound=true;}
  if(activeTabButton){
