@@ -1704,6 +1704,50 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
 }
 
+
+/* Give the Period Insights heading less space and make the donut chart the focus.
+   Stack the legend under the chart so Wins/Losses labels never get clipped. */
+#view .pro-dash-insights .pro-insight-top{
+ margin-bottom:2px!important;gap:4px!important;
+ font-size:9px!important;line-height:1.15!important;
+}
+#view .pro-dash-insights .pro-insight-top .eyebrow{
+ font-size:8px!important;letter-spacing:.045em!important;
+}
+#view .pro-dash-insights .pro-insight-top>span:last-child{font-size:8px!important}
+#view .pro-dash-insights .pro-donut{
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:2px!important;min-height:0!important;width:100%!important;
+}
+#view .pro-dash-insights .pro-donut svg{
+ width:104px!important;max-width:100%!important;height:auto!important;
+ flex:0 0 auto!important;
+}
+#view .pro-dash-insights .pro-donut-legend{
+ display:flex!important;flex-direction:column!important;
+ width:100%!important;min-width:0!important;gap:1px!important;
+}
+#view .pro-dash-insights .pro-donut-row{
+ display:grid!important;
+ grid-template-columns:7px minmax(0,1fr) auto auto!important;
+ align-items:center!important;gap:4px!important;width:100%!important;
+ min-width:0!important;font-size:9px!important;line-height:1.2!important;
+ white-space:nowrap!important;overflow:visible!important;
+}
+#view .pro-dash-insights .pro-donut-row span{
+ display:block!important;min-width:0!important;overflow:visible!important;
+ white-space:nowrap!important;text-overflow:clip!important;
+}
+#view .pro-dash-insights .pro-donut-row b{font-size:9px!important}
+#view .pro-dash-insights .pro-donut-row small{font-size:8px!important;min-width:22px!important;text-align:right}
+@media(max-width:760px){
+ #view .pro-dash-insights .pro-donut svg{width:82px!important}
+ #view .pro-dash-insights .pro-insight-top .eyebrow{font-size:7px!important}
+ #view .pro-dash-insights .pro-donut-row{font-size:8px!important;gap:3px!important}
+ #view .pro-dash-insights .pro-donut-row b{font-size:8px!important}
+}
+
 </style>
 </head>
 <body>
