@@ -1463,7 +1463,8 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 </head>
 <body>
 
-<div id="login" class="wrap">
+<div id="sessionRestore" class="wrap" style="min-height:70vh;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted)">Restoring your session…</div>
+<div id="login" class="wrap" hidden>
   <div class="login">
     <h1>Gold Trading Journal</h1>
     <input id="email" type="email" placeholder="Email" autocomplete="username">
@@ -2061,8 +2062,8 @@ function setTheme(mode){if(mode!=='light'&&mode!=='dark')return;document.documen
 function syncThemeButtons(){const mode=document.documentElement.getAttribute('data-theme')||'light';document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
 (function(){let saved='light';try{saved=localStorage.getItem('tradess-theme')||'light'}catch(e){}document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')})();
 /* ---------- auth + data ---------- */
-async function showFor(session){user=session?session.user:null;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
-sb.auth.getSession().then(({data})=>showFor(data.session));
+async function showFor(session){user=session?session.user:null;$('sessionRestore').hidden=true;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
+sb.auth.getSession().then(({data,error})=>{if(error)throw error;return showFor(data.session)}).catch(error=>{$('sessionRestore').hidden=true;$('login').hidden=false;$('app').hidden=true;console.error('Session restore failed',error)});
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')showFor(null)});
 $('loginBtn').onclick=async()=>{
  $('loginErr').textContent='';
