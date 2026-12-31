@@ -2657,7 +2657,7 @@ function setTheme(mode){if(mode!=='light'&&mode!=='dark')return;document.documen
 function syncThemeButtons(){const mode=document.documentElement.getAttribute('data-theme')||'light';document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
 (function(){let saved='light';try{saved=localStorage.getItem('tradess-theme')||'light'}catch(e){}document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')})();
 /* ---------- auth + data ---------- */
-async function showFor(session){user=session?session.user:null;$('sessionRestore').hidden=true;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
+async function showFor(session){user=session?session.user:null;$('sessionRestore').hidden=true;$('login').hidden=!!user;$('app').hidden=!user;if(user){try{await load()}catch(error){console.error('Dashboard startup failed',error);$('login').hidden=true;$('app').hidden=false;toast('You are signed in, but the dashboard could not finish loading. Please refresh.')}}}
 sb.auth.getSession().then(({data,error})=>{if(error)throw error;return showFor(data.session)}).catch(error=>{$('sessionRestore').hidden=true;$('login').hidden=false;$('app').hidden=true;console.error('Session restore failed',error)});
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')showFor(null)});
 $('loginBtn').onclick=async()=>{
@@ -2725,13 +2725,20 @@ function writeOfflineSnapshot(data){try{localStorage.setItem(offlineSnapshotKey(
 function applyCachedSettings(sd){S.s={...DEF,...(sd||{}),instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,strategies:Array.isArray(sd?.strategies)?sd.strategies:DEF.strategies,plan:{...DEF.plan,...((sd||{}).plan||{})},strategyRules:{...((sd||{}).strategyRules||{})},importedScreenshots:{...((sd||{}).importedScreenshots||{})},tradeRiskLevels:{...((sd||{}).tradeRiskLevels||{})},tradeStrategies:{...((sd||{}).tradeStrategies||{})}}}
 function buildTradeState(rawTrades){const manualTrades=(rawTrades||[]).map(t=>{const copy={...t};NUM.forEach(k=>{if(copy[k]!=null)copy[k]=Number(copy[k])});return copy});const importedTrades=makeImportedTrades().map(t=>({...t,image_path:S.s.importedScreenshots[String(t.id)]||null}));S.t=[...manualTrades,...importedTrades].map(t=>{const savedStrategy=S.s.tradeStrategies[String(t.id)]||'';const strategy=t.is_imported?((S.s.strategies||[]).includes(savedStrategy)?savedStrategy:''):(savedStrategy||t.strategy);return{...t,...(S.s.tradeRiskLevels[String(t.id)]||{}),strategy}});}
 async function load(){
- const cached=readOfflineSnapshot();
- if(cached){
-  S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];
-  S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});
-  mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render(true);
- }else{
-  $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
+ let cached=null;
+ try{
+  cached=readOfflineSnapshot();
+  if(cached){
+   S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];
+   S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});
+   mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render(true);
+  }else{
+   $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
+  }
+ }catch(cacheError){
+  console.warn('Cached dashboard could not be rendered; loading fresh cloud data instead.',cacheError);
+  cached=null;
+  try{$('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>'}catch(_){ }
  }
  try{
   const[a,b,c,d]=await Promise.all([
