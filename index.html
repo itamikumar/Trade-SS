@@ -1361,11 +1361,46 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
  }
 }
 
-/* User-requested global motion timing: all CSS animations and transitions run for 2 seconds.
-   Smoothness is optimized with compositor-friendly properties where possible; actual FPS is device/browser controlled. */
-*,*::before,*::after{
- animation-duration:2s!important;
- transition-duration:2s!important;
+/* Smooth-motion profile: short compositor-only entrances; never force long durations globally. */
+@keyframes smoothPopupIn{
+ from{opacity:0;transform:translate3d(0,12px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes smoothSheetIn{
+ from{opacity:.96;transform:translate3d(0,20px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes smoothBackdropIn{from{opacity:0}to{opacity:1}}
+#view.view-enter,#view.view-slide-forward,#view.view-slide-backward{
+ animation:workspaceArrive 160ms ease-out both!important;
+}
+#view.view-enter>.grid,#view.view-enter>.analytics-shell>*{
+ animation:none!important;
+}
+#app .modal.open,.dashboard-detail-overlay{
+ animation:smoothBackdropIn 120ms ease-out both!important;
+}
+#app .modal.open>.panel,.dashboard-detail-window{
+ animation:smoothPopupIn 180ms cubic-bezier(.2,.7,.25,1) both!important;
+ backface-visibility:hidden;
+ will-change:transform,opacity;
+}
+@media(max-width:760px){
+ #app .modal.open>.panel,.dashboard-detail-window{
+  animation:smoothSheetIn 190ms cubic-bezier(.2,.7,.25,1) both!important;
+ }
+}
+#app .tabs::before{
+ transition:transform 160ms ease-out,width 160ms ease-out,height 160ms ease-out!important;
+}
+#app button,#app input,#app select,#app textarea{
+ transition-duration:120ms!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #view.view-enter,#view.view-slide-forward,#view.view-slide-backward,
+ #app .modal.open,#app .modal.open>.panel,.dashboard-detail-overlay,.dashboard-detail-window{
+  animation:none!important;transition:none!important;will-change:auto!important;
+ }
 }
 
 </style>
