@@ -1343,16 +1343,17 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 }
 
 
-/* Unified true slide motion for every modal and detail popup. */
+/* Lightweight slide entrance: keep large popup contents from triggering costly full-screen effects. */
 @keyframes appPopupBackdropSlide{from{opacity:0}to{opacity:1}}
-@keyframes appPopupSlideUp{from{transform:translate3d(0,56px,0)}to{transform:translate3d(0,0,0)}}
-@keyframes appPopupFullSheetUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
+@keyframes appPopupSlideUp{from{transform:translate3d(0,24px,0)}to{transform:translate3d(0,0,0)}}
+@keyframes appPopupFullSheetUp{from{transform:translate3d(0,32px,0)}to{transform:translate3d(0,0,0)}}
 .modal.open,.dashboard-detail-overlay{
- animation:appPopupBackdropSlide .22s ease-out both!important;
+ animation:appPopupBackdropSlide .16s ease-out both!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
 }
 .modal.open>.panel,.dashboard-detail-window{
- animation:appPopupSlideUp .58s cubic-bezier(.16,1,.3,1) both!important;
- transform:translate3d(0,0,0);
+ animation:appPopupSlideUp .32s cubic-bezier(.2,.75,.25,1) both!important;
  backface-visibility:hidden;
  will-change:transform;
 }
@@ -1370,8 +1371,7 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
   overflow-y:auto!important;
   overscroll-behavior:contain!important;
   -webkit-overflow-scrolling:touch;
-  animation:appPopupFullSheetUp .68s cubic-bezier(.16,1,.3,1) both!important;
-  transform:translate3d(0,0,0);
+  animation:appPopupFullSheetUp .34s cubic-bezier(.2,.75,.25,1) both!important;
   backface-visibility:hidden;
   will-change:transform;
  }
