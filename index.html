@@ -1607,6 +1607,25 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dashboard{gap:7px!important}
  #view .pro-dash-main{margin-top:0!important}
 }
+
+/* Square period-insights tile positioned in the open dashboard header area. */
+#view .pro-dash-top{align-items:start}
+#view .pro-dash-insights{
+ width:172px!important;height:172px!important;
+ min-width:172px!important;max-width:172px!important;
+ aspect-ratio:1/1;justify-self:end;align-self:start;
+ display:flex;flex-direction:column;justify-content:center;
+ padding:10px!important;overflow:hidden;border-radius:16px!important;
+}
+#view .pro-dash-insights .pro-insight-top{width:100%;margin-bottom:7px}
+#view .pro-dash-insights .pro-insight-donut{width:100%;min-width:0}
+#view .pro-dash-insights .pro-donut{min-height:0!important;gap:5px!important;justify-content:center}
+#view .pro-dash-insights .pro-donut svg{width:72px!important;max-width:48%!important}
+@media(max-width:760px){
+ #view .pro-dash-top{align-items:start}
+ #view .pro-dash-insights{width:148px!important;height:148px!important;min-width:148px!important;max-width:148px!important;justify-self:end;grid-column:1/-1}
+ #view .pro-dash-insights .pro-donut svg{width:62px!important}
+}
 </style>
 </head>
 <body>
