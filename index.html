@@ -331,27 +331,11 @@ button.primary{background:linear-gradient(135deg,#6486f5,#4164d8);border-color:#
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 
-/* Directional horizontal page transitions between workspace tabs */
-#view.view-slide-forward{animation:tabSlideForward .78s cubic-bezier(.16,1,.3,1) both}
-#view.view-slide-backward{animation:tabSlideBackward .78s cubic-bezier(.16,1,.3,1) both}
-#view.view-slide-forward>.analytics-shell,
-#view.view-slide-forward>.box,
-#view.view-slide-forward>.live-shell,
-#view.view-slide-forward>.kpis,
-#view.view-slide-forward>.two,
-#view.view-slide-forward>.grid,
-#view.view-slide-backward>.analytics-shell,
-#view.view-slide-backward>.box,
-#view.view-slide-backward>.live-shell,
-#view.view-slide-backward>.kpis,
-#view.view-slide-backward>.two,
-#view.view-slide-backward>.grid{animation:tabContentSlide .78s cubic-bezier(.16,1,.3,1) both}
-@keyframes tabSlideForward{from{opacity:.82;transform:translate3d(64px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes tabSlideBackward{from{opacity:.82;transform:translate3d(-64px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes tabContentSlide{from{opacity:.7}to{opacity:1}}
+/* Lightweight workspace tab transition. Avoid animating large child trees on mobile. */
+#view.view-slide-forward,#view.view-slide-backward{animation:tabWorkspaceFade .2s ease-out both}
+@keyframes tabWorkspaceFade{from{opacity:.78}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
- #view.view-slide-forward,#view.view-slide-backward,
- #view.view-slide-forward>* ,#view.view-slide-backward>*{animation:none!important}
+ #view.view-slide-forward,#view.view-slide-backward{animation:none!important}
 }
 
 /* Fluid, native-feeling workspace interactions */
@@ -1863,9 +1847,8 @@ function render(){
  const workspace=$('view');
  const previousTab=workspace.dataset.activeTab||'';
  const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
- workspace.innerHTML=V[tab]();
  workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
- void workspace.offsetWidth;
+ workspace.innerHTML=V[tab]();
  if(previousTab&&previousTab!==tab){
   workspace.classList.add(nextIndex>previousIndex?'view-slide-forward':'view-slide-backward');
  }else workspace.classList.add('view-enter');
