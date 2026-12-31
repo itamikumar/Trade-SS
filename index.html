@@ -1472,6 +1472,72 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 .analytics-shell .chart-donut-segment{stroke-dasharray:0 100;animation:chartDonutGrow 1250ms cubic-bezier(.18,.78,.2,1) both;animation-delay:var(--donut-delay,0ms);will-change:stroke-dasharray}
 @keyframes chartDonutGrow{to{stroke-dasharray:var(--donut-share,0) calc(100 - var(--donut-share,0))}}
 @media(prefers-reduced-motion:reduce){.analytics-shell .chart-bar,.analytics-shell .chart-line-stroke,.analytics-shell .chart-line-area,.analytics-shell .chart-donut-segment{animation:none!important;will-change:auto}}
+
+/* Unified site-wide motion system: polished, quick, and capped well below 3 seconds. */
+:root{
+ --site-motion-ease:cubic-bezier(.2,.75,.22,1);
+ --site-motion-fast:180ms;
+ --site-motion-normal:260ms;
+ --site-motion-enter:680ms;
+}
+html{scroll-behavior:smooth}
+button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.drop,
+.theme-switch,.tabs button,.calendar-period,.pro-dash-kpi,.pro-dash-panel{
+ transition-duration:var(--site-motion-normal)!important;
+ transition-timing-function:var(--site-motion-ease)!important;
+}
+#view.view-enter,#view.view-slide-forward,#view.view-slide-backward{
+ animation:siteWorkspaceIn 620ms var(--site-motion-ease) both!important;
+}
+#view.view-enter>*,
+#view.view-slide-forward>*,
+#view.view-slide-backward>*{
+ animation:siteSectionIn 620ms var(--site-motion-ease) both!important;
+}
+#view.view-enter>*:nth-child(2),
+#view.view-slide-forward>*:nth-child(2),
+#view.view-slide-backward>*:nth-child(2){animation-delay:55ms!important}
+#view.view-enter>*:nth-child(3),
+#view.view-slide-forward>*:nth-child(3),
+#view.view-slide-backward>*:nth-child(3){animation-delay:110ms!important}
+#view.view-enter>*:nth-child(4),
+#view.view-slide-forward>*:nth-child(4),
+#view.view-slide-backward>*:nth-child(4){animation-delay:165ms!important}
+#view.view-enter>*:nth-child(5),
+#view.view-slide-forward>*:nth-child(5),
+#view.view-slide-backward>*:nth-child(5){animation-delay:220ms!important}
+#view.view-enter>*:nth-child(n+6),
+#view.view-slide-forward>*:nth-child(n+6),
+#view.view-slide-backward>*:nth-child(n+6){animation-delay:260ms!important}
+#view.view-enter>.analytics-shell>*{animation:siteSectionIn 620ms var(--site-motion-ease) both!important}
+#view.view-enter>.analytics-shell>*:nth-child(2){animation-delay:65ms!important}
+#view.view-enter>.analytics-shell>*:nth-child(3){animation-delay:130ms!important}
+#view.view-enter>.analytics-shell>*:nth-child(4){animation-delay:195ms!important}
+#view.view-enter>.analytics-shell>*:nth-child(n+5){animation-delay:240ms!important}
+.modal.open .panel,.dashboard-detail-overlay,.dashboard-detail-window{
+ animation-duration:620ms!important;
+ animation-timing-function:var(--site-motion-ease)!important;
+}
+.analytics-shell .chart-bar{animation-duration:1050ms!important}
+.analytics-shell .chart-line-stroke{animation-duration:1500ms!important}
+.analytics-shell .chart-donut-segment{animation-duration:1250ms!important}
+@keyframes siteWorkspaceIn{
+ from{opacity:.72;transform:translate3d(0,9px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes siteSectionIn{
+ from{opacity:0;transform:translate3d(0,12px,0)}
+ to{opacity:1;transform:translate3d(0,0,0)}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ #view.view-enter,#view.view-slide-forward,#view.view-slide-backward,
+ #view.view-enter>*,#view.view-slide-forward>*,#view.view-slide-backward>*,
+ #view.view-enter>.analytics-shell>*{
+  animation:none!important;transition:none!important;transform:none!important
+ }
+}
+
 </style>
 </head>
 <body>
