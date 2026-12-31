@@ -2023,6 +2023,35 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 /* Keep the year selector narrow so month/year controls never collide with Period Insights. */
 #view .dash-custom-select#dashYearSelect .dash-select-trigger{width:66px!important;min-width:66px!important;max-width:66px!important}
 @media(max-width:360px){#view .dash-custom-select#dashYearSelect .dash-select-trigger{width:60px!important;min-width:60px!important;max-width:60px!important}}
+
+/* Calendar cells: keep every value on a single line and give each day enough width. */
+#view .daily-calendar .calendar-day,
+#view .daily-calendar .calendar-day *{
+ white-space:nowrap!important;
+ overflow-wrap:normal!important;
+ word-break:keep-all!important;
+}
+#view .daily-calendar .calendar-day{
+ min-width:66px!important;
+ min-height:72px!important;
+ padding:6px 5px!important;
+ gap:4px!important;
+}
+#view .daily-calendar .calendar-day-return,
+#view .daily-calendar .calendar-day small{
+ font-size:clamp(8px,1.9vw,10px)!important;
+ line-height:1.15!important;
+}
+@media(max-width:600px){
+ #view .daily-calendar .calendar-weekdays,
+ #view .daily-calendar .calendar-days{min-width:490px!important}
+ #view .daily-calendar .calendar-day{min-width:0!important}
+}
+@media(max-width:380px){
+ #view .daily-calendar .calendar-weekdays,
+ #view .daily-calendar .calendar-days{min-width:490px!important}
+}
+
 </style>
 </head>
 <body>
