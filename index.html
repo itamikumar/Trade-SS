@@ -1362,8 +1362,40 @@ Notes(){const e=en||{};return `<div class="box form"><div><label>Date</label><in
 'Live Chart'(){return '<section class="live-shell"><div class="live-head"><div><div class="muted">DELTA EXCHANGE INDIA · PERPETUAL</div><h2 style="margin:3px 0">XAUTUSD <span class="muted">/ USD</span></h2><div class="live-price" id="livePrice">—</div></div><div class="live-status"><i class="live-dot" id="liveDot"></i><span id="liveStatus">Connecting to market…</span></div></div><div class="live-controls" id="liveTimeframes">'+['1m','3m','5m','15m','30m','1h','2h','4h','6h','12h','1d'].map(x=>'<button type="button" data-live-tf="'+x+'" class="'+(x===liveResolution?'active':'')+'">'+x+'</button>').join('')+'<button type="button" onclick="refreshLiveChart()">↻ Refresh</button></div><div class="live-chart-wrap"><div id="liveChartCanvas"></div></div><div class="live-foot"><span id="liveOhlc">O — &nbsp; H — &nbsp; L — &nbsp; C —</span><span>Market data · Delta Exchange</span></div><p class="muted" id="liveChartError" style="margin:8px 0 0">Scroll left to load older historical candles…</p></section>'},Setup(){const s=S.s,i=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" data-s="${k}" value="${esc(s[k])}" onchange="setS(this)"></div>`;
  return `<div class="box form">${i('account','Account / broker name')}<div><label>Instrument</label><input value="XAUTUSD" disabled></div><div><label>Reporting currency</label><input value="INR" disabled></div>${i('initcap','Initial capital (INR)','number')}${i('start','Tracking start date','date')}${i('firstYear','First year on Yearly tab','number')}
  <div style="grid-column:1/-1"><label>Strategy list (one per line, feeds the Strategy dropdown)</label><textarea rows="6" data-s="strategies" onchange="setS(this)">${esc(s.strategies.join('\n'))}</textarea></div></div>
+ <section class="box" style="margin-top:16px"><div class="row" style="align-items:center"><div><span class="eyebrow">EXCHANGE CONNECTION</span><h2 style="margin:4px 0">Delta Exchange India</h2></div><span id="deltaConnectionBadge" class="muted">Checking connection…</span></div><p class="muted">Connect your own Delta account to import trading records automatically. Each TRADE-SS user has a separate private connection. Use a Delta API key with <b>Read Data only</b>; do not enable Trading permissions.</p><div class="form"><div><label>Delta API Key</label><input id="deltaApiKey" type="password" autocomplete="off" placeholder="Paste your API key"></div><div><label>Delta API Secret</label><input id="deltaApiSecret" type="password" autocomplete="new-password" placeholder="Paste your API secret"></div></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="primary" id="deltaConnectBtn" onclick="connectDeltaAccount()">Verify &amp; connect</button><button type="button" id="deltaDisconnectBtn" onclick="disconnectDeltaAccount()" hidden>Disconnect</button></div><p class="muted" id="deltaConnectionStatus" style="margin-bottom:0">Credentials are sent only to the secure Supabase function, tested with Delta, then encrypted before storage. They are never saved in this browser or GitHub.</p></section>
  <p class="muted">XAUTUSD: 1 lot = 0.001 XAUT; price tick = $0.01. Gross P/L (INR) = price move (USD) × lots × 0.001 × ₹85. Risk uses the same formula with the entry-to-stop distance. Estimated margin = entry price × lots × 0.001 × ₹85 ÷ 100. Maker and taker fees are both 0.01% of each execution's USD position notional (entry and exit), converted to INR at ₹85/USD and deducted from trade P&amp;L. Funding is entered separately in INR: positive means received, negative means paid. Entry, exit, stop-loss and take-profit prices are entered in USD.</p>`}
 };
+async function loadDeltaConnectionStatus(){
+ const badge=$('deltaConnectionBadge'),status=$('deltaConnectionStatus'),disconnect=$('deltaDisconnectBtn');
+ if(!badge||!status)return;
+ try{
+  const{data,error}=await sb.functions.invoke('delta-account',{body:{action:'status'}});
+  if(error)throw error;
+  if(data?.connected){badge.textContent='Connected';badge.style.color='var(--win)';disconnect.hidden=false;status.textContent='Your Delta account is connected securely. Automatic history syncing will be enabled after the history importer is completed.'}
+  else{badge.textContent='Not connected';badge.style.color='var(--muted)';disconnect.hidden=true;status.textContent='Enter your Delta Read Data API credentials to connect this account.'}
+ }catch(e){badge.textContent='Status unavailable';status.textContent='Could not check connection: '+(e.message||e)}
+}
+async function connectDeltaAccount(){
+ const key=$('deltaApiKey')?.value.trim(),secret=$('deltaApiSecret')?.value.trim(),btn=$('deltaConnectBtn'),status=$('deltaConnectionStatus');
+ if(!key||!secret){toast('Enter both Delta API fields.');return}
+ btn.disabled=true;btn.textContent='Verifying…';status.textContent='Testing your Delta API credentials securely…';
+ try{
+  const{data,error}=await sb.functions.invoke('delta-account',{body:{action:'connect',api_key:key,api_secret:secret}});
+  if(error)throw error;
+  if(!data?.connected)throw new Error(data?.error||'Delta connection could not be verified.');
+  $('deltaApiKey').value='';$('deltaApiSecret').value='';
+  toast('Delta account connected securely.');
+  await loadDeltaConnectionStatus();
+ }catch(e){status.textContent='Connection failed: '+(e.message||e);toast('Delta connection failed.')}
+ finally{btn.disabled=false;btn.textContent='Verify & connect'}
+}
+async function disconnectDeltaAccount(){
+ if(!confirm('Disconnect your Delta account from TRADE-SS? Existing imported records will not be deleted.'))return;
+ const btn=$('deltaDisconnectBtn'),status=$('deltaConnectionStatus');btn.disabled=true;
+ try{const{data,error}=await sb.functions.invoke('delta-account',{body:{action:'disconnect'}});if(error)throw error;if(!data?.disconnected)throw new Error('Could not disconnect.');toast('Delta account disconnected.');await loadDeltaConnectionStatus()}
+ catch(e){status.textContent='Could not disconnect: '+(e.message||e)}
+ finally{btn.disabled=false}
+}
 function importedNumber(v){const n=Number(String(v??'').replace(/,/g,''));return Number.isFinite(n)?n:0}
 function importedTime(v){if(!v)return NaN;let s=String(v).replace(/ IST Asia\/Kolkata$/,'').trim().replace(' ','T'),extra=0;const m=s.match(/\.(\d+)(?=[+-]\d{2}:\d{2}$)/);if(m){const digits=m[1],ms=Number((digits+'000').slice(0,3));extra=Number('0.'+digits)*1000-ms;s=s.replace('.'+digits,'.'+String(ms).padStart(3,'0'))}return Date.parse(s)+extra}
 function makeImportedTrades(){
@@ -1489,6 +1521,7 @@ function render(){
  const previousTab=workspace.dataset.activeTab||'';
  const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
  workspace.innerHTML=V[tab]();
+ if(tab==='Setup')loadDeltaConnectionStatus();
  workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
  void workspace.offsetWidth;
  if(previousTab&&previousTab!==tab){
