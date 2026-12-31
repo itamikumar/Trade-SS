@@ -2177,6 +2177,20 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .daily-pro-empty{font-size:5.5px!important}
  #view .daily-pro-blank{min-height:64px!important}
 }
+
+/* Daily calendar readability and Indian exchange non-trading days. */
+.daily-pro-day.holiday{background:color-mix(in srgb,#d6a64a 13%,var(--card));border-color:color-mix(in srgb,#d6a64a 48%,var(--line))}
+.daily-pro-day.weekend{background:color-mix(in srgb,var(--muted) 10%,var(--card));border-style:dashed}
+.daily-pro-day .daily-pro-pnl{font-size:clamp(10px,1.25vw,13px);line-height:1.25;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow:visible;text-overflow:clip}
+.daily-pro-empty{font-size:8px;font-weight:900;letter-spacing:.01em}
+.daily-pro-legend .holiday-dot{background:#d6a64a}
+@media(max-width:760px){
+ #view .daily-pro-pnl{font-size:clamp(8px,2.5vw,10px)!important;font-weight:950!important;letter-spacing:-.035em!important;text-align:left!important}
+ #view .daily-pro-empty{font-size:6.5px!important;font-weight:950!important;letter-spacing:-.02em!important}
+ #view .daily-pro-day.holiday{border:1px solid #d6a64a!important;background:rgba(214,166,74,.16)!important}
+ #view .daily-pro-day.weekend{border:1px dashed var(--muted)!important;background:color-mix(in srgb,var(--muted) 12%,var(--card))!important}
+}
+
 </style>
 </head>
 <body>
@@ -2465,12 +2479,20 @@ Transactions(){return `<div class="analytics-toolbar"><div><span class="eyebrow"
  ${tbl(['Date','Type','Amount','Source'],imported.map(x=>`<tr><td>${esc(x.flow_date)}</td><td>${esc(x.type)}</td><td>${f(+x.amount)}</td><td><span class="muted">Delta Exchange CSV</span></td></tr>`).join('')||'<tr><td colspan="4">No deposits or withdrawals found. Upload an updated Delta Asset History CSV in Transactions.</td></tr>')}</div>`},
 Daily(){
  const nDays=new Date(Y,M,0).getDate(),offset=new Date(Y,M-1,1).getDay();
- const days=Array.from({length:nDays},(_,i)=>{const day=i+1,date=Y+'-'+pad(M)+'-'+pad(day),tr=S.t.filter(t=>t.trade_date===date),pnl=sum(tr.map(net)),w=tr.filter(t=>net(t)>0).length,l=tr.filter(t=>net(t)<0).length;return{day,date,tr,pnl,w,l,status:tr.length?(pnl>0?'profit':pnl<0?'loss':'flat'):'empty'}});
+ const nseHolidays2026={
+  '2026-01-26':'Republic Day','2026-03-03':'Holi','2026-03-26':'Ram Navami','2026-03-31':'Mahavir Jayanti',
+  '2026-04-03':'Good Friday','2026-04-14':'Ambedkar Jayanti','2026-05-01':'Maharashtra Day',
+  '2026-05-28':'Bakri Id','2026-06-26':'Muharram','2026-09-14':'Ganesh Chaturthi',
+  '2026-10-02':'Gandhi Jayanti','2026-10-20':'Dussehra','2026-11-10':'Diwali-Balipratipada',
+  '2026-11-24':'Guru Nanak Jayanti','2026-12-25':'Christmas'
+ };
+ const shortPnl=v=>{const a=Math.abs(v),n=a>=100000?(a/100000).toFixed(1)+'L':a>=1000?(a/1000).toFixed(1)+'K':Math.round(a).toString();return (v<0?'−':' +'.trim())+'₹'+n};
+ const days=Array.from({length:nDays},(_,i)=>{const day=i+1,date=Y+'-'+pad(M)+'-'+pad(day),tr=S.t.filter(t=>t.trade_date===date),pnl=sum(tr.map(net)),w=tr.filter(t=>net(t)>0).length,l=tr.filter(t=>net(t)<0).length,dt=new Date(Y,M-1,day),holiday=nseHolidays2026[date]||'',weekend=dt.getDay()===0||dt.getDay()===6;return{day,date,tr,pnl,w,l,holiday,weekend,status:tr.length?(pnl>0?'profit':pnl<0?'loss':'flat'):holiday?'holiday':weekend?'weekend':'empty'}});
  const active=days.filter(d=>d.tr.length),total=sum(days.map(d=>d.pnl)),wins=active.filter(d=>d.pnl>0).length,losses=active.filter(d=>d.pnl<0).length,tradeN=active.reduce((n,d)=>n+d.tr.length,0),winN=active.reduce((n,d)=>n+d.w,0),best=active.slice().sort((a,b)=>b.pnl-a.pnl)[0],worst=active.slice().sort((a,b)=>a.pnl-b.pnl)[0],avg=active.length?total/active.length:0;
  const W=700,left=24,right=14,base=84,bw=Math.max(8,Math.min(15,(W-left-right)/nDays-5)),max=Math.max(1,...days.map(d=>Math.abs(d.pnl)));
  let graph='<svg class="daily-quant-svg" viewBox="0 0 700 174" role="img" aria-label="Daily profit and loss chart"><line class="chart-zero" x1="'+left+'" x2="'+(W-right)+'" y1="'+base+'" y2="'+base+'"/>';
  days.forEach((d,i)=>{const x=left+i*((W-left-right)/nDays)+2.5,h=Math.abs(d.pnl)/max*61,y=d.pnl>=0?base-h:base;graph+='<rect class="chart-bar '+(d.pnl>=0?'chart-bar-positive':'chart-bar-negative')+'" style="--bar-delay:'+(i*18)+'ms" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(d.tr.length?2:0,h).toFixed(1)+'" rx="3" fill="'+(d.pnl>0?'var(--win)':d.pnl<0?'var(--loss)':'var(--muted)')+'" opacity="'+(d.tr.length?'.95':'.12')+'"><title>'+d.date+' · '+(d.tr.length?cl(d.pnl):'No trades')+' · '+d.tr.length+' trades</title></rect>';if(d.day===1||d.day%5===0||d.day===nDays)graph+='<text class="chart-axis" x="'+(x+bw/2).toFixed(1)+'" y="164" text-anchor="middle">'+d.day+'</text>'});graph+='</svg>';
- const cells=Array.from({length:offset},()=>'<div class="daily-pro-blank"></div>').concat(days.map(d=>'<article class="daily-pro-day '+d.status+'"><div class="daily-pro-top"><span class="daily-pro-date">'+d.day+'</span><span class="daily-pro-count">'+(d.tr.length?d.tr.length+' TRD':'—')+'</span></div>'+(d.tr.length?'<div class="daily-pro-pnl '+(d.pnl>=0?'positive':'negative')+'">'+cl(d.pnl)+'</div><div class="daily-pro-foot"><span>'+d.w+'W / '+d.l+'L</span><span>'+pc(d.w/d.tr.length)+'</span></div>':'<div class="daily-pro-empty">NO TRADES</div>')+'</article>'));
+ const cells=Array.from({length:offset},()=>'<div class="daily-pro-blank"></div>').concat(days.map(d=>'<article class="daily-pro-day '+d.status+'" title="'+d.date+' · '+(d.tr.length?'Net P/L '+cl(d.pnl)+' · '+d.tr.length+' trades':d.holiday|| (d.weekend?'Weekend':'No trades'))+'"><div class="daily-pro-top"><span class="daily-pro-date">'+d.day+'</span><span class="daily-pro-count">'+(d.tr.length?d.tr.length+' TRD':'—')+'</span></div>'+(d.tr.length?'<div class="daily-pro-pnl '+(d.pnl>=0?'positive':'negative')+'" aria-label="Net P/L '+cl(d.pnl)+'">'+shortPnl(d.pnl)+'</div><div class="daily-pro-foot"><span>'+d.w+'W / '+d.l+'L</span><span>'+pc(d.w/d.tr.length)+'</span></div>':'<div class="daily-pro-empty">'+(d.holiday?'HOLIDAY':d.weekend?'WEEKEND':'NO TRADES')+'</div>')+'</article>'));
  const recent=active.slice().reverse().slice(0,6).map(d=>'<tr><td>'+d.date+'</td><td>'+d.tr.length+'</td><td>'+d.w+'</td><td>'+d.l+'</td><td class="'+(d.pnl>=0?'positive':'negative')+'">'+cl(d.pnl)+'</td></tr>').join('');
  return '<section class="daily-pro-shell"><div class="daily-pro-header"><div><span class="eyebrow">DAILY PERFORMANCE / QUANTITATIVE VIEW</span><h2>'+MN[M-1]+' '+Y+'</h2></div><div class="daily-pro-legend"><span><i class="legend-dot profit-dot"></i>Profit</span><span><i class="legend-dot loss-dot"></i>Loss</span><span><i class="legend-dot empty-dot"></i>No trades</span></div></div>'+
  '<div class="daily-pro-kpis">'+kpi('Monthly net P/L',cl(total))+kpi('Trading days',active.length)+kpi('Winning / losing days',wins+' / '+losses)+kpi('Total trades',tradeN)+kpi('Trade win rate',pc(tradeN?winN/tradeN:0))+kpi('Average / active day',cl(avg))+'</div>'+
