@@ -1957,7 +1957,7 @@ function openTradeDetails(id){
  };
  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
 }
-function render(){
+function render(skipMotion=false){
  $('tabs').innerHTML=TABS.map(t=>{const short={Dashboard:'Dash',Trades:'Trades',Transactions:'Txns','Live Chart':'Chart','Cash Flow':'Cash',Daily:'Daily',Monthly:'Month',Yearly:'Year',Strategies:'Strategy',Notes:'Notes'}[t]||t;return `<button class="${t===tab?'on':''}" data-tab="${t}" aria-label="${t}" title="${t}">${short}</button>`}).join('');
  const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
  if(tab==='Dashboard'&&!workspaceCalendarHandlerBound){$('view').addEventListener('click',e=>{const month=e.target.closest('[data-calendar-month]'),year=e.target.closest('[data-calendar-year]');if(month){dashboardCalMonth=+month.dataset.calendarMonth;render()}else if(year){dashboardCalYear=+year.dataset.calendarYear;render()}});workspaceCalendarHandlerBound=true;}
@@ -2134,7 +2134,7 @@ async function load(){
  if(cached){
   S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];
   S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});
-  mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render();
+  mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render(true);
  }else{
   $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
  }
@@ -2166,7 +2166,7 @@ async function load(){
     S.x=cloudRows;writeLocalExchangeRows(cloudRows);
     mergeImportedCashflows();buildTradeState(a.data||[]);
     writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
-    render();
+    render(true);
    }catch(exchangeError){
     console.warn('Background exchange history sync failed',exchangeError);
    }
@@ -2178,7 +2178,7 @@ async function load(){
    sb.storage.from(BUCKET).createSignedUrls(paths,3600).then(({data:sg,error})=>{
     if(error)return;
     (sg||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl});
-    render();
+    render(true);
    }).catch(e=>console.warn('Screenshot URL refresh failed',e));
   }
  }catch(error){
