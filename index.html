@@ -1973,9 +1973,12 @@ function render(skipMotion=false){
  const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
  workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
  workspace.innerHTML=V[tab]();
- if(previousTab&&previousTab!==tab){
-  workspace.classList.add(nextIndex>previousIndex?'view-slide-forward':'view-slide-backward');
- }else workspace.classList.add('view-enter');
+ /* Startup/background data refreshes must never replay workspace entrance motion. */
+ if(!skipMotion){
+  if(previousTab&&previousTab!==tab){
+   workspace.classList.add(nextIndex>previousIndex?'view-slide-forward':'view-slide-backward');
+  }else workspace.classList.add('view-enter');
+ }
  workspace.dataset.activeTab=tab;
 
  if(tab==='Live Chart')initLiveChart();else stopLiveChart();
