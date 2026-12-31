@@ -1776,6 +1776,40 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
   }
 }
 
+
+/* Final mobile text-fit pass: never crop text inside cards, labels or navigation. */
+@media(max-width:760px){
+  #view :where(h1,h2,h3,h4,h5,p,label,small,strong,b,em,span,td,th,legend,figcaption,a){
+    max-width:100%!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+  }
+  #view :where(.pro-dash-kpi strong,.pro-strategy-highlight strong,
+    .strategy-summary article>strong,.daily-pro-pnl,.calendar-day-return,
+    .calendar-period-return,.calendar-trade-main>b){
+    white-space:normal!important;
+    height:auto!important;
+  }
+  #tabs.tabs{
+    display:flex!important;flex-wrap:nowrap!important;
+    justify-content:flex-start!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    scrollbar-width:none!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  #tabs.tabs button{
+    flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+    max-width:none!important;padding:8px 9px!important;
+    white-space:nowrap!important;overflow:visible!important;
+    text-overflow:clip!important;
+  }
+  #view .pro-dash-insights{
+    overflow:visible!important;
+  }
+}
+
 </style>
 </head>
 <body>
