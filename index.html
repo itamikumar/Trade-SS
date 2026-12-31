@@ -1361,6 +1361,13 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
  }
 }
 
+/* User-requested global motion timing: all CSS animations and transitions run for 2 seconds.
+   Smoothness is optimized with compositor-friendly properties where possible; actual FPS is device/browser controlled. */
+*,*::before,*::after{
+ animation-duration:2s!important;
+ transition-duration:2s!important;
+}
+
 </style>
 </head>
 <body>
