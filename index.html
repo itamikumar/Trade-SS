@@ -1539,20 +1539,8 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 }
 
 
-/* Donut charts: reveal each arc continuously, like drawing the circle by hand. */
-.pro-donut svg .chart-donut-segment{
- stroke-linecap:round!important;
- stroke-dasharray:0 100;
- animation:chartDonutDraw 1900ms linear both!important;
- animation-delay:var(--donut-delay,0ms)!important;
-}
-@keyframes chartDonutDraw{
- from{stroke-dasharray:0 100}
- to{stroke-dasharray:var(--donut-share,0) calc(100 - var(--donut-share,0))}
-}
-@media(prefers-reduced-motion:reduce){
- .pro-donut svg .chart-donut-segment{animation:none!important}
-}
+/* Donut arcs are animated by requestAnimationFrame for consistent SVG rendering. */
+.pro-donut svg .chart-donut-segment{stroke-linecap:round!important;animation:none!important}
 
 </style>
 </head>
@@ -1733,7 +1721,7 @@ const months=()=>MN.map((_,i)=>per(...mr(Y,i+1)));
  function donutChart(items,centerLabel){
  const total=items.reduce((n,x)=>n+Math.max(0,Number(x.value)||0),0),radius=38;
  let offset=0,svg='<svg viewBox="0 0 120 120" role="img" aria-label="'+esc(centerLabel)+' distribution chart" style="width:132px;max-width:42%;height:auto;flex:0 0 auto"><circle cx="60" cy="60" r="'+radius+'" fill="none" stroke="#29384b" stroke-width="13"/>';
- if(total){items.forEach(x=>{const share=Math.max(0,Number(x.value)||0)/total*100;if(share>0){svg+='<circle class="chart-donut-segment" style="--donut-delay:'+(items.indexOf(x)*140)+'ms;--donut-share:'+share+'" cx="60" cy="60" r="'+radius+'" fill="none" stroke="'+x.color+'" stroke-width="13" pathLength="100" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 60 60)"><title>'+esc(x.label)+': '+x.value+'</title></circle>';offset+=share}})}
+ if(total){items.forEach(x=>{const share=Math.max(0,Number(x.value)||0)/total*100;if(share>0){svg+='<circle class="chart-donut-segment" data-share="'+share+'" cx="60" cy="60" r="'+radius+'" fill="none" stroke="'+x.color+'" stroke-width="13" pathLength="100" stroke-dasharray="0 100" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 60 60)"><title>'+esc(x.label)+': '+x.value+'</title></circle>';offset+=share}})}
  svg+='<text x="60" y="56" text-anchor="middle" fill="#edf3fa" font-size="19" font-weight="800">'+total+'</text><text x="60" y="70" text-anchor="middle" fill="#8c9bad" font-size="8">'+esc(centerLabel)+'</text></svg>';
  const legend=items.map(x=>'<div class="pro-donut-row"><i style="background:'+x.color+'"></i><span>'+esc(x.label)+'</span><b>'+x.value+'</b><small>'+(total?Math.round(x.value/total*100):0)+'%</small></div>').join('');
  return '<div class="pro-donut">'+svg+'<div class="pro-donut-legend">'+legend+'</div></div>';
@@ -2052,6 +2040,29 @@ function openTradeDetails(id){
  };
  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
 }
+ function animateDonutCharts(root){
+  if(!root)return;
+  const circles=[...root.querySelectorAll('.pro-donut svg .chart-donut-segment')];
+  if(!circles.length)return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   circles.forEach(circle=>{const share=Math.max(0,Math.min(100,Number(circle.dataset.share)||0));circle.setAttribute('stroke-dasharray',share+' '+(100-share))});
+   return;
+  }
+  const start=performance.now(),duration=1650,stagger=85;
+  circles.forEach((circle,index)=>{
+   const share=Math.max(0,Math.min(100,Number(circle.dataset.share)||0));
+   circle.setAttribute('stroke-dasharray','0 100');
+   const begin=start+index*stagger;
+   const draw=now=>{
+    const progress=Math.max(0,Math.min(1,(now-begin)/duration));
+    const eased=1-Math.pow(1-progress,3);
+    const visible=share*eased;
+    circle.setAttribute('stroke-dasharray',visible.toFixed(3)+' '+(100-visible).toFixed(3));
+    if(progress<1)requestAnimationFrame(draw);
+   };
+   requestAnimationFrame(draw);
+  });
+ }
 function render(skipMotion=false){
  $('tabs').innerHTML=TABS.map(t=>{const short={Dashboard:'Dash',Trades:'Trades',Transactions:'Txns','Live Chart':'Chart','Cash Flow':'Cash',Daily:'Daily',Monthly:'Month',Yearly:'Year',Strategies:'Strategy',Notes:'Notes'}[t]||t;return `<button class="${t===tab?'on':''}" data-tab="${t}" aria-label="${t}" title="${t}">${short}</button>`}).join('');
  const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
@@ -2068,6 +2079,7 @@ function render(skipMotion=false){
  const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
  workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
  workspace.innerHTML=V[tab]();
+  animateDonutCharts(workspace);
  /* Startup/background data refreshes must never replay workspace entrance motion. */
  if(!skipMotion){
   if(previousTab&&previousTab!==tab){
