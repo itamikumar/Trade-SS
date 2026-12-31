@@ -1373,7 +1373,7 @@ async function loadDeltaConnectionStatus(){
   if(error)throw error;
   if(data?.connected){badge.textContent='Connected';badge.style.color='var(--win)';disconnect.hidden=false;status.textContent='Your Delta account is connected securely. Automatic history syncing will be enabled after the history importer is completed.'}
   else{badge.textContent='Not connected';badge.style.color='var(--muted)';disconnect.hidden=true;status.textContent='Enter your Delta Read Data API credentials to connect this account.'}
- }catch(e){badge.textContent='Status unavailable';status.textContent='Could not check connection: '+(e.message||e)}
+ }catch(e){let detail=e?.message||'Unknown status error';try{const response=e?.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();if(payload?.error)detail=String(payload.error);else if(payload?.message)detail=String(payload.message)}}catch(_){}badge.textContent='Status unavailable';status.textContent='Could not check connection: '+detail}
 }
 async function connectDeltaAccount(){
  const key=$('deltaApiKey')?.value.trim(),secret=$('deltaApiSecret')?.value.trim(),btn=$('deltaConnectBtn'),status=$('deltaConnectionStatus');
