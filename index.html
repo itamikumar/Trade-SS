@@ -2400,6 +2400,18 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dashboard .daily-calendar .calendar-pad{min-height:48px!important}
 }
 
+
+/* Compact horizontal percentage-generated strip */
+.pro-return-section{padding:9px 11px;gap:7px;border-radius:11px}
+.pro-return-heading{align-items:center;min-height:0}
+.pro-return-heading .eyebrow{font-size:8px;letter-spacing:.12em}
+.pro-return-heading h3{font-size:12px;margin:1px 0 0}
+.pro-return-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pro-return-card{padding:7px 9px;gap:3px;border-radius:8px}
+.pro-return-card>span{font-size:8px;letter-spacing:.045em;white-space:nowrap}
+.pro-return-card strong{font-size:clamp(16px,2vw,21px);line-height:1.2}
+.pro-return-card small{font-size:8px;line-height:1.25}
+@media(max-width:600px){.pro-return-section{padding:8px 9px;gap:6px}.pro-return-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pro-return-card{padding:6px 5px;gap:3px}.pro-return-card>span{font-size:7px;letter-spacing:0}.pro-return-card strong{font-size:clamp(14px,4vw,18px)}.pro-return-card small{font-size:7px;line-height:1.2}}
 </style>
 </head>
 <body>
@@ -2579,7 +2591,7 @@ function analyticsView(){
   const opening=bal(start),pct=opening>0?periodNet/opening*100:null;
   return '<article class="pro-return-card"><span>'+label+'</span><strong class="'+(periodNet>=0?'positive':'negative')+'">'+(pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%')+'</strong><small>'+cl(periodNet)+' net realized · Opening capital '+f(opening)+'</small></article>';
  };
- const returnPerformance='<section class="pro-return-section"><div class="pro-return-heading"><div><span class="eyebrow">ACCOUNT GROWTH</span><h3>Percentage generated</h3><p>Realized net trading return against opening account capital.</p></div><span class="pro-return-filter">Daily: today · Monthly and yearly: selected period</span></div><div class="pro-return-grid">'+periodReturn('TODAY · '+today,today,(()=>{const d=new Date(now);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})())+periodReturn('MONTH · '+selectedMonth,selectedRange[0],selectedMonthEnd)+periodReturn('YEAR · '+Y,selectedYearStart,selectedYearEnd)+'</div></section>';
+ const returnPerformance='<section class="pro-return-section"><div class="pro-return-heading"><div><span class="eyebrow">ACCOUNT GROWTH</span><h3>Percentage generated</h3></div></div><div class="pro-return-grid">'+periodReturn('TODAY · '+today,today,(()=>{const d=new Date(now);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})())+periodReturn('MONTH · '+selectedMonth,selectedRange[0],selectedMonthEnd)+periodReturn('YEAR · '+Y,selectedYearStart,selectedYearEnd)+'</div></section>';
  const a=S.t.filter(t=>t.trade_date>=selectedRange[0]&&t.trade_date<selectedRange[1]&&(analyticsStrategy==='all'||t.strategy===analyticsStrategy)).slice().sort((x,y)=>(x.trade_date||'').localeCompare(y.trade_date||'')||String(x.created_at||'').localeCompare(String(y.created_at||'')));
  const weekNow=new Date(),weekStart=new Date(weekNow);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+7);const weekStartKey=weekStart.getFullYear()+'-'+pad(weekStart.getMonth()+1)+'-'+pad(weekStart.getDate()),weekEndKey=weekEnd.getFullYear()+'-'+pad(weekEnd.getMonth()+1)+'-'+pad(weekEnd.getDate());const thisWeekTrades=S.t.filter(t=>t.trade_date>=weekStartKey&&t.trade_date<weekEndKey&&(analyticsStrategy==='all'||t.strategy===analyticsStrategy)),thisWeekNet=sum(thisWeekTrades.map(net)),weekMax=Math.max(1,...thisWeekTrades.map(t=>Math.abs(net(t)))),weekBarHeight=thisWeekNet===0?0:Math.max(3,Math.abs(thisWeekNet)/weekMax*24),weekLabel=weekStart.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' – '+new Date(weekEnd.getTime()-86400000).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}),weeklyChart='<div class="dash-weekly-performance"><div class="dash-weekly-head"><span class="eyebrow">THIS WEEK</span><small>'+weekLabel+'</small></div><div class="dash-weekly-meter"><i class="'+(thisWeekNet>=0?'gain':'loss')+'" style="height:'+weekBarHeight+'px"></i></div><div class="dash-weekly-foot"><span>'+thisWeekTrades.length+' trades</span><strong class="'+(thisWeekNet>=0?'positive':'negative')+'">'+cl(thisWeekNet)+'</strong></div></div>';
  const s=st(a),vals=a.map(net),wins=vals.filter(x=>x>0),losses=vals.filter(x=>x<0),grossWin=sum(wins),grossLoss=-sum(losses),fees=sum(a.map(t=>Math.abs(+(t.fees||0)))),funding=sum(a.map(t=>+(t.funding||0)));
