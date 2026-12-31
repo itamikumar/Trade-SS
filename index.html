@@ -2580,6 +2580,142 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dashboard .pro-strategy-highlight span{font-size:8px!important}
  #view .pro-dashboard .pro-strategy-highlight strong{font-size:13px!important}
 }
+
+/* TRADE / SS — cohesive professional interface system */
+:root{
+ --bg:#f4f6fa!important;--card:#ffffff!important;--text:#182235!important;
+ --muted:#748198!important;--line:#e3e8f0!important;--accent:#315fe8!important;
+ --win:#0b956b!important;--loss:#d94b59!important;
+ --glass-shadow:0 5px 20px rgba(24,39,75,.045)!important;
+}
+:root[data-theme="dark"]{
+ --bg:#0b1220!important;--card:#121d2e!important;--text:#e8eef9!important;
+ --muted:#91a0b8!important;--line:#26354b!important;--accent:#86a4ff!important;
+ --win:#43d5a0!important;--loss:#ff7885!important;
+ --glass-shadow:0 8px 24px rgba(0,0,0,.18)!important;
+}
+html{background:var(--bg)!important}
+body{background:var(--bg)!important;color:var(--text)!important;letter-spacing:0!important}
+.wrap{max-width:1440px!important;padding:clamp(12px,2vw,26px)!important}
+.app-header{
+ display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;
+ align-items:center!important;gap:22px!important;min-height:74px!important;
+ padding:12px 0 17px!important;margin-bottom:15px!important;
+ border-bottom:1px solid var(--line)!important;
+}
+.brand-mark{width:40px!important;height:40px!important;border-radius:12px!important}
+.brand-lockup h1{font-size:19px!important;letter-spacing:.045em!important}
+.brand-lockup small{font-size:9px!important;letter-spacing:.16em!important}
+.header-tabs{min-width:0!important;justify-content:center!important;margin:0!important;padding:0!important;gap:5px!important}
+.header-tabs button{font-size:12px!important;padding:9px 13px!important;border:1px solid transparent!important;background:transparent!important;color:var(--muted)!important;border-radius:9px!important;box-shadow:none!important}
+.header-tabs button.on{background:rgba(49,95,232,.10)!important;color:var(--accent)!important;border-color:rgba(49,95,232,.14)!important}
+.header-actions{flex-direction:row!important;align-items:center!important;gap:8px!important}
+.theme-switch{border-radius:10px!important;background:var(--card)!important}
+.theme-switch button{font-size:11px!important;padding:7px 9px!important}
+.logout-btn{font-size:11px!important;padding:8px 11px!important}
+#per{display:flex!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;margin:0 0 14px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important;box-shadow:var(--glass-shadow)!important}
+#per label{font-size:11px!important;font-weight:650!important;color:var(--muted)!important}
+#per input,#per select{min-height:35px!important}
+h2{font-size:16px!important;font-weight:700!important;letter-spacing:-.02em!important}
+.kpi,.box,.card,.panel,.login,.analytics-panel,.quant-metric,.live-shell{
+ background:var(--card)!important;border:1px solid var(--line)!important;
+ box-shadow:var(--glass-shadow)!important;backdrop-filter:none!important;
+}
+.kpi,.box,.card,.panel,.login,.analytics-panel{border-radius:14px!important}
+.kpi{padding:14px 15px!important}
+.kpi span{font-size:11px!important;color:var(--muted)!important}
+.kpi b{font-size:20px!important;font-weight:750!important;letter-spacing:-.035em!important}
+.box{padding:15px!important;margin-top:12px!important}
+.tabs button,.bar button,button,input,select,textarea{font-family:inherit!important}
+button{font-weight:650!important;border-radius:9px!important}
+button.primary{background:var(--accent)!important;border-color:var(--accent)!important}
+input,select,textarea{background:var(--card)!important;border-color:var(--line)!important;color:var(--text)!important;border-radius:9px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(49,95,232,.11)!important}
+label{font-weight:600!important;letter-spacing:.005em!important}
+.tbl{font-size:12px!important}
+.tbl th{font-size:10px!important;font-weight:750!important;letter-spacing:.045em!important;color:var(--muted)!important}
+.tbl th,.tbl td{padding:10px 11px!important;border-bottom:1px solid var(--line)!important}
+.tbl tbody tr:hover{background:rgba(100,125,165,.055)!important}
+.modal{z-index:1000!important;align-items:center!important;padding:18px!important}
+.panel{max-width:680px!important;padding:20px!important;border-radius:17px!important}
+.login{max-width:390px!important;margin:10vh auto 0!important;padding:25px!important}
+.login h1{font-size:22px!important;letter-spacing:-.03em!important}
+.toast{z-index:1200!important}
+.analytics-shell{gap:13px!important}
+.analytics-toolbar h2{font-size:24px!important}
+.analytics-hero{border-radius:16px!important;box-shadow:0 10px 26px rgba(24,52,105,.13)!important}
+.quant-grid{gap:10px!important}
+.quant-metric{border-radius:12px!important;padding:13px!important}
+.analytics-panel{padding:15px!important}
+.panel-heading h3{font-size:14px!important}
+.live-shell{border-radius:14px!important;padding:14px!important}
+.live-chart-wrap{border-radius:10px!important;overflow:hidden!important}
+.card{overflow:hidden!important}
+.card .in{padding:13px!important}
+.drop{border-color:var(--line)!important;background:var(--card)!important}
+.pro-dashboard{gap:13px!important}
+#view .pro-dashboard .dashboard-calendars{
+ order:2!important;width:100%!important;padding:16px!important;
+ border:1px solid var(--line)!important;border-radius:16px!important;
+ background:var(--card)!important;box-shadow:var(--glass-shadow)!important;
+}
+#view .pro-dashboard .dashboard-calendar-grid{gap:12px!important}
+#view .pro-dashboard .calendar-panel{
+ border:1px solid var(--line)!important;border-radius:12px!important;
+ background:var(--bg)!important;padding:13px!important;
+}
+#view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{
+ border-radius:8px!important;border:1px solid transparent!important;
+}
+#view .pro-dashboard .calendar-day{background:var(--card)!important}
+#view .pro-dashboard .calendar-day:hover{border-color:var(--accent)!important}
+#view .pro-dashboard .pro-strategy-panel{
+ border:1px solid var(--line)!important;border-radius:13px!important;
+ background:var(--card)!important;box-shadow:var(--glass-shadow)!important;
+}
+#view .pro-dashboard .pro-strategy-note{display:none!important}
+@media(max-width:900px){
+ .app-header{grid-template-columns:1fr auto!important;gap:10px!important}
+ .header-tabs{grid-column:1/-1!important;grid-row:2!important;justify-content:flex-start!important;overflow-x:auto!important}
+ .header-actions{grid-column:2!important;grid-row:1!important}
+}
+@media(max-width:600px){
+ .wrap{padding:10px!important}
+ .app-header{padding:8px 0 10px!important;margin-bottom:10px!important;min-height:0!important}
+ .brand-mark{width:34px!important;height:34px!important}
+ .brand-lockup{gap:8px!important}
+ .brand-lockup h1{font-size:16px!important}
+ .brand-lockup small{font-size:7px!important;letter-spacing:.13em!important}
+ .header-actions{gap:5px!important}
+ .theme-switch button{font-size:9px!important;padding:6px 7px!important}
+ .logout-btn{font-size:10px!important;padding:7px 8px!important}
+ .header-tabs{gap:4px!important;padding:5px 0 7px!important}
+ .header-tabs button{font-size:11px!important;padding:8px 10px!important}
+ #per{padding:8px!important;gap:6px!important;margin-bottom:10px!important}
+ #per input{width:68px!important}
+ #per select{max-width:125px!important}
+ .kpis{gap:7px!important}
+ .kpi{padding:10px!important;border-radius:11px!important}
+ .kpi span{font-size:9px!important}
+ .kpi b{font-size:16px!important}
+ .box{padding:11px!important;border-radius:12px!important}
+ .analytics-toolbar h2{font-size:20px!important}
+ .analytics-hero{padding:16px!important}
+ .hero-value{font-size:30px!important}
+ .hero-side b{font-size:15px!important}
+ .quant-grid{gap:7px!important}
+ .quant-metric{padding:10px!important}
+ .quant-metric strong{font-size:17px!important}
+ .analytics-panel{padding:11px!important}
+ .panel{padding:13px!important}
+ .login{margin:8vh auto 0!important;padding:19px!important}
+ #view .pro-dashboard .dashboard-calendars{padding:10px!important}
+ #view .pro-dashboard .dashboard-calendar-grid{gap:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
