@@ -2716,6 +2716,46 @@ label{font-weight:600!important;letter-spacing:.005em!important}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
+
+/* DASHBOARD LAYOUT CORRECTION — calendar first, wider and denser */
+#view .pro-dashboard{display:flex!important;flex-direction:column!important;gap:10px!important}
+#view .pro-dashboard .dashboard-calendars{order:0!important;width:100%!important;min-width:0!important;padding:16px!important;margin:0!important}
+#view .pro-dashboard .dashboard-calendar-grid{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
+#view .pro-dashboard .daily-calendar{grid-column:auto!important}
+#view .pro-dashboard .calendar-panel{min-width:0!important;padding:13px!important}
+#view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important}
+#view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:clamp(58px,6.2vw,82px)!important;min-height:clamp(58px,6.2vw,82px)!important;padding:7px 3px!important}
+#view .pro-dashboard .calendar-period-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#view .pro-dashboard .calendar-period{min-height:58px!important;height:auto!important;padding:7px 4px!important}
+#view .pro-dashboard .pro-dash-main{grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr)!important}
+#view .pro-dashboard .pro-dash-main .pro-dash-equity,#view .pro-dashboard .pro-dash-main .pro-dash-risk,#view .pro-dashboard .pro-dash-lower .pro-dash-panel{min-height:0!important}
+@media(max-width:760px){
+ #view .pro-dashboard{display:flex!important;flex-direction:column!important;gap:9px!important}
+ #view .pro-dashboard .dashboard-calendars{order:0!important;padding:10px!important}
+ #view .pro-dashboard .calendar-section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:7px!important}
+ #view .pro-dashboard .calendar-section-head>div:first-child{flex:1 1 auto!important}
+ #view .pro-dashboard .calendar-section-head h3{font-size:14px!important}
+ #view .pro-dashboard .calendar-nav{display:flex!important;flex:0 1 auto!important;width:auto!important}
+ #view .pro-dashboard .calendar-nav select{max-width:112px!important}
+ #view .pro-dashboard .calendar-legend{flex:1 0 100%!important}
+ #view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;width:100%!important}
+ #view .pro-dashboard .daily-calendar{grid-column:1/-1!important}
+ #view .pro-dashboard .daily-calendar .calendar-day,#view .pro-dashboard .daily-calendar .calendar-pad{height:clamp(52px,14vw,68px)!important;min-height:clamp(52px,14vw,68px)!important}
+ #view .pro-dashboard .calendar-panel{padding:9px!important}
+ #view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{gap:4px!important}
+ #view .pro-dashboard .calendar-day b{font-size:11px!important}
+ #view .pro-dashboard .calendar-day-return{font-size:clamp(8px,2.6vw,10px)!important}
+ #view .pro-dashboard .calendar-period{min-height:48px!important;padding:6px 3px!important}
+ #view .pro-dashboard .pro-dash-main,#view .pro-dashboard .pro-dash-lower{display:flex!important;flex-flow:row nowrap!important;gap:9px!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:1px 1px 8px!important;scroll-snap-type:x proximity!important;-webkit-overflow-scrolling:touch!important}
+ #view .pro-dashboard .pro-dash-main>.pro-dash-panel,#view .pro-dashboard .pro-dash-lower>.pro-dash-panel{flex:0 0 min(86vw,390px)!important;width:min(86vw,390px)!important;min-width:min(86vw,290px)!important;max-width:390px!important;min-height:0!important;scroll-snap-align:start!important}
+}
+@media(max-width:380px){
+ #view .pro-dashboard .calendar-section-head{gap:6px!important}
+ #view .pro-dashboard .calendar-nav select{max-width:98px!important;font-size:10px!important}
+ #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:50px!important;min-height:50px!important}
+ #view .pro-dashboard .calendar-period{min-height:44px!important}
+}
+
 </style>
 </head>
 <body>
@@ -2937,7 +2977,7 @@ function analyticsView(){
  const topHours=activeHours.slice().sort((x,y)=>y.p-x.p).slice(0,3),hourMax=Math.max(1,...topHours.map(x=>Math.abs(x.p)));
  const dashboardInsights='<div class="pro-dash-insights"><div class="pro-insight-top"><span class="eyebrow">PERIOD INSIGHTS</span><span>'+s.n+' TRADES</span></div><div class="pro-insight-donut">'+donutChart([{label:'Wins',value:s.w,color:'#21c995'},{label:'Losses',value:s.l,color:'#ef6570'},{label:'Breakeven',value:s.be,color:'#e8ad36'}],'RESULTS')+'</div></div>';
  return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top">'+dashboardInsights+'<div class="pro-dash-side"><div class="analytics-filters dashboard-date-controls"><div class="dash-custom-select" id="dashMonthSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;month&quot;)">'+MN[M-1]+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options" id="dashMonthOptions" role="listbox">'+MN.map((name,i)=>'<button type="button" role="option" aria-selected="'+(M===i+1)+'" onclick="setDashboardMonthChoice('+(i+1)+')">'+name+'</button>').join('')+'</div></div><div class="dash-custom-select dash-year-select" id="dashYearSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;year&quot;)">'+Y+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options dash-year-options" id="dashYearOptions" role="listbox">'+Array.from({length:101},(_,i)=>2000+i).map(y=>'<button type="button" role="option" aria-selected="'+(Y===y)+'" onclick="setDashboardYearChoice('+y+')">'+y+'</button>').join('')+'</div></div></div>'+weeklyChart+'</div>'+
- returnPerformance+'\n'+
+ returnPerformance+'\n'+dashboardCalendars+
  '<div class="pro-dash-kpis">'+
  '<article class="pro-dash-kpi balance" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Current account balance"><span>Current account balance</span><strong>'+f(currentBalance())+'</strong><small>Latest recorded exchange balance</small></article>'+
  '<article class="pro-dash-kpi" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Realized net P/L"><span>Realized net P/L</span><strong class="'+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</strong><small>'+s.n+' closed trades · selected month</small></article>'+
@@ -2966,7 +3006,7 @@ function analyticsView(){
  (strategies.length?'<div class="pro-strategy-highlight"><div><span>TOP PERFORMING STRATEGY</span><strong>'+esc(bestStrat.name)+'</strong></div><div><span>NET PROFIT</span><strong class="'+(bestStrat.s.net>=0?'positive':'negative')+'">'+cl(bestStrat.s.net)+'</strong></div><div><span>WIN RATE</span><strong>'+pc(bestStrat.s.wr)+'</strong></div><div><span>TRADES</span><strong>'+bestStrat.s.n+'</strong></div></div>':'<div class="chart-empty">Assign strategies to your trades to see performance comparisons.</div>')+
  (strategies.length?'<div class="pro-strategy-table-wrap"><table class="pro-strategy-table"><thead><tr><th>RANK / STRATEGY</th><th>TRADES</th><th>WIN RATE</th><th>PROFIT FACTOR</th><th>AVG. NET / TRADE</th><th>NET PROFIT</th></tr></thead><tbody>'+strategies.map((x,i)=>{const max=Math.max(1,...strategies.map(z=>Math.abs(z.s.net))),width=Math.max(0,Math.min(100,Math.abs(x.s.net)/max*100));return '<tr><td><div class="pro-strategy-name"><span class="pro-strategy-rank">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(x.name)+'</strong></div><div class="pro-strategy-bar"><i class="'+(x.s.net>=0?'gain':'loss')+'" style="width:'+width+'%"></i></div></td><td>'+x.s.n+'</td><td><div class="pro-strategy-wr"><strong>'+pc(x.s.wr)+'</strong><i><b style="width:'+Math.max(0,Math.min(100,x.s.wr*100))+'%"></b></i></div></td><td><span class="pro-strategy-pf">'+x.s.pf.toFixed(2)+'</span></td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td><td class="'+(x.s.net>=0?'positive':'negative')+' pro-strategy-net">'+cl(x.s.net)+'</td></tr>'}).join('')+'</tbody></table></div>':'')+
  '<div class="pro-strategy-note">Net profit includes recorded trading fees and funding. Strategies are ranked by net profit for the selected period and active filters.</div></article>'+
- dashboardCalendars+'<div class="pro-dash-footnote">ACCOUNT BALANCE is taken from the latest imported Delta Exchange USD balance and converted to INR. Performance metrics use the selected month and strategy filter. Drawdown is calculated from cumulative closed-trade P/L, not live account equity.</div></section>';
+ '<div class="pro-dash-footnote">ACCOUNT BALANCE is taken from the latest imported Delta Exchange USD balance and converted to INR. Performance metrics use the selected month and strategy filter. Drawdown is calculated from cumulative closed-trade P/L, not live account equity.</div></section>';
 }
 const V={
 Dashboard(){return analyticsView()},
