@@ -2412,6 +2412,68 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 .pro-return-card strong{font-size:clamp(16px,2vw,21px);line-height:1.2}
 .pro-return-card small{font-size:8px;line-height:1.25}
 @media(max-width:600px){.pro-return-section{padding:8px 9px;gap:6px}.pro-return-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pro-return-card{padding:6px 5px;gap:3px}.pro-return-card>span{font-size:7px;letter-spacing:0}.pro-return-card strong{font-size:clamp(14px,4vw,18px)}.pro-return-card small{font-size:7px;line-height:1.2}}
+
+/* CLEAN, LOW-HEIGHT DASHBOARD CALENDAR + RETURN STRIP */
+#view .pro-dashboard .dashboard-calendars{padding:10px!important;gap:8px!important}
+#view .pro-dashboard .calendar-section-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;gap:7px 12px!important}
+#view .pro-dashboard .calendar-section-head>div:first-child{min-width:0!important;flex:initial!important}
+#view .pro-dashboard .calendar-section-head h3{font-size:14px!important;margin:2px 0!important}
+#view .pro-dashboard .calendar-nav{display:flex!important;flex:initial!important;width:auto!important;gap:5px!important}
+#view .pro-dashboard .calendar-nav select{width:auto!important;min-width:0!important;max-width:112px!important;min-height:30px!important;padding:4px 7px!important;font-size:11px!important}
+#view .pro-dashboard .calendar-legend{grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:5px 10px!important;font-size:9px!important;margin:0!important}
+#view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#view .pro-dashboard .daily-calendar{grid-column:1/-1!important}
+#view .pro-dashboard .calendar-panel{min-width:0!important;padding:9px!important;gap:6px!important}
+#view .pro-dashboard .calendar-panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;margin-bottom:6px!important}
+#view .pro-dashboard .calendar-panel-head>div{min-width:0!important}
+#view .pro-dashboard .calendar-panel-head b{font-size:11px!important}
+#view .pro-dashboard .calendar-panel-head>small{display:block!important;text-align:right!important;font-size:8px!important;margin:0!important}
+#view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important;width:100%!important;min-width:0!important}
+#view .pro-dashboard .calendar-weekdays span{font-size:8px!important;padding:2px 0!important}
+#view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{min-width:0!important;min-height:46px!important;height:46px!important;padding:4px 1px!important;gap:2px!important;border-radius:6px!important;justify-content:flex-start!important}
+#view .pro-dashboard .calendar-day b{font-size:9px!important;line-height:1.1!important}
+#view .pro-dashboard .calendar-day-return{font-size:clamp(7px,2.1vw,9px)!important;line-height:1.1!important;white-space:nowrap!important}
+#view .pro-dashboard .calendar-day small{font-size:7px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
+#view .pro-dashboard .calendar-period-grid,#view .pro-dashboard .yearly-period-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+#view .pro-dashboard .calendar-period{min-width:0!important;min-height:43px!important;height:43px!important;padding:4px 2px!important;gap:2px!important;border-radius:6px!important}
+#view .pro-dashboard .calendar-period b{font-size:8px!important;line-height:1!important}
+#view .pro-dashboard .calendar-period-return{font-size:9px!important;line-height:1.1!important;white-space:nowrap!important}
+#view .pro-dashboard .calendar-period small{font-size:7px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important}
+#view .pro-dashboard .calendar-note{font-size:8px!important;line-height:1.35!important;margin:0!important}
+.pro-return-section{padding:8px 10px!important;gap:6px!important}
+.pro-return-heading{display:flex!important;align-items:center!important}
+.pro-return-heading .eyebrow{font-size:8px!important}
+.pro-return-heading h3{font-size:13px!important;margin:1px 0 0!important}
+.pro-return-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+.pro-return-card{min-width:0!important;padding:7px 8px!important;gap:3px!important;border-radius:8px!important}
+.pro-return-card>span{font-size:8px!important;white-space:nowrap!important}
+.pro-return-card strong{font-size:clamp(16px,4vw,20px)!important;line-height:1.15!important}
+.pro-return-card small{font-size:8px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+@media(max-width:600px){
+ #view .pro-dashboard .dashboard-calendars{padding:8px!important}
+ #view .pro-dashboard .calendar-section-head{grid-template-columns:minmax(0,1fr) auto!important}
+ #view .pro-dashboard .calendar-section-head h3{font-size:12px!important}
+ #view .pro-dashboard .calendar-nav select{max-width:88px!important;font-size:10px!important}
+ #view .pro-dashboard .calendar-panel{padding:7px!important}
+ #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{min-height:41px!important;height:41px!important}
+ #view .pro-dashboard .calendar-day small{display:none!important}
+ #view .pro-dashboard .calendar-period{min-height:39px!important;height:39px!important}
+ #view .pro-dashboard .calendar-period small{display:none!important}
+ #view .pro-dashboard .calendar-period-return{font-size:8px!important}
+ .pro-return-section{padding:7px 8px!important}
+ .pro-return-grid{gap:4px!important}
+ .pro-return-card{padding:6px 4px!important}
+ .pro-return-card>span{font-size:7px!important;letter-spacing:0!important}
+ .pro-return-card strong{font-size:clamp(15px,4.2vw,18px)!important}
+ .pro-return-card small{font-size:7px!important;line-height:1.15!important}
+}
+@media(max-width:380px){
+ #view .pro-dashboard .calendar-weekdays span{font-size:7px!important}
+ #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{min-height:38px!important;height:38px!important}
+ #view .pro-dashboard .calendar-day-return{font-size:7px!important}
+ #view .pro-dashboard .calendar-period{min-height:36px!important;height:36px!important}
+ .pro-return-card small{display:none!important}
+}
 </style>
 </head>
 <body>
