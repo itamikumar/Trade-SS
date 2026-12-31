@@ -2010,13 +2010,13 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 @media(max-width:360px){#view .dash-select-trigger{width:88px!important;height:25px!important;min-height:25px!important;font-size:8px!important}#view .dash-year-select .dash-select-trigger{width:60px!important}}
 
 
-/* Widen the dashboard month dropdown so every month name fits comfortably. */
-#view .dash-select-trigger{width:108px!important;min-width:108px!important}
-#view .dash-custom-select#dashMonthSelect .dash-select-options{min-width:108px!important}
-#view .dash-custom-select#dashMonthSelect .dash-select-options button{padding-left:9px!important;padding-right:9px!important}
+/* Keep the month dropdown compact while fitting every month name. */
+#view #dashMonthSelect .dash-select-trigger{width:100px!important;min-width:100px!important}
+#view .dash-custom-select#dashMonthSelect .dash-select-options{min-width:100px!important}
+#view .dash-custom-select#dashMonthSelect .dash-select-options button{padding-left:8px!important;padding-right:8px!important}
 @media(max-width:360px){
- #view .dash-select-trigger{width:102px!important;min-width:102px!important}
- #view .dash-custom-select#dashMonthSelect .dash-select-options{min-width:102px!important}
+ #view #dashMonthSelect .dash-select-trigger{width:96px!important;min-width:96px!important}
+ #view .dash-custom-select#dashMonthSelect .dash-select-options{min-width:96px!important}
 }
 
 </style>
