@@ -2152,6 +2152,31 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  .transactions-data .transactions-table th{font-size:9px!important;letter-spacing:.035em}
  .transactions-data .transactions-table-scroll{margin-top:7px;margin-bottom:16px}
 }
+
+/* Daily calendar: keep date digits and every cell label on one clean line. */
+@media(max-width:760px){
+ #view .daily-pro-panel{min-width:0!important;width:100%!important;padding:9px!important}
+ #view .daily-pro-weekdays,#view .daily-pro-dates{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important;width:100%!important}
+ #view .daily-pro-day{min-width:0!important;min-height:68px!important;padding:4px 2px!important;gap:5px!important;overflow:hidden!important}
+ #view .daily-pro-top{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;gap:1px!important;min-width:0!important}
+ #view .daily-pro-date{display:block!important;flex:0 0 auto!important;font-size:10px!important;line-height:1!important;white-space:nowrap!important;overflow:visible!important;overflow-wrap:normal!important;word-break:keep-all!important;font-variant-numeric:tabular-nums!important}
+ #view .daily-pro-count{display:block!important;flex:0 1 auto!important;min-width:0!important;font-size:6px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:keep-all!important}
+ #view .daily-pro-pnl{display:block!important;width:100%!important;min-width:0!important;font-size:clamp(7px,2.1vw,9px)!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:keep-all!important;letter-spacing:-.045em!important}
+ #view .daily-pro-foot{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;gap:1px!important;min-width:0!important;font-size:6px!important;line-height:1!important;white-space:nowrap!important}
+ #view .daily-pro-foot span{display:block!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;overflow-wrap:normal!important;word-break:keep-all!important;font-size:inherit!important;letter-spacing:-.025em!important}
+ #view .daily-pro-empty{display:block!important;width:100%!important;font-size:6px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:keep-all!important;letter-spacing:0!important}
+ #view .daily-pro-blank{min-height:68px!important}
+ #view .daily-pro-weekdays span{white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important}
+}
+@media(max-width:380px){
+ #view .daily-pro-day{min-height:64px!important;padding:4px 1px!important}
+ #view .daily-pro-date{font-size:9px!important}
+ #view .daily-pro-count{font-size:5.5px!important}
+ #view .daily-pro-pnl{font-size:7px!important}
+ #view .daily-pro-foot,#view .daily-pro-foot span{font-size:5.5px!important}
+ #view .daily-pro-empty{font-size:5.5px!important}
+ #view .daily-pro-blank{min-height:64px!important}
+}
 </style>
 </head>
 <body>
