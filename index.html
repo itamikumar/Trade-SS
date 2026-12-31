@@ -2019,6 +2019,10 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .dash-custom-select#dashMonthSelect .dash-select-options{min-width:102px!important}
 }
 
+
+/* Keep the year selector narrow so month/year controls never collide with Period Insights. */
+#view .dash-custom-select#dashYearSelect .dash-select-trigger{width:66px!important;min-width:66px!important;max-width:66px!important}
+@media(max-width:360px){#view .dash-custom-select#dashYearSelect .dash-select-trigger{width:60px!important;min-width:60px!important;max-width:60px!important}}
 </style>
 </head>
 <body>
