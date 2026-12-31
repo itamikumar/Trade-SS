@@ -1474,7 +1474,7 @@ async function saveTradeStrategy(id,strategy){if(!S.s.tradeStrategies)S.s.tradeS
 
 function openTradeDetails(id){
  const t=S.t.find(x=>String(x.id)===String(id));if(!t)return;
- const key=String(id),name=(S.s.tradeNames||{})[key]||t.strategy||'Trade',image=urls[t.image_path]||'',n=net(t),k=risk(t),reward=rr(t),multiple=R(t);
+ const key=String(id),storedName=(S.s.tradeNames||{})[key]||'',fallbackName=t.is_imported?(t.trade_date?new Date(t.trade_date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'Imported trade'):(t.strategy||'Trade'),name=storedName&& !/^delta import(?:\s*[·-].*)?$/i.test(storedName)?storedName:fallbackName,image=urls[t.image_path]||'',n=net(t),k=risk(t),reward=rr(t),multiple=R(t);
  const money=v=>v==null?'Not available':f(v),price=v=>v==null?'Not available':'$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:5});
  const field=(label,value)=>'<div class="trade-detail-field"><span>'+label+'</span><b>'+value+'</b></div>';
  const result=t.gross==null&&t.pnl==null?'P/L unavailable':out(t);
