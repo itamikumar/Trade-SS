@@ -2008,9 +2008,18 @@ function openDashboardCalendarDetail(target){
     if(index<trades.length)requestAnimationFrame(appendTradeBatch);
    };
    /* Start heavier list rendering after the sheet's entrance animation. */
-   const startTradeRendering=()=>requestAnimationFrame(appendTradeBatch);
+   let tradeRenderingStarted=false;
+   const startTradeRendering=()=>{
+    if(tradeRenderingStarted)return;
+    tradeRenderingStarted=true;
+    requestAnimationFrame(appendTradeBatch);
+   };
    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)startTradeRendering();
-   else win.addEventListener('animationend',startTradeRendering,{once:true});
+   else{
+    win.addEventListener('animationend',startTradeRendering,{once:true});
+    /* Fallback for WebViews that suppress or fail to dispatch animationend. */
+    setTimeout(startTradeRendering,260);
+   }
   }
  }
 function openDashboardDetail(target){
