@@ -2204,28 +2204,39 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .daily-pro-day.weekend{border:1px dashed var(--muted)!important;background:color-mix(in srgb,var(--muted) 12%,var(--card))!important}
 }
 
-/* Keep every Daily calendar date tile square; fit content inside the tile. */
-#view .daily-pro-day,#view .daily-pro-blank{
-  aspect-ratio:1 / 1!important;
-  min-height:0!important;
-  height:auto!important;
-  box-sizing:border-box!important;
-}
+/* Daily calendar: refined square tiles with legible hierarchy. */
+#view .daily-pro-weekdays,#view .daily-pro-dates{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important;width:100%!important}
+#view .daily-pro-day,#view .daily-pro-blank{aspect-ratio:1 / 1!important;min-height:0!important;height:auto!important;box-sizing:border-box!important}
+#view .daily-pro-day{padding:5px 3px!important;gap:4px!important;overflow:hidden!important;border-radius:9px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
+#view .daily-pro-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:2px!important;min-width:0!important;line-height:1!important}
+#view .daily-pro-date{font-size:10px!important;font-weight:850!important;line-height:1!important;font-variant-numeric:tabular-nums!important}
+#view .daily-pro-count{font-size:6px!important;font-weight:750!important;line-height:1!important;white-space:nowrap!important;color:var(--muted)!important}
+#view .daily-pro-pnl{display:block!important;width:100%!important;min-width:0!important;margin:auto 0 0!important;font-size:clamp(8px,2.25vw,10px)!important;line-height:1.05!important;font-weight:900!important;letter-spacing:-.045em!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-variant-numeric:tabular-nums!important}
+#view .daily-pro-foot{display:block!important;width:100%!important;margin-top:1px!important;text-align:center!important;font-size:6px!important;line-height:1!important;font-weight:750!important;white-space:nowrap!important;color:var(--muted)!important}
+#view .daily-pro-foot span{display:inline!important;font-size:inherit!important;letter-spacing:0!important;white-space:nowrap!important}
+#view .daily-pro-empty{display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 auto!important;width:100%!important;margin:0!important;padding:0 1px!important;text-align:center!important;font-size:6px!important;line-height:1.15!important;letter-spacing:0!important;font-weight:800!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#view .daily-pro-day.profit{background:color-mix(in srgb,var(--win) 8%,var(--card))!important;border-color:color-mix(in srgb,var(--win) 27%,var(--line))!important}
+#view .daily-pro-day.loss{background:color-mix(in srgb,var(--loss) 8%,var(--card))!important;border-color:color-mix(in srgb,var(--loss) 27%,var(--line))!important}
+#view .daily-pro-day.flat{background:color-mix(in srgb,var(--muted) 5%,var(--card))!important}
+#view .daily-pro-day.holiday{background:color-mix(in srgb,#d6a64a 13%,var(--card))!important;border-color:color-mix(in srgb,#d6a64a 48%,var(--line))!important}
+#view .daily-pro-day.early-close{background:color-mix(in srgb,#d6a64a 8%,var(--card))!important;border:1px dashed #d6a64a!important}
+#view .daily-pro-day.weekend{background:color-mix(in srgb,var(--muted) 7%,var(--card))!important;border:1px solid color-mix(in srgb,var(--muted) 35%,var(--line))!important}
 @media(max-width:760px){
-  #view .daily-pro-day{padding:3px 1px!important;gap:2px!important;justify-content:flex-start!important}
-  #view .daily-pro-top{gap:1px!important}
-  #view .daily-pro-date{font-size:9px!important;line-height:1!important}
-  #view .daily-pro-count{font-size:5.5px!important;line-height:1!important}
-  #view .daily-pro-pnl{font-size:7px!important;line-height:1.05!important;letter-spacing:-.045em!important}
-  #view .daily-pro-foot,#view .daily-pro-foot span{font-size:5px!important;line-height:1!important;letter-spacing:-.04em!important}
-  #view .daily-pro-empty{font-size:5.5px!important;line-height:1!important;letter-spacing:-.04em!important;margin:auto 0!important}
+ #view .daily-pro-weekdays,#view .daily-pro-dates{gap:4px!important}
+ #view .daily-pro-day{padding:4px 2px!important;gap:3px!important;border-radius:7px!important}
+ #view .daily-pro-date{font-size:9px!important}
+ #view .daily-pro-count{font-size:5.5px!important}
+ #view .daily-pro-pnl{font-size:clamp(7px,2.15vw,9px)!important}
+ #view .daily-pro-foot{font-size:5.5px!important}
+ #view .daily-pro-empty{font-size:5.5px!important}
 }
 @media(max-width:380px){
-  #view .daily-pro-date{font-size:8px!important}
-  #view .daily-pro-count{font-size:5px!important}
-  #view .daily-pro-pnl{font-size:6.5px!important}
-  #view .daily-pro-foot,#view .daily-pro-foot span{font-size:4.7px!important}
-  #view .daily-pro-empty{font-size:5px!important}
+ #view .daily-pro-weekdays,#view .daily-pro-dates{gap:3px!important}
+ #view .daily-pro-day{padding:3px 1px!important;gap:3px!important}
+ #view .daily-pro-date{font-size:8px!important}
+ #view .daily-pro-count{font-size:5px!important}
+ #view .daily-pro-pnl{font-size:6.5px!important}
+ #view .daily-pro-foot,#view .daily-pro-empty{font-size:5px!important}
 }
 </style>
 </head>
@@ -2528,7 +2539,7 @@ Daily(){
  const W=700,left=24,right=14,base=84,bw=Math.max(8,Math.min(15,(W-left-right)/nDays-5)),max=Math.max(1,...days.map(d=>Math.abs(d.pnl)));
  let graph='<svg class="daily-quant-svg" viewBox="0 0 700 174" role="img" aria-label="Daily profit and loss chart"><line class="chart-zero" x1="'+left+'" x2="'+(W-right)+'" y1="'+base+'" y2="'+base+'"/>';
  days.forEach((d,i)=>{const x=left+i*((W-left-right)/nDays)+2.5,h=Math.abs(d.pnl)/max*61,y=d.pnl>=0?base-h:base;graph+='<rect class="chart-bar '+(d.pnl>=0?'chart-bar-positive':'chart-bar-negative')+'" style="--bar-delay:'+(i*18)+'ms" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(d.tr.length?2:0,h).toFixed(1)+'" rx="3" fill="'+(d.pnl>0?'var(--win)':d.pnl<0?'var(--loss)':'var(--muted)')+'" opacity="'+(d.tr.length?'.95':'.12')+'"><title>'+d.date+' · '+(d.tr.length?cl(d.pnl):'No trades')+' · '+d.tr.length+' trades</title></rect>';if(d.day===1||d.day%5===0||d.day===nDays)graph+='<text class="chart-axis" x="'+(x+bw/2).toFixed(1)+'" y="164" text-anchor="middle">'+d.day+'</text>'});graph+='</svg>';
- const cells=Array.from({length:offset},()=>'<div class="daily-pro-blank"></div>').concat(days.map(d=>'<article class="daily-pro-day '+d.status+'" title="'+d.date+' · '+(d.tr.length?'Net P/L '+cl(d.pnl)+' · '+d.tr.length+' trades':d.holiday||d.earlyClose||(d.weekend?'Weekend':'No trades'))+'"><div class="daily-pro-top"><span class="daily-pro-date">'+d.day+'</span><span class="daily-pro-count">'+(d.tr.length?d.tr.length+' TRD':'—')+'</span></div>'+(d.tr.length?'<div class="daily-pro-pnl '+(d.pnl>=0?'positive':'negative')+'" aria-label="Net P/L '+cl(d.pnl)+'">'+shortPnl(d.pnl)+'</div><div class="daily-pro-foot"><span>'+d.w+'W / '+d.l+'L</span><span>'+pc(d.w/d.tr.length)+'</span></div>':'<div class="daily-pro-empty">'+(d.holiday?'CLOSED':d.earlyClose?'EARLY CLOSE':d.weekend?'WEEKEND':'NO TRADES')+'</div>')+'</article>'));
+ const cells=Array.from({length:offset},()=>'<div class="daily-pro-blank"></div>').concat(days.map(d=>'<article class="daily-pro-day '+d.status+'" title="'+d.date+' · '+(d.tr.length?'Net P/L '+cl(d.pnl)+' · '+d.tr.length+' trades':d.holiday||d.earlyClose||(d.weekend?'Weekend':'No trades'))+'"><div class="daily-pro-top"><span class="daily-pro-date">'+d.day+'</span><span class="daily-pro-count">'+(d.tr.length?d.tr.length+'T':'—')+'</span></div>'+(d.tr.length?'<div class="daily-pro-pnl '+(d.pnl>=0?'positive':'negative')+'" aria-label="Net P/L '+cl(d.pnl)+'">'+shortPnl(d.pnl)+'</div><div class="daily-pro-foot"><span>'+d.w+'W · '+d.l+'L</span></div>':'<div class="daily-pro-empty">'+(d.holiday?'CLOSED':d.earlyClose?'EARLY CLOSE':d.weekend?'WEEKEND':'NO TRADES')+'</div>')+'</article>'));
  const recent=active.slice().reverse().slice(0,6).map(d=>'<tr><td>'+d.date+'</td><td>'+d.tr.length+'</td><td>'+d.w+'</td><td>'+d.l+'</td><td class="'+(d.pnl>=0?'positive':'negative')+'">'+cl(d.pnl)+'</td></tr>').join('');
  return '<section class="daily-pro-shell"><div class="daily-pro-header"><div><span class="eyebrow">DAILY PERFORMANCE / QUANTITATIVE VIEW</span><h2>'+MN[M-1]+' '+Y+'</h2></div><div class="daily-pro-legend"><span><i class="legend-dot profit-dot"></i>Profit</span><span><i class="legend-dot loss-dot"></i>Loss</span><span><i class="legend-dot empty-dot"></i>No trades</span><span><i class="legend-dot holiday-dot"></i>Gold market closed</span><span><i class="legend-dot earlyclose-dot"></i>Early close</span><span><i class="legend-dot weekend-dot"></i>Weekend</span></div></div>'+
  '<div class="daily-pro-kpis">'+kpi('Monthly net P/L',cl(total))+kpi('Trading days',active.length)+kpi('Winning / losing days',wins+' / '+losses)+kpi('Total trades',tradeN)+kpi('Trade win rate',pc(tradeN?winN/tradeN:0))+kpi('Average / active day',cl(avg))+'</div>'+
