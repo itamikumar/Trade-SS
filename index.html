@@ -1514,6 +1514,31 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+/* Independent emergency login handler: runs before the main application script. */
+(function(){
+ const btn=document.getElementById('loginBtn'),err=document.getElementById('loginErr');
+ if(!btn||!err)return;
+ btn.addEventListener('click',async function(e){
+  e.preventDefault();e.stopImmediatePropagation();
+  err.textContent='';
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('pass').value;
+  if(!email||!password){err.textContent='Enter your email and password.';return}
+  if(!window.supabase||!window.supabase.createClient){err.textContent='Login service did not load. Check your internet connection and refresh.';return}
+  btn.disabled=true;btn.textContent='Signing in…';
+  try{
+   const client=window.supabase.createClient('https://wihouxhxcomrwwwhbmud.supabase.co','sb_publishable_0QyfnCAwLctIg1Bkl4_NeA_dOfB8DEX');
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   if(!data||!data.session)throw new Error('Login was not completed. Check email confirmation and try again.');
+   err.textContent='Login successful. Opening your account…';
+   window.location.reload();
+  }catch(ex){err.textContent='Login failed: '+(ex&&ex.message?ex.message:'Connection problem. Please try again.')}
+  finally{btn.disabled=false;btn.textContent='Log in'}
+ },true);
+})();
+</script>
+<script>
 const sb = supabase.createClient('https://wihouxhxcomrwwwhbmud.supabase.co','sb_publishable_0QyfnCAwLctIg1Bkl4_NeA_dOfB8DEX');
 const BUCKET='screenshots';
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
