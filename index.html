@@ -1120,6 +1120,46 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 .calendar-trade-empty p{max-width:390px;margin:0 auto;color:var(--muted);font-size:12px}
 @media(max-width:600px){.calendar-trade-window{padding:15px}.calendar-trade-summary{gap:6px}.calendar-trade-summary>div{padding:10px 8px}.calendar-trade-summary strong{font-size:15px}.calendar-trade-main{align-items:flex-start;gap:8px}.calendar-trade-main>b{font-size:13px}}
 
+
+/* Mobile dashboard calendars: give each view breathing room instead of compressing the month. */
+@media(max-width:600px){
+ #view .dashboard-calendars{padding:13px;gap:14px}
+ #view .calendar-section-head{gap:10px}
+ #view .calendar-section-head>div:first-child{flex:1 1 100%}
+ #view .calendar-section-head h3{font-size:16px}
+ #view .calendar-nav{width:100%;gap:8px}
+ #view .calendar-nav select{min-height:42px;padding:9px 11px;font-size:13px}
+ #view .calendar-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:10px}
+ #view .dashboard-calendar-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+ #view .calendar-panel{padding:13px;border-radius:14px;overflow:hidden}
+ #view .calendar-panel-head{align-items:center;margin-bottom:12px;gap:8px}
+ #view .calendar-panel-head span{font-size:9px}
+ #view .calendar-panel-head b{font-size:15px}
+ #view .calendar-panel-head>small{font-size:10px;max-width:42%}
+ #view .daily-calendar{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ #view .daily-calendar .calendar-weekdays,
+ #view .daily-calendar .calendar-days{min-width:420px;gap:5px}
+ #view .daily-calendar .calendar-weekdays span{font-size:10px;padding:4px 0 7px}
+ #view .daily-calendar .calendar-day{min-height:72px;padding:7px 4px;gap:5px;border-radius:9px}
+ #view .daily-calendar .calendar-day b{font-size:12px}
+ #view .daily-calendar .calendar-day-return{font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+ #view .daily-calendar .calendar-day small{font-size:8px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+ #view .daily-calendar .calendar-pad{min-height:72px}
+ #view .calendar-period-grid,#view .yearly-period-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #view .calendar-period{min-height:76px;padding:9px 7px;gap:6px;border-radius:10px}
+ #view .calendar-period b{font-size:11px}
+ #view .calendar-period .calendar-period-return{font-size:13px}
+ #view .calendar-period strong{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+ #view .calendar-period small{font-size:9px;white-space:normal;overflow-wrap:anywhere}
+ #view .calendar-note{font-size:10px;line-height:1.5}
+}
+@media(max-width:380px){
+ #view .daily-calendar .calendar-weekdays,
+ #view .daily-calendar .calendar-days{min-width:400px}
+ #view .calendar-period-grid,#view .yearly-period-grid{gap:6px}
+ #view .calendar-period{min-height:72px;padding:8px 5px}
+}
+
 </style>
 </head>
 <body>
