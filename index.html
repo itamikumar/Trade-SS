@@ -1150,13 +1150,14 @@ const pc=n=>(n*100).toFixed(1)+'%', pad=n=>String(n).padStart(2,'0');
 const cl=n=>`<span class="${n>0?'Win':n<0?'Loss':''}">${f(n)}</span>`;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const TABS=['Dashboard','Trades','Transactions','Live Chart','Cash Flow','Daily','Monthly','Yearly','Strategies','Notes'];
+const TABS=['Dashboard','Trades','Transactions','Live Chart','Cash Flow','Daily','Behaviour','Monthly','Yearly','Strategies','Notes'];
 const PER=['Dashboard','Daily','Monthly','Strategies'];
 const DEF={account:'My Delta Account',instrument:'XAUTUSD',currency:'INR',initcap:5000,start:'2026-01-01',firstYear:2026,contract:0.001,
  strategies:['Breakout','Trend Pullback','Support / Resistance','News Trading','Scalping'],
  plan:{primary:'Trend pullback at key levels',secondary:'Breakout of Asian range',htf:'Daily / H4 trend direction',etf:'M15 / M5',sessions:'London open & New York overlap',indicators:'EMA 50/200, previous day high/low, round numbers, order blocks',entry:'1) HTF trend agrees  2) Price reacts at key level  3) Candle confirmation on entry TF',exit:'SL beyond structure. Move to break-even at 1R. Partial profit at 1.5R, rest at TP.',riskPct:1,dailyLossPct:3,weeklyLossPct:6,maxTrades:3,minRR:2,slDist:5,dailyTgt:1,monthlyTgt:5,yearlyTgt:60}};
 let workspaceCalendarHandlerBound=false,user=null,S={t:[],c:[],n:[],x:[],s:DEF},urls={},tab='Dashboard',analyticsPeriod='all',analyticsStrategy='all',Y=+today().slice(0,4),M=+today().slice(5,7),dashboardCalYear=+today().slice(0,4),dashboardCalMonth=+today().slice(5,7),queue=[],cur=null,q='',fo='',tradeMonth='all',tradeYear='all',ec=null,en=null;
 const selectedTrades=new Set(),selectedCash=new Set();
+let behaviourDate='';
 function toggleEntry(kind,id,checked){const set=kind==='trade'?selectedTrades:selectedCash;checked?set.add(String(id)):set.delete(String(id));updateSelectionUI()}
 function toggleAllEntries(kind,checked){
  const rows=kind==='trade'?filteredTrades().filter(t=>!t.is_imported):S.c;
@@ -1375,6 +1376,40 @@ Plan(){const P=S.s.plan,b=currentBalance(),rk=b*P.riskPct/100,ms=months()[M-1],y
  <div class="box"><b>Risk rules and targets</b><div class="form">${[['riskPct','Risk per trade (% of balance)'],['dailyLossPct','Max daily loss (%)'],['weeklyLossPct','Max weekly loss (%)'],['maxTrades','Max trades per day'],['minRR','Minimum RR (1 : X)'],['slDist','Stop-loss distance ($)'],['dailyTgt','Daily target (%)'],['monthlyTgt','Monthly target (%)'],['yearlyTgt','Yearly target (%)']].map(a=>nm(...a)).join('')}</div></div>
  <div class="kpis" style="margin-top:10px">${kpi('Current balance',f(b))}${kpi('Risk per trade',f(rk))}${kpi('Max daily loss',f(b*P.dailyLossPct/100))}${kpi('Max weekly loss',f(b*P.weeklyLossPct/100))}${kpi('Target reward / trade',f(rk*P.minRR))}${kpi('Break-even win rate',pc(P.minRR>0?1/(1+P.minRR):0))}
  ${kpi('Suggested lot size',P.slDist>0?(Math.floor(rk/(P.slDist*XAUT_LOT_SIZE*USD_INR)*100)/100).toFixed(2):'0')}${kpi('Take-profit distance (USD)',f(P.slDist*P.minRR))}${kpi('Daily target',f(b*P.dailyTgt/100))}${kpi('Monthly target',f(mt))}${kpi('Net P/L '+MN[M-1],cl(ms.net))}${kpi('Monthly target progress',pc(mt>0?ms.net/mt:0))}${kpi('Yearly target',f(yt))}${kpi('Net P/L year',cl(yr.net))}</div>`},
+Behaviour(){
+ const dated=S.t.map(t=>tradeDateValue(t)).filter(Boolean).sort();
+ const latest=dated.length?dated[dated.length-1]:'';
+ const day=behaviourDate||latest;
+ const trades=day?S.t.filter(t=>tradeDateValue(t)===day):[];
+ const notes=day?S.n.filter(n=>n.note_date===day):[];
+ const all=S.t.filter(t=>!t.is_imported||t.gross!=null);
+ const total=all.length,summary=st(all),maxTrades=Number(S.s.plan?.maxTrades)||3;
+ const missingSL=trades.filter(t=>t.entry!=null&&t.stop_loss==null);
+ const missingTP=trades.filter(t=>t.entry!=null&&t.take_profit==null);
+ const overLimit=trades.length>maxTrades;
+ const mistakeNotes=notes.filter(n=>String(n.category||'').toLowerCase()==='mistake');
+ const lessonNotes=notes.filter(n=>String(n.category||'').toLowerCase()==='lesson');
+ const strategyStats=[...new Set(all.map(t=>t.strategy).filter(Boolean))].map(name=>{const a=all.filter(t=>t.strategy===name);return{name,...st(a)}}).filter(x=>x.n>=3).sort((a,b)=>a.net-b.net);
+ const repeatLoss=all.filter(t=>net(t)<0).length;
+ const best=trades.length?trades.slice().sort((a,b)=>net(b)-net(a))[0]:null;
+ const worst=trades.length?trades.slice().sort((a,b)=>net(a)-net(b))[0]:null;
+ const issues=[];
+ if(!trades.length)issues.push('No trades recorded on this date. Add trades or choose another date to review.');
+ if(missingSL.length)issues.push(missingSL.length+' trade(s) have no recorded stop-loss. That makes risk difficult to measure.');
+ if(missingTP.length)issues.push(missingTP.length+' trade(s) have no recorded take-profit. Record your intended exit before entry.');
+ if(overLimit)issues.push('You placed '+trades.length+' trades, above your saved daily limit of '+maxTrades+'. Review whether each entry met your setup.');
+ if(trades.length&&sum(trades.map(net))<0)issues.push('This was a losing day. Review the losing entries and whether your rules were followed before changing your strategy.');
+ if(mistakeNotes.length)issues.push('You recorded '+mistakeNotes.length+' mistake note(s) today. Re-read them before your next session.');
+ const cells=(label,value,sub='')=>'<article class="box" style="min-width:0"><div class="muted">'+label+'</div><h2 style="margin:7px 0">'+value+'</h2><div class="muted">'+sub+'</div></article>';
+ const issueHtml=issues.length?issues.map(x=>'<div class="box" style="border-left:3px solid var(--loss);margin:8px 0">'+esc(x)+'</div>').join(''):'<div class="box" style="border-left:3px solid var(--win)">No rule-based warning found for this date. Keep following your plan.</div>';
+ const stratHtml=strategyStats.slice(0,4).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.n+'</td><td>'+pc(x.wr)+'</td><td>'+f(x.net)+'</td></tr>').join('');
+ return '<section class="analytics-tool"><div class="box"><div class="row" style="align-items:center;justify-content:space-between;gap:12px"><div><div class="muted">PERSONAL TRADING REVIEW</div><h2 style="margin:5px 0">Behaviour analysis</h2><p class="muted">Evidence-based feedback from your recorded trades and journal notes.</p></div><div><label for="behaviourDate">Review date</label><input id="behaviourDate" type="date" value="'+esc(day)+'" max="'+today()+'" onchange="behaviourDate=this.value;render()"></div></div></div>'+
+ '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px">'+cells('Trades that day',String(trades.length),'Recorded entries')+cells('Day net P/L',f(sum(trades.map(net))),'After recorded fees and funding')+cells('Wins / losses',trades.filter(t=>net(t)>0).length+' / '+trades.filter(t=>net(t)<0).length,'Break-even: '+trades.filter(t=>net(t)===0).length)+cells('Mistake notes',String(mistakeNotes.length),'Notes you explicitly marked as mistakes')+'</div>'+
+ '<div class="box"><h3>What needs attention</h3>'+issueHtml+'</div>'+
+ '<div class="box"><h3>Daily reflection</h3>'+(best?'<p><b>Best trade:</b> '+esc(best.strategy||best.symbol||'Trade')+' · '+f(net(best))+'</p><p><b>Worst trade:</b> '+esc(worst.strategy||worst.symbol||'Trade')+' · '+f(net(worst))+'</p>':'<p class="muted">No trade details available for this date.</p>')+'<p><b>Lessons recorded:</b> '+lessonNotes.length+'</p>'+(notes.length?notes.map(n=>'<div style="padding:8px 0;border-top:1px solid var(--line)"><span class="muted">'+esc(n.category||'Note')+'</span><p>'+esc(n.note)+'</p></div>').join(''):'<p class="muted">No journal notes for this date. Add a note in the Notes section to record what you felt, why you entered, and whether you followed your plan.</p>')+'</div>'+
+ '<div class="box"><h3>Longer-term patterns</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px">'+cells('Trades reviewed',String(total),'Trades with measurable P/L')+cells('Overall win rate',pc(summary.wr),'Across recorded trades')+cells('Profit factor',summary.pf?summary.pf.toFixed(2):'—','Gross profit ÷ gross loss')+cells('Losing trades',String(repeatLoss),'Count across recorded history')+'</div><h4>Strategy patterns (minimum 3 trades)</h4>'+(stratHtml?'<div style="overflow-x:auto"><table><thead><tr><th>Strategy</th><th>Trades</th><th>Win rate</th><th>Net P/L</th></tr></thead><tbody>'+stratHtml+'</tbody></table></div>':'<p class="muted">Not enough trades per strategy yet to identify a reliable pattern.</p>')+'</div>'+
+ '<p class="muted">This is a rule-based journal review, not mind-reading. It will not label emotions such as revenge trading or fear of missing out unless your notes explicitly describe them. Missing data is shown as unknown, not treated as a mistake.</p></section>';
+},
 Notes(){const e=en||{};return `<div class="box form"><div><label>Date</label><input id="nD" type="date" value="${e.note_date||today()}"></div><div><label>Category</label><select id="nC">${['Lesson','Mistake','Idea','Market view','Monthly review','Rule change'].map(x=>`<option ${e.category===x?'selected':''}>${x}</option>`).join('')}</select></div><div style="grid-column:1/-1"><label>Note</label><textarea id="nT" rows="3">${esc(e.note||'')}</textarea></div><button class="primary" onclick="addN()">${en?'Save changes':'Add note'}</button>${en?'<button onclick="en=null;render()">Cancel</button>':''}</div>
  <div class="box">${tbl(['Date','Category','Note',''],S.n.map(x=>`<tr><td>${x.note_date}</td><td>${esc(x.category)}</td><td style="text-align:left;white-space:normal">${esc(x.note)}</td><td><button onclick="editRow('n','${x.id}')">Edit</button> <button class="danger" onclick="delRow('notes','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan=4>No notes yet.</td></tr>')}</div>`},
 'Live Chart'(){return '<section class="live-shell"><div class="live-head"><div><div class="muted">DELTA EXCHANGE INDIA · PERPETUAL</div><h2 style="margin:3px 0">XAUTUSD <span class="muted">/ USD</span></h2><div class="live-price" id="livePrice">—</div></div><div class="live-status"><i class="live-dot" id="liveDot"></i><span id="liveStatus">Connecting to market…</span></div></div><div class="live-controls" id="liveTimeframes">'+['1m','3m','5m','15m','30m','1h','2h','4h','6h','12h','1d'].map(x=>'<button type="button" data-live-tf="'+x+'" class="'+(x===liveResolution?'active':'')+'">'+x+'</button>').join('')+'<button type="button" onclick="refreshLiveChart()">↻ Refresh</button></div><div class="live-chart-wrap"><div id="liveChartCanvas"></div></div><div class="live-foot"><span id="liveOhlc">O — &nbsp; H — &nbsp; L — &nbsp; C —</span><span>Market data · Delta Exchange</span></div><p class="muted" id="liveChartError" style="margin:8px 0 0">Scroll left to load older historical candles…</p></section>'}
@@ -1522,7 +1557,7 @@ function openTradeDetails(id){
  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
 }
 function render(){
- $('tabs').innerHTML=TABS.map(t=>{const short={Dashboard:'Dash',Trades:'Trades',Transactions:'Txns','Live Chart':'Chart','Cash Flow':'Cash',Daily:'Daily',Monthly:'Month',Yearly:'Year',Strategies:'Strategy',Notes:'Notes'}[t]||t;return `<button class="${t===tab?'on':''}" data-tab="${t}" aria-label="${t}" title="${t}">${short}</button>`}).join('');
+ $('tabs').innerHTML=TABS.map(t=>{const short={Dashboard:'Dash',Trades:'Trades',Transactions:'Txns','Live Chart':'Chart','Cash Flow':'Cash',Daily:'Daily',Behaviour:'Review',Monthly:'Month',Yearly:'Year',Strategies:'Strategy',Notes:'Notes'}[t]||t;return `<button class="${t===tab?'on':''}" data-tab="${t}" aria-label="${t}" title="${t}">${short}</button>`}).join('');
  const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
  if(tab==='Dashboard'&&!workspaceCalendarHandlerBound){$('view').addEventListener('click',e=>{const month=e.target.closest('[data-calendar-month]'),year=e.target.closest('[data-calendar-year]');if(month){dashboardCalMonth=+month.dataset.calendarMonth;render()}else if(year){dashboardCalYear=+year.dataset.calendarYear;render()}});workspaceCalendarHandlerBound=true;}
  if(activeTabButton){
