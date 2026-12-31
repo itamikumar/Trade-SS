@@ -1598,6 +1598,21 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dashboard{gap:7px!important}
  #view .pro-dash-main{margin-top:0!important}
 }
+
+/* Restore the month selector width from the earlier correctly-sized dropdown update. */
+#view #dashboardMonth{
+  width:108px!important;
+  min-width:108px!important;
+  max-width:108px!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:360px){
+  #view #dashboardMonth{
+    width:102px!important;
+    min-width:102px!important;
+    max-width:102px!important;
+  }
+}
 </style>
 </head>
 <body>
