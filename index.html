@@ -1665,6 +1665,45 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dash-top{grid-template-columns:minmax(0,1fr) 132px!important}
  #view .pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
 }
+
+/* Place Period Insights on the left side of the dashboard header. */
+#view .pro-dash-top{
+ display:grid!important;
+ grid-template-columns:190px minmax(0,1fr)!important;
+ align-items:start!important;
+ column-gap:12px!important;
+ row-gap:0!important;
+}
+#view .pro-dash-insights{
+ grid-column:1!important;grid-row:1!important;
+ justify-self:start!important;align-self:start!important;
+}
+#view .dashboard-date-controls{
+ grid-column:2!important;grid-row:1!important;
+ justify-self:start!important;align-self:start!important;
+}
+@media(max-width:760px){
+ #view .pro-dash-top{
+  display:grid!important;
+  grid-template-columns:148px minmax(0,1fr)!important;
+  align-items:start!important;column-gap:8px!important;
+ }
+ #view .pro-dash-insights{
+  grid-column:1!important;grid-row:1!important;
+  justify-self:start!important;align-self:start!important;
+ }
+ #view .dashboard-date-controls{
+  grid-column:2!important;grid-row:1!important;
+  width:100%!important;max-width:100%!important;
+  flex-direction:column!important;align-items:flex-start!important;
+ }
+ #view .dashboard-date-controls select{width:min(100%,112px)!important}
+}
+@media(max-width:360px){
+ #view .pro-dash-top{grid-template-columns:132px minmax(0,1fr)!important}
+ #view .pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
+}
+
 </style>
 </head>
 <body>
