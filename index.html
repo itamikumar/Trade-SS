@@ -569,15 +569,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{transform:none}
 @media(max-width:520px){.app-header{gap:7px}.app-header .brand-mark{width:31px;height:31px}.app-header .brand-lockup h1{font-size:14px}.app-header .brand-lockup small{font-size:7px}.app-header .theme-switch button{padding:6px 7px;font-size:10px}.app-header .header-tabs button{font-size:10px;padding:7px 9px}}
 
 
-/* Keep period insights focused on the pie chart and trade outcome counts. */
-#view .pro-dash-insights{max-width:370px;padding:7px 9px}
-#view .pro-insight-donut .pro-donut{min-height:76px;gap:9px}
-#view .pro-insight-donut .pro-donut svg{width:70px!important;max-width:42%!important}
-#view .pro-insight-top{margin-bottom:4px}
-@media(max-width:760px){
- #view .pro-dash-insights{max-width:none}
- #view .pro-insight-donut .pro-donut{min-height:70px}
-}
 /* Compact period insights in the reclaimed dashboard-heading space. */
 #view .pro-dash-insights{width:100%;max-width:560px;justify-self:end;padding:7px 9px;border-radius:10px}
 #view .pro-insight-top{margin-bottom:3px}
@@ -1607,1155 +1598,6 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dashboard{gap:7px!important}
  #view .pro-dash-main{margin-top:0!important}
 }
-
-/* Square period-insights tile positioned in the open dashboard header area. */
-#view .pro-dash-top{align-items:start}
-#view .pro-dash-insights{
- width:172px!important;height:172px!important;
- min-width:172px!important;max-width:172px!important;
- aspect-ratio:1/1;justify-self:end;align-self:start;
- display:flex;flex-direction:column;justify-content:center;
- padding:10px!important;overflow:hidden;border-radius:16px!important;
-}
-#view .pro-dash-insights .pro-insight-top{width:100%;margin-bottom:7px}
-#view .pro-dash-insights .pro-insight-donut{width:100%;min-width:0}
-#view .pro-dash-insights .pro-donut{min-height:0!important;gap:5px!important;justify-content:center}
-#view .pro-dash-insights .pro-donut svg{width:72px!important;max-width:48%!important}
-@media(max-width:760px){
- #view .pro-dash-top{align-items:start}
- #view .pro-dash-insights{width:148px!important;height:148px!important;min-width:148px!important;max-width:148px!important;justify-self:end;grid-column:1/-1}
- #view .pro-dash-insights .pro-donut svg{width:62px!important}
-}
-
-/* Move Period Insights up beside the period selectors and use that vacant header space. */
-#view .pro-dash-top{
- display:grid!important;
- grid-template-columns:minmax(0,1fr) 190px!important;
- align-items:start!important;
- column-gap:12px!important;
- row-gap:0!important;
-}
-#view .dashboard-date-controls{grid-column:1;grid-row:1;justify-self:start;align-self:start}
-#view .pro-dash-insights{
- grid-column:2;grid-row:1;
- width:190px!important;height:190px!important;
- min-width:190px!important;max-width:190px!important;
- margin:0!important;justify-self:end;align-self:start;
-}
-@media(max-width:760px){
- #view .pro-dash-top{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) 148px!important;
-  align-items:start!important;column-gap:8px!important;
- }
- #view .dashboard-date-controls{
-  grid-column:1!important;grid-row:1!important;
-  width:100%!important;max-width:100%!important;
-  flex-direction:column!important;align-items:flex-start!important;
- }
- #view .dashboard-date-controls select{width:min(100%,112px)!important}
- #view .pro-dash-insights{
-  grid-column:2!important;grid-row:1!important;
-  width:148px!important;height:148px!important;
-  min-width:148px!important;max-width:148px!important;
-  justify-self:end!important;align-self:start!important;
- }
-}
-@media(max-width:360px){
- #view .pro-dash-top{grid-template-columns:minmax(0,1fr) 132px!important}
- #view .pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
-}
-
-/* Place Period Insights on the left side of the dashboard header. */
-#view .pro-dash-top{
- display:grid!important;
- grid-template-columns:190px minmax(0,1fr)!important;
- align-items:start!important;
- column-gap:12px!important;
- row-gap:0!important;
-}
-#view .pro-dash-insights{
- grid-column:1!important;grid-row:1!important;
- justify-self:start!important;align-self:start!important;
-}
-#view .dashboard-date-controls{
- grid-column:2!important;grid-row:1!important;
- justify-self:start!important;align-self:start!important;
-}
-@media(max-width:760px){
- #view .pro-dash-top{
-  display:grid!important;
-  grid-template-columns:148px minmax(0,1fr)!important;
-  align-items:start!important;column-gap:8px!important;
- }
- #view .pro-dash-insights{
-  grid-column:1!important;grid-row:1!important;
-  justify-self:start!important;align-self:start!important;
- }
- #view .dashboard-date-controls{
-  grid-column:2!important;grid-row:1!important;
-  width:100%!important;max-width:100%!important;
-  flex-direction:column!important;align-items:flex-start!important;
- }
- #view .dashboard-date-controls select{width:min(100%,112px)!important}
-}
-@media(max-width:360px){
- #view .pro-dash-top{grid-template-columns:132px minmax(0,1fr)!important}
- #view .pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
-}
-
-
-/* Give the Period Insights heading less space and make the donut chart the focus.
-   Stack the legend under the chart so Wins/Losses labels never get clipped. */
-#view .pro-dash-insights .pro-insight-top{
- margin-bottom:2px!important;gap:4px!important;
- font-size:9px!important;line-height:1.15!important;
-}
-#view .pro-dash-insights .pro-insight-top .eyebrow{
- font-size:8px!important;letter-spacing:.045em!important;
-}
-#view .pro-dash-insights .pro-insight-top>span:last-child{font-size:8px!important}
-#view .pro-dash-insights .pro-donut{
- display:flex!important;flex-direction:column!important;
- align-items:center!important;justify-content:flex-start!important;
- gap:2px!important;min-height:0!important;width:100%!important;
-}
-#view .pro-dash-insights .pro-donut svg{
- width:104px!important;max-width:100%!important;height:auto!important;
- flex:0 0 auto!important;
-}
-#view .pro-dash-insights .pro-donut-legend{
- display:flex!important;flex-direction:column!important;
- width:100%!important;min-width:0!important;gap:1px!important;
-}
-#view .pro-dash-insights .pro-donut-row{
- display:grid!important;
- grid-template-columns:7px minmax(0,1fr) auto auto!important;
- align-items:center!important;gap:4px!important;width:100%!important;
- min-width:0!important;font-size:9px!important;line-height:1.2!important;
- white-space:nowrap!important;overflow:visible!important;
-}
-#view .pro-dash-insights .pro-donut-row span{
- display:block!important;min-width:0!important;overflow:visible!important;
- white-space:nowrap!important;text-overflow:clip!important;
-}
-#view .pro-dash-insights .pro-donut-row b{font-size:9px!important}
-#view .pro-dash-insights .pro-donut-row small{font-size:8px!important;min-width:22px!important;text-align:right}
-@media(max-width:760px){
- #view .pro-dash-insights .pro-donut svg{width:82px!important}
- #view .pro-dash-insights .pro-insight-top .eyebrow{font-size:7px!important}
- #view .pro-dash-insights .pro-donut-row{font-size:8px!important;gap:3px!important}
- #view .pro-dash-insights .pro-donut-row b{font-size:8px!important}
-}
-
-
-/* Prevent mobile content from being clipped at either screen edge. */
-@media(max-width:760px){
-  html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip!important}
-  #app,#view,.wrap,.app-header,.pro-dashboard,.analytics-shell,.live-shell,
-  #view>*,#view .box,#view .card,#view .panel,#view section,#view article,
-  #view form,#view fieldset,#view .grid,#view .two,#view .three,
-  #view .kpis,#view .daily-pro-grid,#view .pro-dash-main,
-  #view .pro-dash-lower,#view .dashboard-calendar-grid{
-    box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
-  }
-  #view :where(h1,h2,h3,h4,p,label,small,strong,b,em,legend,figcaption){
-    max-width:100%;white-space:normal;overflow-wrap:break-word;word-break:normal;
-  }
-  #view :where(.box,.card,.panel,.pro-dash-panel,.analytics-panel,.calendar-panel,
-    .trade-details-panel,.dashboard-detail-window,.modal .panel){
-    min-width:0!important;max-width:100%!important;
-  }
-  #view :where(.box,.card,.panel,.pro-dash-panel,.analytics-panel,.calendar-panel)
-    > :where(div,section,article,form,header,footer){
-    min-width:0!important;max-width:100%;
-  }
-  #view :where(input,select,textarea){box-sizing:border-box;max-width:100%;min-width:0}
-  #view :where(.tbl,.table-wrap,.strategy-table-scroll,.pro-strategy-table-wrap){
-    max-width:100%;overflow-x:auto!important;
-  }
-}
-
-
-/* Final mobile text-fit pass: never crop text inside cards, labels or navigation. */
-@media(max-width:760px){
-  #view :where(h1,h2,h3,h4,h5,p,label,small,strong,b,em,span,td,th,legend,figcaption,a){
-    max-width:100%!important;
-    overflow:visible!important;
-    text-overflow:clip!important;
-    overflow-wrap:anywhere!important;
-    word-break:normal!important;
-  }
-  #view :where(.pro-dash-kpi strong,.pro-strategy-highlight strong,
-    .strategy-summary article>strong,.daily-pro-pnl,.calendar-day-return,
-    .calendar-period-return,.calendar-trade-main>b){
-    white-space:normal!important;
-    height:auto!important;
-  }
-  #tabs.tabs{
-    display:flex!important;flex-wrap:nowrap!important;
-    justify-content:flex-start!important;
-    overflow-x:auto!important;overflow-y:hidden!important;
-    scrollbar-width:none!important;
-    -webkit-overflow-scrolling:touch;
-  }
-  #tabs.tabs button{
-    flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
-    max-width:none!important;padding:8px 9px!important;
-    white-space:nowrap!important;overflow:visible!important;
-    text-overflow:clip!important;
-  }
-  #view .pro-dash-insights{
-    overflow:visible!important;
-  }
-}
-
-
-/* Keep every text label contained within its own card/box on small screens. */
-@media(max-width:760px){
-  #view :where(.box,.card,.panel,article,section,fieldset,
-    .pro-dash-kpi,.pro-dash-panel,.pro-dash-insights,.calendar-panel,
-    .analytics-panel,.pro-strategy-highlight,.strategy-summary article){
-    box-sizing:border-box!important;
-    min-width:0!important;
-    max-width:100%!important;
-  }
-  #view :where(.box,.card,.panel,article,section,fieldset,
-    .pro-dash-kpi,.pro-dash-panel,.pro-dash-insights,.calendar-panel,
-    .analytics-panel,.pro-strategy-highlight,.strategy-summary article) *{
-    box-sizing:border-box!important;
-    min-width:0!important;
-    max-width:100%;
-  }
-  #view :where(.box,.card,.panel,article,section,fieldset,
-    .pro-dash-kpi,.pro-dash-panel,.pro-dash-insights,.calendar-panel,
-    .analytics-panel,.pro-strategy-highlight,.strategy-summary article)
-    :where(h1,h2,h3,h4,h5,p,span,strong,b,small,label,div,a,td,th){
-    white-space:normal!important;
-    overflow-wrap:anywhere!important;
-    word-break:normal!important;
-    text-overflow:clip!important;
-  }
-  #view :where(.box,.card,.panel,article,section,fieldset,
-    .pro-dash-kpi,.pro-dash-panel,.pro-dash-insights,.calendar-panel,
-    .analytics-panel,.pro-strategy-highlight,.strategy-summary article){
-    overflow-wrap:anywhere!important;
-  }
-}
-
-
-/* Period Insights: keep the heading, donut and every legend value inside the square tile. */
-#view .pro-dash-insights{
-  box-sizing:border-box!important;
-  min-width:0!important;
-  overflow:hidden!important;
-}
-#view .pro-dash-insights *{box-sizing:border-box!important;min-width:0!important}
-#view .pro-dash-insights .pro-insight-top{
-  display:flex!important;flex-wrap:wrap!important;
-  justify-content:space-between!important;align-items:center!important;
-  gap:2px 5px!important;width:100%!important;
-  min-width:0!important;line-height:1.15!important;
-}
-#view .pro-dash-insights .pro-insight-top .eyebrow{
-  min-width:0!important;max-width:100%!important;
-  font-size:7px!important;letter-spacing:.02em!important;
-  white-space:normal!important;overflow-wrap:anywhere!important;
-}
-#view .pro-dash-insights .pro-insight-top>span:last-child{
-  min-width:0!important;max-width:100%!important;
-  font-size:7px!important;white-space:normal!important;
-  overflow-wrap:anywhere!important;text-align:right;
-}
-#view .pro-dash-insights .pro-donut{
-  display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:flex-start!important;
-  gap:2px!important;width:100%!important;min-width:0!important;
-}
-#view .pro-dash-insights .pro-donut svg{
-  display:block!important;width:68px!important;height:68px!important;
-  max-width:100%!important;flex:0 0 68px!important;
-}
-#view .pro-dash-insights .pro-donut-legend{
-  display:flex!important;flex-direction:column!important;
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  gap:2px!important;
-}
-#view .pro-dash-insights .pro-donut-row{
-  display:grid!important;
-  grid-template-columns:7px minmax(0,1fr) auto auto!important;
-  align-items:center!important;gap:3px!important;
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  white-space:normal!important;overflow:hidden!important;
-  font-size:8px!important;line-height:1.15!important;
-}
-#view .pro-dash-insights .pro-donut-row i{width:6px!important;height:6px!important}
-#view .pro-dash-insights .pro-donut-row span{
-  display:block!important;min-width:0!important;max-width:100%!important;
-  white-space:normal!important;overflow:visible!important;
-  overflow-wrap:anywhere!important;text-overflow:clip!important;
-  font-size:8px!important;line-height:1.1!important;
-}
-#view .pro-dash-insights .pro-donut-row b{
-  min-width:0!important;font-size:8px!important;white-space:nowrap!important;
-}
-#view .pro-dash-insights .pro-donut-row small{
-  min-width:0!important;font-size:7px!important;white-space:nowrap!important;
-  text-align:right!important;
-}
-@media(max-width:760px){
-  #view .pro-dash-insights{
-    width:148px!important;height:148px!important;
-    min-width:148px!important;max-width:148px!important;
-    padding:7px!important;gap:2px!important;
-  }
-  #view .pro-dash-insights .pro-donut svg{
-    width:66px!important;height:66px!important;flex-basis:66px!important;
-  }
-}
-@media(max-width:360px){
-  #view .pro-dash-insights{
-    width:132px!important;height:132px!important;
-    min-width:132px!important;max-width:132px!important;padding:6px!important;
-  }
-  #view .pro-dash-insights .pro-donut svg{
-    width:56px!important;height:56px!important;flex-basis:56px!important;
-  }
-  #view .pro-dash-insights .pro-donut-row{gap:2px!important}
-  #view .pro-dash-insights .pro-donut-row span{font-size:7px!important}
-  #view .pro-dash-insights .pro-donut-row b{font-size:7px!important}
-  #view .pro-dash-insights .pro-donut-row small{font-size:6px!important}
-}
-
-
-/* Keep dashboard month/year selectors compact and flush to the far right. */
-#view .pro-dash-top{
-  grid-template-columns:minmax(0,1fr) auto!important;
-  align-items:start!important;
-  column-gap:8px!important;
-}
-#view .pro-dash-insights{grid-column:1;grid-row:1}
-#view .dashboard-date-controls{
-  grid-column:2!important;grid-row:1!important;
-  justify-self:end!important;align-self:start!important;
-  width:auto!important;max-width:max-content!important;
-  margin:0 0 0 auto!important;
-  display:flex!important;flex-direction:row!important;
-  flex-wrap:nowrap!important;align-items:center!important;
-  justify-content:flex-end!important;gap:4px!important;
-}
-#view .dashboard-date-controls select{
-  flex:0 0 auto!important;width:68px!important;
-  min-width:0!important;max-width:68px!important;
-  height:27px!important;min-height:27px!important;
-  padding:3px 17px 3px 5px!important;
-  border-radius:7px!important;font-size:9px!important;
-  line-height:1!important;
-}
-@media(max-width:360px){
-  #view .dashboard-date-controls select{
-    width:62px!important;max-width:62px!important;
-    height:25px!important;min-height:25px!important;
-    padding:2px 15px 2px 4px!important;font-size:8px!important;
-  }
-}
-
-
-/* Ensure the full month name (including December) is always visible. */
-#view .dashboard-date-controls #dashboardMonth{
-  width:94px!important;max-width:94px!important;min-width:94px!important;
-  padding-right:18px!important;padding-left:6px!important;
-  font-size:9px!important;
-}
-#view .dashboard-date-controls #dashboardYear{
-  width:66px!important;max-width:66px!important;min-width:66px!important;
-}
-@media(max-width:360px){
-  #view .dashboard-date-controls #dashboardMonth{
-    width:88px!important;max-width:88px!important;min-width:88px!important;
-    font-size:8px!important;
-  }
-  #view .dashboard-date-controls #dashboardYear{
-    width:60px!important;max-width:60px!important;min-width:60px!important;
-  }
-}
-
-
-/* Dashboard date selectors use compact in-page dropdowns, not Android's full-screen picker. */
-#view .dashboard-date-controls .dash-date-dropdown{position:relative;flex:0 0 auto;width:auto}
-#view .dashboard-date-controls .dash-date-dropdown>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:88px;height:27px;padding:3px 7px;border:1px solid var(--line);border-radius:7px;background:var(--glass-bg-strong);color:var(--text);font-size:9px;font-weight:600;white-space:nowrap}
-#view .dashboard-date-controls .dash-date-dropdown>summary::-webkit-details-marker{display:none}
-#view .dashboard-date-controls .dash-date-dropdown>summary:after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px;flex:0 0 auto}
-#view .dashboard-date-controls .dash-date-dropdown[open]>summary:after{transform:rotate(225deg);margin-top:3px}
-#view .dashboard-date-controls .dash-date-menu{position:absolute;z-index:1000;top:calc(100% + 5px);right:0;min-width:100%;max-height:220px;overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.2)}
-#view .dashboard-date-controls .dash-date-menu button{display:block;width:100%;min-height:29px;padding:5px 9px;border:0;border-radius:6px;background:transparent;color:var(--text);font-size:11px;text-align:left;white-space:nowrap}
-#view .dashboard-date-controls .dash-date-menu button[aria-current="true"]{background:var(--glass-bg-strong);font-weight:700}
-#view .dashboard-date-controls .dash-year-dropdown>summary{min-width:62px}
-#view .dashboard-date-controls .dash-year-menu{max-height:220px;min-width:72px}
-@media(max-width:360px){#view .dashboard-date-controls .dash-date-dropdown>summary{min-width:82px;height:25px;font-size:8px}#view .dashboard-date-controls .dash-year-dropdown>summary{min-width:58px}}
-
-
-/* Explicit anchored dropdown menus for dashboard month and year. */
-#view .dashboard-date-controls{display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:flex-end!important;gap:5px!important;overflow:visible!important}
-#view .dash-custom-select{position:relative;flex:0 0 auto;width:auto;z-index:30}
-#view .dash-select-trigger{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;width:94px!important;height:27px!important;min-height:27px!important;padding:3px 7px!important;border:1px solid var(--line)!important;border-radius:7px!important;background:var(--glass-bg-strong)!important;color:var(--text)!important;font-size:9px!important;font-weight:600!important;white-space:nowrap!important}
-#view .dash-year-select .dash-select-trigger{width:66px!important}
-#view .dash-select-arrow{font-size:10px;transition:transform .16s ease}
-#view .dash-custom-select.is-open .dash-select-arrow{transform:rotate(180deg)}
-#view .dash-select-options{display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:1001;width:100%;max-height:230px;overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.22)}
-#view .dash-custom-select.is-open .dash-select-options{display:block}
-#view .dash-select-options button{display:block!important;width:100%!important;min-height:30px!important;padding:6px 8px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--text)!important;font-size:11px!important;text-align:left!important;white-space:nowrap!important}
-#view .dash-select-options button[aria-selected="true"]{background:var(--glass-bg-strong)!important;font-weight:700!important}
-#view .dash-year-options{max-height:230px}
-@media(max-width:360px){#view .dash-select-trigger{width:88px!important;height:25px!important;min-height:25px!important;font-size:8px!important}#view .dash-year-select .dash-select-trigger{width:60px!important}}
-
-
-/* Keep the month dropdown compact while fitting every month name. */
-#view #dashMonthSelect .dash-select-trigger{width:100px!important;min-width:100px!important}
-#view .dash-custom-select#dashMonthSelect .dash-select-options{min-width:100px!important}
-#view .dash-custom-select#dashMonthSelect .dash-select-options button{padding-left:8px!important;padding-right:8px!important}
-@media(max-width:360px){
- #view #dashMonthSelect .dash-select-trigger{width:96px!important;min-width:96px!important}
- #view .dash-custom-select#dashMonthSelect .dash-select-options{min-width:96px!important}
-}
-
-
-/* Compact weekly performance chart in the open space below dashboard period selectors. */
-#view .dash-weekly-performance{grid-column:1/-1;justify-self:end;width:min(100%,190px);margin-top:7px;padding:6px 8px 5px;border:1px solid var(--pd-line);border-radius:9px;background:linear-gradient(145deg,rgba(25,41,61,.72),rgba(16,27,42,.82))}
-#view .dash-weekly-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
-#view .dash-weekly-head .eyebrow{font-size:8px;letter-spacing:.08em}
-#view .dash-weekly-head>small{font-size:8px;color:var(--pd-muted)}
-#view .dash-weekly-meter{height:28px;display:flex;align-items:end;justify-content:center;border-bottom:1px solid rgba(145,163,184,.2);margin:3px 0 4px}
-#view .dash-weekly-meter i{display:block;width:24px;max-height:24px;border-radius:4px 4px 0 0;transform-origin:bottom;animation:dashWeekGrow .55s cubic-bezier(.2,.75,.25,1) both}
-#view .dash-weekly-meter i.gain{background:#21c995}
-#view .dash-weekly-meter i.loss{background:#ef6570}
-#view .dash-weekly-foot{display:flex;justify-content:space-between;align-items:center;font-size:8px;color:var(--pd-muted)}
-#view .dash-weekly-foot strong{font-size:10px}
-@keyframes dashWeekGrow{from{opacity:.25;scale:1 .08}to{opacity:1;scale:1 1}}
-[data-theme="light"] #view .dash-weekly-performance{background:linear-gradient(145deg,#fff,#f4f7fb);border-color:#dce4ed}
-@media(max-width:760px){#view .dash-weekly-performance{width:170px;max-width:100%;margin-top:6px}}
-
-/* Dashboard header: Period Insights left; date selectors and weekly performance stacked on the right. */
-#view .pro-dashboard .pro-dash-top{
- display:grid!important;
- grid-template-columns:minmax(132px,1fr) max-content!important;
- grid-template-rows:auto!important;
- align-items:start!important;
- column-gap:8px!important;
- row-gap:0!important;
-}
-#view .pro-dashboard .pro-dash-top>.pro-dash-insights{
- grid-column:1!important;
- grid-row:1!important;
- justify-self:start!important;
- align-self:start!important;
-}
-#view .pro-dashboard .pro-dash-top>.pro-dash-side{
- grid-column:2!important;
- grid-row:1!important;
- display:flex!important;
- flex-direction:column!important;
- align-items:flex-end!important;
- justify-content:flex-start!important;
- gap:5px!important;
- width:max-content!important;
- max-width:100%!important;
- min-width:0!important;
-}
-#view .pro-dashboard .pro-dash-top>.pro-dash-side>.dashboard-date-controls{
- width:max-content!important;
- max-width:100%!important;
- margin:0!important;
- display:flex!important;
- flex-direction:row!important;
- flex-wrap:nowrap!important;
- align-items:center!important;
- justify-content:flex-end!important;
- gap:5px!important;
-}
-#view .pro-dashboard .pro-dash-top>.pro-dash-side>.dash-weekly-performance{
- width:170px!important;
- max-width:100%!important;
- margin:0!important;
- align-self:flex-end!important;
-}
-@media(max-width:760px){
- #view .pro-dashboard .pro-dash-top{
-  grid-template-columns:132px minmax(0,1fr)!important;
-  column-gap:8px!important;
- }
- #view .pro-dashboard .pro-dash-top>.pro-dash-insights{
-  width:132px!important;height:132px!important;
-  min-width:132px!important;max-width:132px!important;
- }
- #view .pro-dashboard .pro-dash-top>.pro-dash-side{
-  width:100%!important;
-  align-items:flex-end!important;
- }
- #view .pro-dashboard .pro-dash-top>.pro-dash-side>.dashboard-date-controls{
-  width:100%!important;
-  max-width:100%!important;
-  gap:4px!important;
- }
- #view .pro-dashboard .pro-dash-top>.pro-dash-side>.dash-weekly-performance{
-  width:100%!important;
-  max-width:170px!important;
- }
-}
-@media(max-width:360px){
- #view .pro-dashboard .pro-dash-top{
-  grid-template-columns:124px minmax(0,1fr)!important;
-  column-gap:7px!important;
- }
- #view .pro-dashboard .pro-dash-top>.pro-dash-insights{
-  width:124px!important;height:124px!important;
-  min-width:124px!important;max-width:124px!important;
- }
- #view .pro-dashboard .pro-dash-top>.pro-dash-side>.dash-weekly-performance{
-  max-width:100%!important;
- }
-}
-
-/* FINAL DASHBOARD DESIGN SYSTEM — consistent spacing, hierarchy and responsive cards. */
-#view .pro-dashboard{
-  --dash-surface:rgba(255,255,255,.045);
-  --dash-surface-strong:rgba(255,255,255,.075);
-  --dash-border:rgba(148,170,204,.17);
-  --dash-muted:#91a2b8;
-  padding:clamp(12px,1.8vw,20px)!important;
-  gap:14px!important;
-  border:1px solid var(--dash-border)!important;
-  border-radius:20px!important;
-  background:linear-gradient(145deg,rgba(19,31,49,.96),rgba(11,19,32,.98))!important;
-  box-shadow:0 18px 48px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.045)!important;
-}
-#view .pro-dashboard .pro-dash-top{
-  padding:0 0 13px!important;
-  border-bottom:1px solid var(--dash-border)!important;
-  column-gap:12px!important;
-}
-#view .pro-dashboard .pro-dash-insights,
-#view .pro-dashboard .pro-dash-panel,
-#view .pro-dashboard .pro-dash-kpi,
-#view .pro-dashboard .dash-weekly-performance,
-#view .pro-dashboard .dashboard-calendars,
-#view .pro-dashboard .calendar-panel{
-  border:1px solid var(--dash-border)!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.035)!important;
-}
-#view .pro-dashboard .pro-dash-insights{
-  background:linear-gradient(150deg,rgba(38,57,83,.9),rgba(20,33,52,.96))!important;
-  border-radius:16px!important;
-}
-#view .pro-dashboard .pro-dash-kpis{
-  gap:9px!important;
-}
-#view .pro-dashboard .pro-dash-kpi{
-  min-height:112px;
-  padding:14px!important;
-  border-radius:14px!important;
-  background:linear-gradient(145deg,rgba(31,47,69,.88),rgba(19,31,48,.96))!important;
-  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important;
-}
-#view .pro-dashboard .pro-dash-kpi:focus-visible,
-#view .pro-dashboard [data-dashboard-expand]:focus-visible{
-  outline:2px solid rgba(112,153,255,.9)!important;
-  outline-offset:3px;
-}
-#view .pro-dashboard .pro-dash-kpi>span{font-size:9px;letter-spacing:.085em;color:#aab9cb}
-#view .pro-dashboard .pro-dash-kpi strong{font-size:clamp(18px,2vw,25px);line-height:1.2;letter-spacing:-.04em}
-#view .pro-dashboard .pro-dash-kpi small{font-size:10px;line-height:1.45;color:#91a2b8}
-#view .pro-dashboard .pro-dash-main{grid-template-columns:minmax(0,1.65fr) minmax(245px,.85fr);gap:11px}
-#view .pro-dashboard .pro-dash-panel{
-  padding:16px!important;
-  border-radius:15px!important;
-  background:linear-gradient(150deg,rgba(29,44,65,.88),rgba(17,28,44,.96))!important;
-}
-#view .pro-dashboard .pro-panel-head{margin-bottom:12px;align-items:center}
-#view .pro-dashboard .pro-panel-head h3{font-size:15px;letter-spacing:-.025em}
-#view .pro-dashboard .pro-panel-head p{font-size:10px;line-height:1.45;color:#91a2b8}
-#view .pro-dashboard .pro-equity-value{font-size:clamp(23px,2.5vw,30px);margin:5px 0}
-#view .pro-dashboard .pro-chart-footer{padding-top:11px;margin-top:8px;font-size:10px;flex-wrap:wrap}
-#view .pro-dashboard .pro-risk-list>div{padding:10px 0}
-#view .pro-dashboard .pro-risk-list span{font-size:10px;color:#aab9cb}
-#view .pro-dashboard .pro-risk-list b{font-size:11px}
-#view .pro-dashboard .pro-dash-lower{gap:11px}
-#view .pro-dashboard .pro-dash-lower .pro-dash-panel{min-height:240px}
-#view .pro-dashboard .pro-strategy-panel{min-height:0}
-#view .pro-dashboard .pro-strategy-heading{align-items:center}
-#view .pro-dashboard .dashboard-calendars{
-  padding:16px!important;
-  gap:14px!important;
-  border-radius:16px!important;
-  background:linear-gradient(150deg,rgba(26,41,61,.86),rgba(15,26,41,.94))!important;
-}
-#view .pro-dashboard .calendar-section-head h3{font-size:16px;letter-spacing:-.025em}
-#view .pro-dashboard .calendar-panel{
-  padding:13px!important;
-  border-radius:12px!important;
-  background:rgba(255,255,255,.035)!important;
-}
-#view .pro-dashboard .calendar-day,
-#view .pro-dashboard .calendar-period{
-  border-radius:9px!important;
-  transition:transform .16s ease,border-color .16s ease,background .16s ease!important;
-}
-#view .pro-dashboard .calendar-day{min-height:74px;padding:7px 5px}
-#view .pro-dashboard .calendar-period{min-height:68px;padding:9px 7px}
-#view .pro-dashboard .calendar-day-return{font-size:clamp(8px,.95vw,11px)}
-#view .pro-dashboard .calendar-note{font-size:10px;line-height:1.5}
-#view .pro-dashboard .dash-weekly-performance{
-  background:linear-gradient(145deg,rgba(35,53,77,.94),rgba(19,32,50,.98))!important;
-  border-radius:12px!important;
-  padding:9px 10px 8px!important;
-}
-#view .pro-dashboard .dash-weekly-head .eyebrow{font-size:9px}
-#view .pro-dashboard .dash-weekly-head>small,
-#view .pro-dashboard .dash-weekly-foot{font-size:9px}
-#view .pro-dashboard .dash-weekly-meter{height:34px}
-#view .pro-dashboard .dash-weekly-meter i{max-height:29px;width:27px}
-#view .pro-dashboard .pro-dash-footnote{font-size:9px;line-height:1.55;padding-top:11px}
-#view .pro-dashboard .pro-strategy-panel{background:linear-gradient(150deg,rgba(29,44,65,.88),rgba(17,28,44,.96))!important}
-#view .pro-dashboard .pro-strategy-highlight{border-radius:12px;overflow:hidden}
-#view .pro-dashboard .pro-strategy-table-wrap{border:1px solid var(--dash-border);border-radius:10px}
-#view .pro-dashboard .pro-strategy-table th{font-size:9px}
-#view .pro-dashboard .pro-strategy-table td{font-size:11px}
-#view .pro-dashboard .calendar-nav select{
-  min-height:34px!important;border-radius:9px!important;padding:6px 10px!important;
-  background:rgba(255,255,255,.07)!important;color:inherit!important;border:1px solid var(--dash-border)!important;
-}
-[data-theme="light"] #view .pro-dashboard{
-  --dash-border:#dce5ef;
-  background:linear-gradient(145deg,#f8fafd,#edf2f8)!important;
-  color:#1d2b3d!important;
-  box-shadow:0 16px 42px rgba(28,48,75,.08)!important;
-}
-[data-theme="light"] #view .pro-dashboard .pro-dash-insights,
-[data-theme="light"] #view .pro-dashboard .pro-dash-panel,
-[data-theme="light"] #view .pro-dashboard .pro-dash-kpi,
-[data-theme="light"] #view .pro-dashboard .dash-weekly-performance,
-[data-theme="light"] #view .pro-dashboard .dashboard-calendars,
-[data-theme="light"] #view .pro-dashboard .calendar-panel{
-  background:linear-gradient(150deg,#fff,#f4f7fb)!important;
-  border-color:#dce5ef!important;
-  box-shadow:0 7px 22px rgba(35,55,85,.055),inset 0 1px 0 #fff!important;
-}
-[data-theme="light"] #view .pro-dashboard .pro-dash-kpi>span,
-[data-theme="light"] #view .pro-dashboard .pro-dash-kpi small,
-[data-theme="light"] #view .pro-dashboard .pro-panel-head p,
-[data-theme="light"] #view .pro-dashboard .pro-risk-list span,
-[data-theme="light"] #view .pro-dashboard .dash-weekly-head>small,
-[data-theme="light"] #view .pro-dashboard .dash-weekly-foot{color:#697b91!important}
-[data-theme="light"] #view .pro-dashboard .pro-dash-kpi strong,
-[data-theme="light"] #view .pro-dashboard .pro-risk-list b{color:#22344a}
-[data-theme="light"] #view .pro-dashboard .calendar-nav select{background:#fff!important;color:#26384d!important}
-@media(hover:hover){
- #view .pro-dashboard .pro-dash-kpi:hover,
- #view .pro-dashboard .calendar-day[data-dashboard-expand]:hover,
- #view .pro-dashboard .calendar-period[data-dashboard-expand]:hover{
-  transform:translateY(-2px);
-  border-color:rgba(116,153,225,.48)!important;
-  box-shadow:0 10px 24px rgba(0,0,0,.13)!important;
- }
-}
-@media(max-width:1000px){
- #view .pro-dashboard .pro-dash-main{grid-template-columns:minmax(0,1.35fr) minmax(235px,.9fr)}
- #view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #view .pro-dashboard .daily-calendar{grid-column:1/-1}
-}
-@media(max-width:760px){
- #view .pro-dashboard{padding:10px!important;gap:11px!important;border-radius:16px!important}
- #view .pro-dashboard .pro-dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}
- #view .pro-dashboard .pro-dash-kpi{min-height:101px;padding:11px!important;border-radius:12px!important}
- #view .pro-dashboard .pro-dash-kpi>span{font-size:8px}
- #view .pro-dashboard .pro-dash-kpi strong{font-size:clamp(16px,4.5vw,20px)}
- #view .pro-dashboard .pro-dash-kpi small{font-size:9px}
- #view .pro-dashboard .pro-dash-main,
- #view .pro-dashboard .pro-dash-lower{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
- #view .pro-dashboard .pro-dash-panel{padding:13px!important}
- #view .pro-dashboard .pro-dash-lower .pro-dash-panel{min-height:0}
- #view .pro-dashboard .pro-strategy-panel{padding:13px!important}
- #view .pro-dashboard .pro-strategy-heading{align-items:flex-start}
- #view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
- #view .pro-dashboard .daily-calendar{grid-column:auto}
- #view .pro-dashboard .calendar-panel{padding:11px!important}
- #view .pro-dashboard .calendar-day{min-height:66px;padding:6px 4px}
- #view .pro-dashboard .calendar-period{min-height:61px;padding:7px 5px}
- #view .pro-dashboard .calendar-weekdays,.pro-dashboard .calendar-days{gap:4px}
- #view .pro-dashboard .calendar-day-return{font-size:9px}
- #view .pro-dashboard .calendar-day small{font-size:7px}
- #view .pro-dashboard .calendar-section-head{align-items:flex-start}
- #view .pro-dashboard .calendar-legend{width:100%;justify-content:flex-start;flex-wrap:wrap}
- #view .pro-dashboard .dash-weekly-performance{width:100%!important;max-width:170px!important}
-}
-@media(max-width:360px){
- #view .pro-dashboard{padding:9px!important}
- #view .pro-dashboard .pro-dash-kpi{padding:9px!important;min-height:96px}
- #view .pro-dashboard .pro-dash-kpi strong{font-size:16px}
- #view .pro-dashboard .pro-panel-head h3{font-size:13px}
- #view .pro-dashboard .calendar-day{min-height:61px;padding:5px 3px}
- #view .pro-dashboard .calendar-period{min-height:58px;padding:6px 4px}
-}
-@media(prefers-reduced-motion:reduce){
- #view .pro-dashboard .pro-dash-kpi,
- #view .pro-dashboard .calendar-day,
- #view .pro-dashboard .calendar-period{transition:none!important}
-}
-
-
-/* DASHBOARD COMPACT LAYOUT + TRUE CALENDAR GRID — overrides older conflicting mobile rules. */
-#view .pro-dashboard{gap:10px!important;padding:13px!important}
-#view .pro-dashboard .pro-dash-top{padding-bottom:9px!important}
-#view .pro-dashboard .pro-dash-kpis{gap:7px!important}
-#view .pro-dashboard .pro-dash-kpi{min-height:88px!important;padding:10px 11px!important;gap:4px!important}
-#view .pro-dashboard .pro-dash-kpi small{line-height:1.3!important}
-#view .pro-dashboard .pro-dash-main{grid-template-columns:minmax(0,1.7fr) minmax(220px,.8fr)!important;gap:8px!important}
-#view .pro-dashboard .pro-dash-panel{padding:12px!important}
-#view .pro-dashboard .pro-dash-lower{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-#view .pro-dashboard .pro-dash-lower .pro-dash-panel{min-height:0!important}
-#view .pro-dashboard .pro-dash-equity .chart-svg,
-#view .pro-dashboard .pro-dash-equity svg{max-height:190px!important}
-#view .pro-dashboard .pro-donut{min-height:125px!important}
-#view .pro-dashboard .dashboard-calendars{padding:12px!important;gap:10px!important}
-#view .pro-dashboard .dashboard-calendar-grid{
- display:grid!important;
- grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
- gap:9px!important;
- align-items:start!important;
-}
-#view .pro-dashboard .daily-calendar{grid-column:1/-1!important;min-width:0!important;overflow:hidden!important}
-#view .pro-dashboard .calendar-panel{min-width:0!important;padding:10px!important}
-#view .pro-dashboard .calendar-weekdays,
-#view .pro-dashboard .calendar-days{
- display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
- min-width:0!important;width:100%!important;gap:4px!important;
-}
-#view .pro-dashboard .calendar-day,
-#view .pro-dashboard .calendar-pad{
- min-width:0!important;min-height:58px!important;padding:5px 2px!important;
- border-radius:7px!important;gap:3px!important;
-}
-#view .pro-dashboard .calendar-day b{font-size:10px!important}
-#view .pro-dashboard .calendar-day-return{font-size:clamp(7px,1vw,10px)!important;line-height:1.1!important}
-#view .pro-dashboard .calendar-day small{font-size:7px!important;line-height:1.1!important;overflow-wrap:anywhere!important}
-#view .pro-dashboard .calendar-period-grid,
-#view .pro-dashboard .yearly-period-grid{
- display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;
-}
-#view .pro-dashboard .calendar-period{min-width:0!important;min-height:58px!important;padding:6px 4px!important;gap:3px!important}
-#view .pro-dashboard .calendar-period b{font-size:9px!important}
-#view .pro-dashboard .calendar-period-return{font-size:11px!important}
-#view .pro-dashboard .calendar-period small{font-size:7px!important;line-height:1.1!important}
-#view .pro-dashboard .calendar-panel-head{gap:5px!important;margin-bottom:8px!important}
-#view .pro-dashboard .calendar-panel-head b{font-size:12px!important}
-#view .pro-dashboard .calendar-panel-head>small{font-size:8px!important}
-#view .pro-dashboard .calendar-note{margin:0!important;font-size:9px!important}
-@media(min-width:761px) and (max-width:1100px){
- #view .pro-dashboard .pro-dash-main{grid-template-columns:minmax(0,1.4fr) minmax(220px,.9fr)!important}
- #view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
- #view .pro-dashboard .daily-calendar{grid-column:1/-1!important}
-}
-@media(max-width:760px){
- #view .pro-dashboard{padding:9px!important;gap:8px!important}
- #view .pro-dashboard .pro-dash-kpi{min-height:82px!important;padding:9px!important}
- #view .pro-dashboard .pro-dash-kpi strong{font-size:clamp(15px,4vw,18px)!important}
- #view .pro-dashboard .pro-dash-main{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
- #view .pro-dashboard .pro-dash-lower{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
- #view .pro-dashboard .pro-dash-lower .pro-dash-panel{padding:9px!important}
- #view .pro-dashboard .pro-dash-lower .pro-panel-head{display:block!important}
- #view .pro-dashboard .pro-dash-lower .pro-panel-head h3{font-size:12px!important}
- #view .pro-dashboard .pro-dash-lower .pro-panel-head p{font-size:8px!important}
- #view .pro-dashboard .pro-dash-lower svg{max-width:100%!important;height:auto!important}
- #view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
- #view .pro-dashboard .daily-calendar{grid-column:1/-1!important}
- #view .pro-dashboard .calendar-panel{padding:8px!important;border-radius:10px!important}
- #view .pro-dashboard .daily-calendar .calendar-weekdays,
- #view .pro-dashboard .daily-calendar .calendar-days{min-width:0!important;width:100%!important;gap:3px!important}
- #view .pro-dashboard .daily-calendar .calendar-day,
- #view .pro-dashboard .daily-calendar .calendar-pad{min-height:52px!important;padding:4px 1px!important}
- #view .pro-dashboard .daily-calendar .calendar-day b{font-size:10px!important}
- #view .pro-dashboard .daily-calendar .calendar-day-return{font-size:clamp(6px,2vw,8px)!important}
- #view .pro-dashboard .daily-calendar .calendar-day small{font-size:6px!important}
- #view .pro-dashboard .calendar-period-grid,
- #view .pro-dashboard .yearly-period-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
- #view .pro-dashboard .calendar-period{min-height:53px!important;padding:5px 2px!important}
- #view .pro-dashboard .calendar-period b{font-size:8px!important}
- #view .pro-dashboard .calendar-period-return{font-size:10px!important}
- #view .pro-dashboard .calendar-period small{font-size:6px!important}
- #view .pro-dashboard .calendar-panel-head{display:block!important}
- #view .pro-dashboard .calendar-panel-head>small{display:block!important;text-align:left!important;max-width:none!important;margin-top:3px!important}
- #view .pro-dashboard .calendar-section-head{gap:7px!important}
- #view .pro-dashboard .calendar-section-head>div:first-child{flex:1 1 100%!important}
- #view .pro-dashboard .calendar-nav{width:auto!important;flex:1 1 100%!important}
- #view .pro-dashboard .calendar-nav select{min-height:32px!important;padding:5px 7px!important;font-size:11px!important}
- #view .pro-dashboard .calendar-legend{font-size:8px!important;gap:5px 9px!important}
-}
-@media(max-width:380px){
- #view .pro-dashboard .pro-dash-lower{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #view .pro-dashboard .pro-dash-lower .pro-dash-panel{padding:7px!important}
- #view .pro-dashboard .calendar-period-grid,
- #view .pro-dashboard .yearly-period-grid{gap:3px!important}
- #view .pro-dashboard .calendar-period{padding:4px 1px!important}
- #view .pro-dashboard .daily-calendar .calendar-day,
- #view .pro-dashboard .daily-calendar .calendar-pad{min-height:48px!important}
-}
-
-
-/* Compact horizontal percentage-generated strip */
-.pro-return-section{padding:9px 11px;gap:7px;border-radius:11px}
-.pro-return-heading{align-items:center;min-height:0}
-.pro-return-heading .eyebrow{font-size:8px;letter-spacing:.12em}
-.pro-return-heading h3{font-size:12px;margin:1px 0 0}
-.pro-return-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.pro-return-card{padding:7px 9px;gap:3px;border-radius:8px}
-.pro-return-card>span{font-size:8px;letter-spacing:.045em;white-space:nowrap}
-.pro-return-card strong{font-size:clamp(16px,2vw,21px);line-height:1.2}
-.pro-return-card small{font-size:8px;line-height:1.25}
-@media(max-width:600px){.pro-return-section{padding:8px 9px;gap:6px}.pro-return-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pro-return-card{padding:6px 5px;gap:3px}.pro-return-card>span{font-size:7px;letter-spacing:0}.pro-return-card strong{font-size:clamp(14px,4vw,18px)}.pro-return-card small{font-size:7px;line-height:1.2}}
-
-/* CLEAN, LOW-HEIGHT DASHBOARD CALENDAR + RETURN STRIP */
-#view .pro-dashboard .dashboard-calendars{padding:10px!important;gap:8px!important}
-#view .pro-dashboard .calendar-section-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center!important;gap:7px 12px!important}
-#view .pro-dashboard .calendar-section-head>div:first-child{min-width:0!important;flex:initial!important}
-#view .pro-dashboard .calendar-section-head h3{font-size:14px!important;margin:2px 0!important}
-#view .pro-dashboard .calendar-nav{display:flex!important;flex:initial!important;width:auto!important;gap:5px!important}
-#view .pro-dashboard .calendar-nav select{width:auto!important;min-width:0!important;max-width:112px!important;min-height:30px!important;padding:4px 7px!important;font-size:11px!important}
-#view .pro-dashboard .calendar-legend{grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:5px 10px!important;font-size:9px!important;margin:0!important}
-#view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-#view .pro-dashboard .daily-calendar{grid-column:1/-1!important}
-#view .pro-dashboard .calendar-panel{min-width:0!important;padding:9px!important;gap:6px!important}
-#view .pro-dashboard .calendar-panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;margin-bottom:6px!important}
-#view .pro-dashboard .calendar-panel-head>div{min-width:0!important}
-#view .pro-dashboard .calendar-panel-head b{font-size:11px!important}
-#view .pro-dashboard .calendar-panel-head>small{display:block!important;text-align:right!important;font-size:8px!important;margin:0!important}
-#view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important;width:100%!important;min-width:0!important}
-#view .pro-dashboard .calendar-weekdays span{font-size:8px!important;padding:2px 0!important}
-#view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{min-width:0!important;min-height:46px!important;height:46px!important;padding:4px 1px!important;gap:2px!important;border-radius:6px!important;justify-content:flex-start!important}
-#view .pro-dashboard .calendar-day b{font-size:9px!important;line-height:1.1!important}
-#view .pro-dashboard .calendar-day-return{font-size:clamp(7px,2.1vw,9px)!important;line-height:1.1!important;white-space:nowrap!important}
-#view .pro-dashboard .calendar-day small{font-size:7px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
-#view .pro-dashboard .calendar-period-grid,#view .pro-dashboard .yearly-period-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
-#view .pro-dashboard .calendar-period{min-width:0!important;min-height:43px!important;height:43px!important;padding:4px 2px!important;gap:2px!important;border-radius:6px!important}
-#view .pro-dashboard .calendar-period b{font-size:8px!important;line-height:1!important}
-#view .pro-dashboard .calendar-period-return{font-size:9px!important;line-height:1.1!important;white-space:nowrap!important}
-#view .pro-dashboard .calendar-period small{font-size:7px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important}
-#view .pro-dashboard .calendar-note{font-size:8px!important;line-height:1.35!important;margin:0!important}
-.pro-return-section{padding:8px 10px!important;gap:6px!important}
-.pro-return-heading{display:flex!important;align-items:center!important}
-.pro-return-heading .eyebrow{font-size:8px!important}
-.pro-return-heading h3{font-size:13px!important;margin:1px 0 0!important}
-.pro-return-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
-.pro-return-card{min-width:0!important;padding:7px 8px!important;gap:3px!important;border-radius:8px!important}
-.pro-return-card>span{font-size:8px!important;white-space:nowrap!important}
-.pro-return-card strong{font-size:clamp(16px,4vw,20px)!important;line-height:1.15!important}
-.pro-return-card small{font-size:8px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
-@media(max-width:600px){
- #view .pro-dashboard .dashboard-calendars{padding:8px!important}
- #view .pro-dashboard .calendar-section-head{grid-template-columns:minmax(0,1fr) auto!important}
- #view .pro-dashboard .calendar-section-head h3{font-size:12px!important}
- #view .pro-dashboard .calendar-nav select{max-width:88px!important;font-size:10px!important}
- #view .pro-dashboard .calendar-panel{padding:7px!important}
- #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{min-height:41px!important;height:41px!important}
- #view .pro-dashboard .calendar-day small{display:none!important}
- #view .pro-dashboard .calendar-period{min-height:39px!important;height:39px!important}
- #view .pro-dashboard .calendar-period small{display:none!important}
- #view .pro-dashboard .calendar-period-return{font-size:8px!important}
- .pro-return-section{padding:7px 8px!important}
- .pro-return-grid{gap:4px!important}
- .pro-return-card{padding:6px 4px!important}
- .pro-return-card>span{font-size:7px!important;letter-spacing:0!important}
- .pro-return-card strong{font-size:clamp(15px,4.2vw,18px)!important}
- .pro-return-card small{font-size:7px!important;line-height:1.15!important}
-}
-@media(max-width:380px){
- #view .pro-dashboard .calendar-weekdays span{font-size:7px!important}
- #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{min-height:38px!important;height:38px!important}
- #view .pro-dashboard .calendar-day-return{font-size:7px!important}
- #view .pro-dashboard .calendar-period{min-height:36px!important;height:36px!important}
- .pro-return-card small{display:none!important}
-}
-
-/* DASHBOARD REDESIGN — calendar-first hierarchy, compact strategy panel */
-#view .pro-dashboard{display:flex!important;flex-direction:column!important;gap:12px!important}
-#view .pro-dashboard .dashboard-calendars{order:2!important;width:100%!important;padding:14px!important;gap:12px!important}
-#view .pro-dashboard .dashboard-calendar-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:start!important}
-#view .pro-dashboard .daily-calendar{grid-column:1/-1!important;padding:14px!important}
-#view .pro-dashboard .calendar-section-head{margin-bottom:5px!important}
-#view .pro-dashboard .calendar-section-head h3{font-size:16px!important}
-#view .pro-dashboard .calendar-panel{padding:12px!important;border-radius:13px!important}
-#view .pro-dashboard .calendar-panel-head{margin-bottom:10px!important}
-#view .pro-dashboard .calendar-panel-head b{font-size:14px!important}
-#view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{gap:6px!important}
-#view .pro-dashboard .calendar-weekdays span{font-size:10px!important;padding:5px 0!important}
-#view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:clamp(68px,9vw,104px)!important;min-height:clamp(68px,9vw,104px)!important;padding:8px 4px!important;gap:5px!important;border-radius:9px!important}
-#view .pro-dashboard .calendar-day b{font-size:13px!important}
-#view .pro-dashboard .calendar-day-return{font-size:clamp(9px,1.1vw,12px)!important}
-#view .pro-dashboard .calendar-day small{font-size:9px!important}
-#view .pro-dashboard .calendar-period{height:auto!important;min-height:66px!important;padding:8px 5px!important;gap:4px!important}
-#view .pro-dashboard .calendar-period b{font-size:10px!important}
-#view .pro-dashboard .calendar-period-return{font-size:11px!important}
-#view .pro-dashboard .calendar-period small{font-size:8px!important}
-#view .pro-dashboard .pro-strategy-panel{order:8!important;padding:9px 11px!important;gap:7px!important}
-#view .pro-dashboard .pro-strategy-heading{margin:0 0 6px!important;align-items:center!important;flex-direction:row!important}
-#view .pro-dashboard .pro-strategy-heading h3{font-size:13px!important;margin:0!important}
-#view .pro-dashboard .pro-strategy-highlight{margin-bottom:6px!important}
-#view .pro-dashboard .pro-strategy-highlight>div{padding:6px 8px!important}
-#view .pro-dashboard .pro-strategy-highlight strong{font-size:12px!important}
-#view .pro-dashboard .pro-strategy-table th{padding:6px 8px!important;font-size:7px!important}
-#view .pro-dashboard .pro-strategy-table td{padding:7px 8px!important;font-size:9px!important}
-#view .pro-dashboard .pro-strategy-note{display:none!important}
-#view .pro-dashboard .calendar-note{display:none!important}
-@media(max-width:600px){
- #view .pro-dashboard .dashboard-calendars{padding:9px!important}
- #view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important}
- #view .pro-dashboard .daily-calendar{grid-column:1/-1!important;padding:9px!important}
- #view .pro-dashboard .calendar-panel{padding:8px!important}
- #view .pro-dashboard .calendar-panel-head{gap:4px!important;margin-bottom:7px!important}
- #view .pro-dashboard .calendar-panel-head b{font-size:12px!important}
- #view .pro-dashboard .calendar-panel-head>small{font-size:8px!important}
- #view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{gap:4px!important}
- #view .pro-dashboard .calendar-weekdays span{font-size:9px!important}
- #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:clamp(58px,17vw,76px)!important;min-height:clamp(58px,17vw,76px)!important;padding:6px 2px!important;gap:4px!important}
- #view .pro-dashboard .calendar-day b{font-size:12px!important}
- #view .pro-dashboard .calendar-day-return{font-size:clamp(8px,2.5vw,10px)!important}
- #view .pro-dashboard .calendar-day small{display:block!important;font-size:8px!important}
- #view .pro-dashboard .calendar-period{min-height:53px!important;padding:6px 3px!important}
- #view .pro-dashboard .calendar-period b{font-size:9px!important}
- #view .pro-dashboard .calendar-period-return{font-size:10px!important}
- #view .pro-dashboard .calendar-period small{display:none!important}
- #view .pro-dashboard .pro-strategy-panel{padding:8px!important}
- #view .pro-dashboard .pro-strategy-highlight>div{padding:5px 6px!important}
-}
-@media(max-width:380px){
- #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:56px!important;min-height:56px!important}
- #view .pro-dashboard .calendar-day small{display:none!important}
-}
-
-/* MOBILE DASHBOARD — readable horizontal cards, no narrow vertical stacking */
-@media(max-width:760px){
- #view .pro-dashboard{display:block!important}
- #view .pro-dashboard .pro-dash-main,
- #view .pro-dashboard .pro-dash-lower{
-   display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
-   gap:10px!important;width:100%!important;max-width:100%!important;
-   overflow-x:auto!important;overflow-y:hidden!important;
-   padding:2px 2px 10px!important;scroll-snap-type:x mandatory!important;
-   -webkit-overflow-scrolling:touch!important;
- }
- #view .pro-dashboard .pro-dash-main>.pro-dash-panel,
- #view .pro-dashboard .pro-dash-lower>.pro-dash-panel{
-   flex:0 0 min(86vw,390px)!important;width:min(86vw,390px)!important;
-   min-width:min(86vw,290px)!important;max-width:390px!important;
-   scroll-snap-align:start!important;min-height:190px!important;
-   padding:13px!important;
- }
- #view .pro-dashboard .pro-dash-main .pro-dash-equity{min-height:245px!important}
- #view .pro-dashboard .pro-dash-main .pro-dash-risk{min-height:245px!important}
- #view .pro-dashboard .pro-dash-lower .pro-panel-head{display:flex!important;align-items:flex-start!important}
- #view .pro-dashboard .pro-dash-lower .pro-panel-head h3{font-size:14px!important}
- #view .pro-dashboard .pro-dash-lower .pro-panel-head p{font-size:10px!important}
- #view .pro-dashboard .dashboard-calendar-grid{
-   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-   gap:8px!important;width:100%!important;
- }
- #view .pro-dashboard .daily-calendar{grid-column:1/-1!important}
- #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{
-   height:clamp(58px,16vw,76px)!important;min-height:clamp(58px,16vw,76px)!important;
-   padding:6px 3px!important;
- }
- #view .pro-dashboard .calendar-day b{font-size:12px!important}
- #view .pro-dashboard .calendar-day-return{font-size:clamp(8px,2.4vw,10px)!important}
- #view .pro-dashboard .calendar-day small{font-size:8px!important}
- #view .pro-dashboard .pro-strategy-panel{width:100%!important;max-width:100%!important}
- #view .pro-dashboard .pro-strategy-heading{display:flex!important;flex-direction:row!important}
- #view .pro-dashboard .pro-strategy-table-wrap{
-   display:block!important;width:100%!important;max-width:100%!important;
-   overflow-x:auto!important;overflow-y:hidden!important;
-   -webkit-overflow-scrolling:touch!important;
- }
- #view .pro-dashboard .pro-strategy-table{min-width:650px!important;width:650px!important}
- #view .pro-dashboard .pro-strategy-table th{font-size:9px!important;padding:9px 10px!important}
- #view .pro-dashboard .pro-strategy-table td{font-size:11px!important;padding:10px!important}
- #view .pro-dashboard .pro-strategy-highlight>div{padding:8px 9px!important}
- #view .pro-dashboard .pro-strategy-highlight span{font-size:8px!important}
- #view .pro-dashboard .pro-strategy-highlight strong{font-size:13px!important}
-}
-
-/* TRADE / SS — cohesive professional interface system */
-:root{
- --bg:#f4f6fa!important;--card:#ffffff!important;--text:#182235!important;
- --muted:#748198!important;--line:#e3e8f0!important;--accent:#315fe8!important;
- --win:#0b956b!important;--loss:#d94b59!important;
- --glass-shadow:0 5px 20px rgba(24,39,75,.045)!important;
-}
-:root[data-theme="dark"]{
- --bg:#0b1220!important;--card:#121d2e!important;--text:#e8eef9!important;
- --muted:#91a0b8!important;--line:#26354b!important;--accent:#86a4ff!important;
- --win:#43d5a0!important;--loss:#ff7885!important;
- --glass-shadow:0 8px 24px rgba(0,0,0,.18)!important;
-}
-html{background:var(--bg)!important}
-body{background:var(--bg)!important;color:var(--text)!important;letter-spacing:0!important}
-.wrap{max-width:1440px!important;padding:clamp(12px,2vw,26px)!important}
-.app-header{
- display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;
- align-items:center!important;gap:22px!important;min-height:74px!important;
- padding:12px 0 17px!important;margin-bottom:15px!important;
- border-bottom:1px solid var(--line)!important;
-}
-.brand-mark{width:40px!important;height:40px!important;border-radius:12px!important}
-.brand-lockup h1{font-size:19px!important;letter-spacing:.045em!important}
-.brand-lockup small{font-size:9px!important;letter-spacing:.16em!important}
-.header-tabs{min-width:0!important;justify-content:center!important;margin:0!important;padding:0!important;gap:5px!important}
-.header-tabs button{font-size:12px!important;padding:9px 13px!important;border:1px solid transparent!important;background:transparent!important;color:var(--muted)!important;border-radius:9px!important;box-shadow:none!important}
-.header-tabs button.on{background:rgba(49,95,232,.10)!important;color:var(--accent)!important;border-color:rgba(49,95,232,.14)!important}
-.header-actions{flex-direction:row!important;align-items:center!important;gap:8px!important}
-.theme-switch{border-radius:10px!important;background:var(--card)!important}
-.theme-switch button{font-size:11px!important;padding:7px 9px!important}
-.logout-btn{font-size:11px!important;padding:8px 11px!important}
-#per{display:flex!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;margin:0 0 14px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important;box-shadow:var(--glass-shadow)!important}
-#per label{font-size:11px!important;font-weight:650!important;color:var(--muted)!important}
-#per input,#per select{min-height:35px!important}
-h2{font-size:16px!important;font-weight:700!important;letter-spacing:-.02em!important}
-.kpi,.box,.card,.panel,.login,.analytics-panel,.quant-metric,.live-shell{
- background:var(--card)!important;border:1px solid var(--line)!important;
- box-shadow:var(--glass-shadow)!important;backdrop-filter:none!important;
-}
-.kpi,.box,.card,.panel,.login,.analytics-panel{border-radius:14px!important}
-.kpi{padding:14px 15px!important}
-.kpi span{font-size:11px!important;color:var(--muted)!important}
-.kpi b{font-size:20px!important;font-weight:750!important;letter-spacing:-.035em!important}
-.box{padding:15px!important;margin-top:12px!important}
-.tabs button,.bar button,button,input,select,textarea{font-family:inherit!important}
-button{font-weight:650!important;border-radius:9px!important}
-button.primary{background:var(--accent)!important;border-color:var(--accent)!important}
-input,select,textarea{background:var(--card)!important;border-color:var(--line)!important;color:var(--text)!important;border-radius:9px!important}
-input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(49,95,232,.11)!important}
-label{font-weight:600!important;letter-spacing:.005em!important}
-.tbl{font-size:12px!important}
-.tbl th{font-size:10px!important;font-weight:750!important;letter-spacing:.045em!important;color:var(--muted)!important}
-.tbl th,.tbl td{padding:10px 11px!important;border-bottom:1px solid var(--line)!important}
-.tbl tbody tr:hover{background:rgba(100,125,165,.055)!important}
-.modal{z-index:1000!important;align-items:center!important;padding:18px!important}
-.panel{max-width:680px!important;padding:20px!important;border-radius:17px!important}
-.login{max-width:390px!important;margin:10vh auto 0!important;padding:25px!important}
-.login h1{font-size:22px!important;letter-spacing:-.03em!important}
-.toast{z-index:1200!important}
-.analytics-shell{gap:13px!important}
-.analytics-toolbar h2{font-size:24px!important}
-.analytics-hero{border-radius:16px!important;box-shadow:0 10px 26px rgba(24,52,105,.13)!important}
-.quant-grid{gap:10px!important}
-.quant-metric{border-radius:12px!important;padding:13px!important}
-.analytics-panel{padding:15px!important}
-.panel-heading h3{font-size:14px!important}
-.live-shell{border-radius:14px!important;padding:14px!important}
-.live-chart-wrap{border-radius:10px!important;overflow:hidden!important}
-.card{overflow:hidden!important}
-.card .in{padding:13px!important}
-.drop{border-color:var(--line)!important;background:var(--card)!important}
-.pro-dashboard{gap:13px!important}
-#view .pro-dashboard .dashboard-calendars{
- order:2!important;width:100%!important;padding:16px!important;
- border:1px solid var(--line)!important;border-radius:16px!important;
- background:var(--card)!important;box-shadow:var(--glass-shadow)!important;
-}
-#view .pro-dashboard .dashboard-calendar-grid{gap:12px!important}
-#view .pro-dashboard .calendar-panel{
- border:1px solid var(--line)!important;border-radius:12px!important;
- background:var(--bg)!important;padding:13px!important;
-}
-#view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{
- border-radius:8px!important;border:1px solid transparent!important;
-}
-#view .pro-dashboard .calendar-day{background:var(--card)!important}
-#view .pro-dashboard .calendar-day:hover{border-color:var(--accent)!important}
-#view .pro-dashboard .pro-strategy-panel{
- border:1px solid var(--line)!important;border-radius:13px!important;
- background:var(--card)!important;box-shadow:var(--glass-shadow)!important;
-}
-#view .pro-dashboard .pro-strategy-note{display:none!important}
-@media(max-width:900px){
- .app-header{grid-template-columns:1fr auto!important;gap:10px!important}
- .header-tabs{grid-column:1/-1!important;grid-row:2!important;justify-content:flex-start!important;overflow-x:auto!important}
- .header-actions{grid-column:2!important;grid-row:1!important}
-}
-@media(max-width:600px){
- .wrap{padding:10px!important}
- .app-header{padding:8px 0 10px!important;margin-bottom:10px!important;min-height:0!important}
- .brand-mark{width:34px!important;height:34px!important}
- .brand-lockup{gap:8px!important}
- .brand-lockup h1{font-size:16px!important}
- .brand-lockup small{font-size:7px!important;letter-spacing:.13em!important}
- .header-actions{gap:5px!important}
- .theme-switch button{font-size:9px!important;padding:6px 7px!important}
- .logout-btn{font-size:10px!important;padding:7px 8px!important}
- .header-tabs{gap:4px!important;padding:5px 0 7px!important}
- .header-tabs button{font-size:11px!important;padding:8px 10px!important}
- #per{padding:8px!important;gap:6px!important;margin-bottom:10px!important}
- #per input{width:68px!important}
- #per select{max-width:125px!important}
- .kpis{gap:7px!important}
- .kpi{padding:10px!important;border-radius:11px!important}
- .kpi span{font-size:9px!important}
- .kpi b{font-size:16px!important}
- .box{padding:11px!important;border-radius:12px!important}
- .analytics-toolbar h2{font-size:20px!important}
- .analytics-hero{padding:16px!important}
- .hero-value{font-size:30px!important}
- .hero-side b{font-size:15px!important}
- .quant-grid{gap:7px!important}
- .quant-metric{padding:10px!important}
- .quant-metric strong{font-size:17px!important}
- .analytics-panel{padding:11px!important}
- .panel{padding:13px!important}
- .login{margin:8vh auto 0!important;padding:19px!important}
- #view .pro-dashboard .dashboard-calendars{padding:10px!important}
- #view .pro-dashboard .dashboard-calendar-grid{gap:8px!important}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
-
-
-/* DASHBOARD LAYOUT CORRECTION — calendar first, wider and denser */
-#view .pro-dashboard{display:flex!important;flex-direction:column!important;gap:10px!important}
-#view .pro-dashboard .dashboard-calendars{order:0!important;width:100%!important;min-width:0!important;padding:16px!important;margin:0!important}
-#view .pro-dashboard .dashboard-calendar-grid{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
-#view .pro-dashboard .daily-calendar{grid-column:auto!important}
-#view .pro-dashboard .calendar-panel{min-width:0!important;padding:13px!important}
-#view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important}
-#view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:clamp(58px,6.2vw,82px)!important;min-height:clamp(58px,6.2vw,82px)!important;padding:7px 3px!important}
-#view .pro-dashboard .calendar-period-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
-#view .pro-dashboard .calendar-period{min-height:58px!important;height:auto!important;padding:7px 4px!important}
-#view .pro-dashboard .pro-dash-main{grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr)!important}
-#view .pro-dashboard .pro-dash-main .pro-dash-equity,#view .pro-dashboard .pro-dash-main .pro-dash-risk,#view .pro-dashboard .pro-dash-lower .pro-dash-panel{min-height:0!important}
-@media(max-width:760px){
- #view .pro-dashboard{display:flex!important;flex-direction:column!important;gap:9px!important}
- #view .pro-dashboard .dashboard-calendars{order:0!important;padding:10px!important}
- #view .pro-dashboard .calendar-section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:7px!important}
- #view .pro-dashboard .calendar-section-head>div:first-child{flex:1 1 auto!important}
- #view .pro-dashboard .calendar-section-head h3{font-size:14px!important}
- #view .pro-dashboard .calendar-nav{display:flex!important;flex:0 1 auto!important;width:auto!important}
- #view .pro-dashboard .calendar-nav select{max-width:112px!important}
- #view .pro-dashboard .calendar-legend{flex:1 0 100%!important}
- #view .pro-dashboard .dashboard-calendar-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;width:100%!important}
- #view .pro-dashboard .daily-calendar{grid-column:1/-1!important}
- #view .pro-dashboard .daily-calendar .calendar-day,#view .pro-dashboard .daily-calendar .calendar-pad{height:clamp(52px,14vw,68px)!important;min-height:clamp(52px,14vw,68px)!important}
- #view .pro-dashboard .calendar-panel{padding:9px!important}
- #view .pro-dashboard .calendar-weekdays,#view .pro-dashboard .calendar-days{gap:4px!important}
- #view .pro-dashboard .calendar-day b{font-size:11px!important}
- #view .pro-dashboard .calendar-day-return{font-size:clamp(8px,2.6vw,10px)!important}
- #view .pro-dashboard .calendar-period{min-height:48px!important;padding:6px 3px!important}
- #view .pro-dashboard .pro-dash-main,#view .pro-dashboard .pro-dash-lower{display:flex!important;flex-flow:row nowrap!important;gap:9px!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:1px 1px 8px!important;scroll-snap-type:x proximity!important;-webkit-overflow-scrolling:touch!important}
- #view .pro-dashboard .pro-dash-main>.pro-dash-panel,#view .pro-dashboard .pro-dash-lower>.pro-dash-panel{flex:0 0 min(86vw,390px)!important;width:min(86vw,390px)!important;min-width:min(86vw,290px)!important;max-width:390px!important;min-height:0!important;scroll-snap-align:start!important}
-}
-@media(max-width:380px){
- #view .pro-dashboard .calendar-section-head{gap:6px!important}
- #view .pro-dashboard .calendar-nav select{max-width:98px!important;font-size:10px!important}
- #view .pro-dashboard .calendar-day,#view .pro-dashboard .calendar-pad{height:50px!important;min-height:50px!important}
- #view .pro-dashboard .calendar-period{min-height:44px!important}
-}
-
 </style>
 </head>
 <body>
@@ -2811,7 +1653,31 @@ label{font-weight:600!important;letter-spacing:.005em!important}
 
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-
+<script>
+/* Independent emergency login handler: runs before the main application script. */
+(function(){
+ const btn=document.getElementById('loginBtn'),err=document.getElementById('loginErr');
+ if(!btn||!err)return;
+ btn.addEventListener('click',async function(e){
+  e.preventDefault();e.stopImmediatePropagation();
+  err.textContent='';
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('pass').value;
+  if(!email||!password){err.textContent='Enter your email and password.';return}
+  if(!window.supabase||!window.supabase.createClient){err.textContent='Login service did not load. Check your internet connection and refresh.';return}
+  btn.disabled=true;btn.textContent='Signing in…';
+  try{
+   const client=window.supabase.createClient('https://wihouxhxcomrwwwhbmud.supabase.co','sb_publishable_0QyfnCAwLctIg1Bkl4_NeA_dOfB8DEX');
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   if(!data||!data.session)throw new Error('Login was not completed. Check email confirmation and try again.');
+   err.textContent='Login successful. Opening your account…';
+   window.location.reload();
+  }catch(ex){err.textContent='Login failed: '+(ex&&ex.message?ex.message:'Connection problem. Please try again.')}
+  finally{btn.disabled=false;btn.textContent='Log in'}
+ },true);
+})();
+</script>
 <script>
 const sb = supabase.createClient('https://wihouxhxcomrwwwhbmud.supabase.co','sb_publishable_0QyfnCAwLctIg1Bkl4_NeA_dOfB8DEX');
 const BUCKET='screenshots';
@@ -2935,9 +1801,8 @@ function analyticsView(){
   const opening=bal(start),pct=opening>0?periodNet/opening*100:null;
   return '<article class="pro-return-card"><span>'+label+'</span><strong class="'+(periodNet>=0?'positive':'negative')+'">'+(pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%')+'</strong><small>'+cl(periodNet)+' net realized · Opening capital '+f(opening)+'</small></article>';
  };
- const returnPerformance='<section class="pro-return-section"><div class="pro-return-heading"><div><span class="eyebrow">ACCOUNT GROWTH</span><h3>Percentage generated</h3></div></div><div class="pro-return-grid">'+periodReturn('TODAY · '+today,today,(()=>{const d=new Date(now);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})())+periodReturn('MONTH · '+selectedMonth,selectedRange[0],selectedMonthEnd)+periodReturn('YEAR · '+Y,selectedYearStart,selectedYearEnd)+'</div></section>';
+ const returnPerformance='<section class="pro-return-section"><div class="pro-return-heading"><div><span class="eyebrow">ACCOUNT GROWTH</span><h3>Percentage generated</h3><p>Realized net trading return against opening account capital.</p></div><span class="pro-return-filter">Daily: today · Monthly and yearly: selected period</span></div><div class="pro-return-grid">'+periodReturn('TODAY · '+today,today,(()=>{const d=new Date(now);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})())+periodReturn('MONTH · '+selectedMonth,selectedRange[0],selectedMonthEnd)+periodReturn('YEAR · '+Y,selectedYearStart,selectedYearEnd)+'</div></section>';
  const a=S.t.filter(t=>t.trade_date>=selectedRange[0]&&t.trade_date<selectedRange[1]&&(analyticsStrategy==='all'||t.strategy===analyticsStrategy)).slice().sort((x,y)=>(x.trade_date||'').localeCompare(y.trade_date||'')||String(x.created_at||'').localeCompare(String(y.created_at||'')));
- const weekNow=new Date(),weekStart=new Date(weekNow);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+7);const weekStartKey=weekStart.getFullYear()+'-'+pad(weekStart.getMonth()+1)+'-'+pad(weekStart.getDate()),weekEndKey=weekEnd.getFullYear()+'-'+pad(weekEnd.getMonth()+1)+'-'+pad(weekEnd.getDate());const thisWeekTrades=S.t.filter(t=>t.trade_date>=weekStartKey&&t.trade_date<weekEndKey&&(analyticsStrategy==='all'||t.strategy===analyticsStrategy)),thisWeekNet=sum(thisWeekTrades.map(net)),weekMax=Math.max(1,...thisWeekTrades.map(t=>Math.abs(net(t)))),weekBarHeight=thisWeekNet===0?0:Math.max(3,Math.abs(thisWeekNet)/weekMax*24),weekLabel=weekStart.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' – '+new Date(weekEnd.getTime()-86400000).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}),weeklyChart='<div class="dash-weekly-performance"><div class="dash-weekly-head"><span class="eyebrow">THIS WEEK</span><small>'+weekLabel+'</small></div><div class="dash-weekly-meter"><i class="'+(thisWeekNet>=0?'gain':'loss')+'" style="height:'+weekBarHeight+'px"></i></div><div class="dash-weekly-foot"><span>'+thisWeekTrades.length+' trades</span><strong class="'+(thisWeekNet>=0?'positive':'negative')+'">'+cl(thisWeekNet)+'</strong></div></div>';
  const s=st(a),vals=a.map(net),wins=vals.filter(x=>x>0),losses=vals.filter(x=>x<0),grossWin=sum(wins),grossLoss=-sum(losses),fees=sum(a.map(t=>Math.abs(+(t.fees||0)))),funding=sum(a.map(t=>+(t.funding||0)));
  let eq=0,peak=0,maxDD=0,curve=[],drawdown=[],winRun=0,lossRun=0,maxWinRun=0,maxLossRun=0;
  a.forEach(t=>{eq+=net(t);peak=Math.max(peak,eq);maxDD=Math.max(maxDD,peak-eq);drawdown.push(eq-peak);const o=out(t);winRun=o==='Win'?winRun+1:0;lossRun=o==='Loss'?lossRun+1:0;maxWinRun=Math.max(maxWinRun,winRun);maxLossRun=Math.max(maxLossRun,lossRun);curve.push(eq)});
@@ -2973,11 +1838,11 @@ function analyticsView(){
  const monthCells=MN.map((name,i)=>{const k=dashboardCalYear+'-'+pad(i+1),has=Object.prototype.hasOwnProperty.call(monthPL,k),v=monthPL[k]||0,opening=bal(k),pct=has&&opening>0?v/opening*100:null,pctLabel=pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%';return '<div class="calendar-period '+calTone(v,has)+'" data-dashboard-expand tabindex="0" role="button" data-calendar-month="'+(i+1)+'" data-calendar-strategy="'+esc(analyticsStrategy)+'" data-dashboard-title="'+name+' '+dashboardCalYear+' monthly return '+pctLabel+'" title="'+name+' '+dashboardCalYear+' · '+(has?esc(pctLabel)+' return · '+esc(f(v))+' net P/L · Opening capital '+esc(f(opening)):'No trades')+'"><b>'+name.slice(0,3)+'</b>'+(has?'<strong class="calendar-period-return">'+esc(pctLabel)+'</strong><small>'+esc(calMoney(v))+'</small>':'<strong>—</strong>')+'</div>'}).join('');
  const firstYear=Math.min(+(S.s.firstYear||dashboardCalYear),...calendarTrades.map(x=>+x.date.slice(0,4)),dashboardCalYear),lastYear=Math.max(dashboardCalYear,...calendarTrades.map(x=>+x.date.slice(0,4)));
  const yearCells=Array.from({length:Math.max(1,lastYear-firstYear+1)},(_,i)=>{const y=String(firstYear+i),has=Object.prototype.hasOwnProperty.call(yearPL,y),v=yearPL[y]||0,opening=bal(y+'-01-01'),pct=has&&opening>0?v/opening*100:null,pctLabel=pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%';return '<div class="calendar-period '+calTone(v,has)+'" data-dashboard-expand tabindex="0" role="button" data-calendar-year="'+y+'" data-calendar-strategy="'+esc(analyticsStrategy)+'" data-dashboard-title="'+y+' yearly return '+pctLabel+'" title="'+y+' · '+(has?esc(pctLabel)+' return · '+esc(f(v))+' net P/L · Opening capital '+esc(f(opening)):'No trades')+'"><b>'+y+'</b>'+(has?'<strong class="calendar-period-return">'+esc(pctLabel)+'</strong><small>'+esc(calMoney(v))+'</small>':'<strong>—</strong>')+'</div>'}).join('');
- const dashboardCalendars='<section class="dashboard-calendars"><div class="calendar-section-head"><div><span class="eyebrow">PERFORMANCE CALENDARS</span><h3>Profit &amp; loss overview</h3></div><div class="calendar-nav"><select aria-label="Calendar month" onchange="dashboardCalMonth=+this.value;render()">'+MN.map((name,i)=>'<option value="'+(i+1)+'" '+(dashboardCalMonth===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select><select aria-label="Calendar year" onchange="dashboardCalYear=+this.value;render()">'+Array.from({length:Math.max(10,lastYear-firstYear+1)},(_,i)=>firstYear+i).map(y=>'<option value="'+y+'" '+(dashboardCalYear===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div><span class="calendar-legend"><i class="calendar-profit"></i> Profit <i class="calendar-loss"></i> Loss <i class="calendar-none"></i> No trades</span></div><div class="dashboard-calendar-grid"><article class="calendar-panel daily-calendar"><div class="calendar-panel-head"><div><span>DAILY CALENDAR</span><b>'+MN[dashboardCalMonth-1]+' '+dashboardCalYear+'</b></div><small>Net P/L per day</small></div><div class="calendar-weekdays">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-days">'+dailyCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>MONTHLY CALENDAR</span><b>'+dashboardCalYear+'</b></div><small>Net P/L per month</small></div><div class="calendar-period-grid">'+monthCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>YEARLY CALENDAR</span><b>'+firstYear+' – '+lastYear+'</b></div><small>Net P/L per year</small></div><div class="calendar-period-grid yearly-period-grid">'+yearCells+'</div></article></div></section>';
+ const dashboardCalendars='<section class="dashboard-calendars"><div class="calendar-section-head"><div><span class="eyebrow">PERFORMANCE CALENDARS</span><h3>Profit &amp; loss overview</h3></div><div class="calendar-nav"><select aria-label="Calendar month" onchange="dashboardCalMonth=+this.value;render()">'+MN.map((name,i)=>'<option value="'+(i+1)+'" '+(dashboardCalMonth===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select><select aria-label="Calendar year" onchange="dashboardCalYear=+this.value;render()">'+Array.from({length:Math.max(10,lastYear-firstYear+1)},(_,i)=>firstYear+i).map(y=>'<option value="'+y+'" '+(dashboardCalYear===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div><span class="calendar-legend"><i class="calendar-profit"></i> Profit <i class="calendar-loss"></i> Loss <i class="calendar-none"></i> No trades</span></div><div class="dashboard-calendar-grid"><article class="calendar-panel daily-calendar"><div class="calendar-panel-head"><div><span>DAILY CALENDAR</span><b>'+MN[dashboardCalMonth-1]+' '+dashboardCalYear+'</b></div><small>Net P/L per day</small></div><div class="calendar-weekdays">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-days">'+dailyCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>MONTHLY CALENDAR</span><b>'+dashboardCalYear+'</b></div><small>Net P/L per month</small></div><div class="calendar-period-grid">'+monthCells+'</div></article><article class="calendar-panel"><div class="calendar-panel-head"><div><span>YEARLY CALENDAR</span><b>'+firstYear+' – '+lastYear+'</b></div><small>Net P/L per year</small></div><div class="calendar-period-grid yearly-period-grid">'+yearCells+'</div></article></div><p class="calendar-note">Calendar colours use realized net trade P/L after recorded fees and funding. The selected strategy filter applies to all three calendars.</p></section>';
  const topHours=activeHours.slice().sort((x,y)=>y.p-x.p).slice(0,3),hourMax=Math.max(1,...topHours.map(x=>Math.abs(x.p)));
- const dashboardInsights='<div class="pro-dash-insights"><div class="pro-insight-top"><span class="eyebrow">PERIOD INSIGHTS</span><span>'+s.n+' TRADES</span></div><div class="pro-insight-donut">'+donutChart([{label:'Wins',value:s.w,color:'#21c995'},{label:'Losses',value:s.l,color:'#ef6570'},{label:'Breakeven',value:s.be,color:'#e8ad36'}],'RESULTS')+'</div></div>';
- return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top">'+dashboardInsights+'<div class="pro-dash-side"><div class="analytics-filters dashboard-date-controls"><div class="dash-custom-select" id="dashMonthSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;month&quot;)">'+MN[M-1]+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options" id="dashMonthOptions" role="listbox">'+MN.map((name,i)=>'<button type="button" role="option" aria-selected="'+(M===i+1)+'" onclick="setDashboardMonthChoice('+(i+1)+')">'+name+'</button>').join('')+'</div></div><div class="dash-custom-select dash-year-select" id="dashYearSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;year&quot;)">'+Y+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options dash-year-options" id="dashYearOptions" role="listbox">'+Array.from({length:101},(_,i)=>2000+i).map(y=>'<button type="button" role="option" aria-selected="'+(Y===y)+'" onclick="setDashboardYearChoice('+y+')">'+y+'</button>').join('')+'</div></div></div>'+weeklyChart+'</div>'+
- returnPerformance+'\n'+dashboardCalendars+
+ const dashboardInsights='<div class="pro-dash-insights"><div class="pro-insight-top"><span class="eyebrow">PERIOD INSIGHTS</span><span>'+s.n+' TRADES</span></div><div class="pro-insight-grid"><div class="pro-insight-donut">'+donutChart([{label:'Wins',value:s.w,color:'#21c995'},{label:'Losses',value:s.l,color:'#ef6570'},{label:'Breakeven',value:s.be,color:'#e8ad36'}],'RESULTS')+'</div><div class="pro-insight-stats"><div><span>Capital growth</span><strong class="'+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</strong><small>'+(capitalReturn==null?'Opening balance unavailable':(capitalReturn>=0?'+':'')+capitalReturn.toFixed(2)+'% of opening capital')+'</small></div><div><span>Best trading hour</span><strong>'+(topHours.length?String(topHours[0].h).padStart(2,'0')+':00 – '+String((topHours[0].h+1)%24).padStart(2,'0')+':00':'—')+'</strong><small>'+(topHours.length?cl(topHours[0].p)+' · '+topHours[0].n+' trades':'Trade time unavailable')+'</small></div></div></div><div class="pro-insight-hours">'+(topHours.length?topHours.map(x=>'<div><span>'+String(x.h).padStart(2,'0')+':00</span><i><b class="'+(x.p>=0?'gain':'loss')+'" style="width:'+Math.max(3,Math.abs(x.p)/hourMax*100)+'%"></b></i><strong class="'+(x.p>=0?'positive':'negative')+'">'+cl(x.p)+'</strong></div>').join(''):'<small>No trade-time data for this period.</small>')+'</div></div>';
+ return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top"><div class="analytics-filters dashboard-date-controls"><select id="dashboardMonth" aria-label="Dashboard month">'+MN.map((name,i)=>'<option value="'+(i+1)+'" '+(M===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select><select id="dashboardYear" aria-label="Dashboard year">'+Array.from({length:101},(_,i)=>2000+i).map(y=>'<option value="'+y+'" '+(Y===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div>'+dashboardInsights+'</div>'+
+ returnPerformance+'\n'+
  '<div class="pro-dash-kpis">'+
  '<article class="pro-dash-kpi balance" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Current account balance"><span>Current account balance</span><strong>'+f(currentBalance())+'</strong><small>Latest recorded exchange balance</small></article>'+
  '<article class="pro-dash-kpi" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Realized net P/L"><span>Realized net P/L</span><strong class="'+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</strong><small>'+s.n+' closed trades · selected month</small></article>'+
@@ -3002,11 +1867,11 @@ function analyticsView(){
  '<article class="pro-dash-panel" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Dashboard chart details"><div class="pro-panel-head"><div><span class="eyebrow">TRADE OUTCOMES</span><h3>Win / loss / breakeven mix</h3><p>Closed trades by result, with directional split</p></div></div>'+donutChart([{label:'Wins',value:s.w,color:'#21c995'},{label:'Losses',value:s.l,color:'#ef6570'},{label:'Breakeven',value:s.be,color:'#e8ad36'}],'TRADES')+'<div class="pro-risk-list" style="margin-top:8px"><div><span>Long positions</span><b>'+long.tr.length+' trades · '+pc(a.length?long.tr.length/a.length:0)+'</b></div><div><span>Short positions</span><b>'+short.tr.length+' trades · '+pc(a.length?short.tr.length/a.length:0)+'</b></div></div></article>'+
 '<article class="pro-dash-panel" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Dashboard chart details"><div class="pro-panel-head"><div><span class="eyebrow">WEEKDAY EDGE</span><h3>Net P/L by weekday</h3><p>Compare results across trading days</p></div></div>'+(days.length?bars(days.map(x=>x.name),days.map(x=>x.s.net)):'<div class="chart-empty">No weekday data yet.</div>')+'</article>'+
  '</div>'+
-'<article class="pro-dash-panel pro-strategy-panel" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Strategy profitability details"><div class="pro-strategy-heading"><div><h3>Strategy profitability</h3></div></div>'+
+'<article class="pro-dash-panel pro-strategy-panel" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Strategy profitability details"><div class="pro-strategy-heading"><div><span class="eyebrow">STRATEGY PERFORMANCE / EDGE ANALYSIS</span><h3>Strategy profitability</h3><p>Compare which setups generate consistent returns after fees and funding.</p></div><div class="pro-strategy-count">'+strategies.length+' STRATEGIES TRACKED</div></div>'+
  (strategies.length?'<div class="pro-strategy-highlight"><div><span>TOP PERFORMING STRATEGY</span><strong>'+esc(bestStrat.name)+'</strong></div><div><span>NET PROFIT</span><strong class="'+(bestStrat.s.net>=0?'positive':'negative')+'">'+cl(bestStrat.s.net)+'</strong></div><div><span>WIN RATE</span><strong>'+pc(bestStrat.s.wr)+'</strong></div><div><span>TRADES</span><strong>'+bestStrat.s.n+'</strong></div></div>':'<div class="chart-empty">Assign strategies to your trades to see performance comparisons.</div>')+
  (strategies.length?'<div class="pro-strategy-table-wrap"><table class="pro-strategy-table"><thead><tr><th>RANK / STRATEGY</th><th>TRADES</th><th>WIN RATE</th><th>PROFIT FACTOR</th><th>AVG. NET / TRADE</th><th>NET PROFIT</th></tr></thead><tbody>'+strategies.map((x,i)=>{const max=Math.max(1,...strategies.map(z=>Math.abs(z.s.net))),width=Math.max(0,Math.min(100,Math.abs(x.s.net)/max*100));return '<tr><td><div class="pro-strategy-name"><span class="pro-strategy-rank">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(x.name)+'</strong></div><div class="pro-strategy-bar"><i class="'+(x.s.net>=0?'gain':'loss')+'" style="width:'+width+'%"></i></div></td><td>'+x.s.n+'</td><td><div class="pro-strategy-wr"><strong>'+pc(x.s.wr)+'</strong><i><b style="width:'+Math.max(0,Math.min(100,x.s.wr*100))+'%"></b></i></div></td><td><span class="pro-strategy-pf">'+x.s.pf.toFixed(2)+'</span></td><td>'+f(x.s.n?x.s.net/x.s.n:0)+'</td><td class="'+(x.s.net>=0?'positive':'negative')+' pro-strategy-net">'+cl(x.s.net)+'</td></tr>'}).join('')+'</tbody></table></div>':'')+
  '<div class="pro-strategy-note">Net profit includes recorded trading fees and funding. Strategies are ranked by net profit for the selected period and active filters.</div></article>'+
- '<div class="pro-dash-footnote">ACCOUNT BALANCE is taken from the latest imported Delta Exchange USD balance and converted to INR. Performance metrics use the selected month and strategy filter. Drawdown is calculated from cumulative closed-trade P/L, not live account equity.</div></section>';
+ dashboardCalendars+'<div class="pro-dash-footnote">ACCOUNT BALANCE is taken from the latest imported Delta Exchange USD balance and converted to INR. Performance metrics use the selected month and strategy filter. Drawdown is calculated from cumulative closed-trade P/L, not live account equity.</div></section>';
 }
 const V={
 Dashboard(){return analyticsView()},
@@ -3259,11 +2124,6 @@ function openTradeDetails(id){
    requestAnimationFrame(draw);
   }));
 }
-function closeDashboardDropdowns(){document.querySelectorAll('#view .dash-custom-select.is-open').forEach(el=>{el.classList.remove('is-open');const trigger=el.querySelector('.dash-select-trigger');if(trigger)trigger.setAttribute('aria-expanded','false')})}
-function toggleDashboardDropdown(which){const id=which==='month'?'dashMonthSelect':'dashYearSelect',el=document.getElementById(id);if(!el)return;const wasOpen=el.classList.contains('is-open');closeDashboardDropdowns();if(!wasOpen){el.classList.add('is-open');el.querySelector('.dash-select-trigger')?.setAttribute('aria-expanded','true')}}
-function setDashboardMonthChoice(value){M=Math.max(1,Math.min(12,+value||M));dashboardCalMonth=M;dashboardCalYear=Y;closeDashboardDropdowns();render()}
-function setDashboardYearChoice(value){Y=Math.max(2000,Math.min(2100,+value||Y));dashboardCalMonth=M;dashboardCalYear=Y;closeDashboardDropdowns();render()}
-document.addEventListener('click',e=>{if(!e.target.closest('#view .dash-custom-select'))closeDashboardDropdowns()});
 function render(skipMotion=false){
  $('tabs').innerHTML=TABS.map(t=>{const short={Dashboard:'Dash',Trades:'Trades',Transactions:'Txns','Live Chart':'Chart','Cash Flow':'Cash',Daily:'Daily',Monthly:'Month',Yearly:'Year',Strategies:'Strategy',Notes:'Notes'}[t]||t;return `<button class="${t===tab?'on':''}" data-tab="${t}" aria-label="${t}" title="${t}">${short}</button>`}).join('');
  const tabBar=$('tabs'),activeTabButton=tabBar.querySelector('button.on');
@@ -3279,15 +2139,8 @@ function render(skipMotion=false){
  const previousTab=workspace.dataset.activeTab||'';
  const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
  workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
- try{
-  const viewBuilder=V[tab];
-  if(typeof viewBuilder!=='function')throw new Error('The "'+tab+'" section is not available.');
-  workspace.innerHTML=viewBuilder();
- }catch(viewError){
-  console.error('Section render failed: '+tab,viewError);
-  workspace.innerHTML='<section class="box" role="alert" style="padding:22px"><h2>Unable to display '+esc(tab)+'</h2><p class="muted">The rest of the app is still available. Please switch sections or refresh.</p><button type="button" onclick="render()">Retry section</button></section>';
- }
- try{animateDonutCharts(workspace)}catch(animationError){console.warn('Chart animation failed',animationError);}
+ workspace.innerHTML=V[tab]();
+  animateDonutCharts(workspace);
  /* Startup/background data refreshes must never replay workspace entrance motion. */
  if(!skipMotion){
   if(previousTab&&previousTab!==tab){
@@ -3298,7 +2151,8 @@ function render(skipMotion=false){
 
  if(tab==='Live Chart')initLiveChart();else stopLiveChart();
  syncThemeButtons();
- // Month/year are selected through the in-page dropdown menus.
+ if($('dashboardMonth'))$('dashboardMonth').onchange=e=>{M=+e.target.value;dashboardCalMonth=M;dashboardCalYear=Y;render()};
+ if($('dashboardYear'))$('dashboardYear').onchange=e=>{Y=Math.max(2000,Math.min(2100,+e.target.value||Y));dashboardCalMonth=M;dashboardCalYear=Y;render()};
  if($('aStrategy'))$('aStrategy').onchange=e=>{analyticsStrategy=e.target.value;render()};
  updateSelectionUI();
  if($('drop')){$('drop').onclick=()=>$('file').click();$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
@@ -3379,7 +2233,7 @@ function setTheme(mode){if(mode!=='light'&&mode!=='dark')return;document.documen
 function syncThemeButtons(){const mode=document.documentElement.getAttribute('data-theme')||'light';document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
 (function(){let saved='light';try{saved=localStorage.getItem('tradess-theme')||'light'}catch(e){}document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')})();
 /* ---------- auth + data ---------- */
-async function showFor(session){user=session?session.user:null;$('sessionRestore').hidden=true;$('login').hidden=!!user;$('app').hidden=!user;if(user){try{await load()}catch(error){console.error('Dashboard startup failed',error);$('login').hidden=true;$('app').hidden=false;toast('You are signed in, but the dashboard could not finish loading. Please refresh.')}}}
+async function showFor(session){user=session?session.user:null;$('sessionRestore').hidden=true;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
 sb.auth.getSession().then(({data,error})=>{if(error)throw error;return showFor(data.session)}).catch(error=>{$('sessionRestore').hidden=true;$('login').hidden=false;$('app').hidden=true;console.error('Session restore failed',error)});
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')showFor(null)});
 $('loginBtn').onclick=async()=>{
@@ -3447,20 +2301,13 @@ function writeOfflineSnapshot(data){try{localStorage.setItem(offlineSnapshotKey(
 function applyCachedSettings(sd){S.s={...DEF,...(sd||{}),instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,strategies:Array.isArray(sd?.strategies)?sd.strategies:DEF.strategies,plan:{...DEF.plan,...((sd||{}).plan||{})},strategyRules:{...((sd||{}).strategyRules||{})},importedScreenshots:{...((sd||{}).importedScreenshots||{})},tradeRiskLevels:{...((sd||{}).tradeRiskLevels||{})},tradeStrategies:{...((sd||{}).tradeStrategies||{})}}}
 function buildTradeState(rawTrades){const manualTrades=(rawTrades||[]).map(t=>{const copy={...t};NUM.forEach(k=>{if(copy[k]!=null)copy[k]=Number(copy[k])});return copy});const importedTrades=makeImportedTrades().map(t=>({...t,image_path:S.s.importedScreenshots[String(t.id)]||null}));S.t=[...manualTrades,...importedTrades].map(t=>{const savedStrategy=S.s.tradeStrategies[String(t.id)]||'';const strategy=t.is_imported?((S.s.strategies||[]).includes(savedStrategy)?savedStrategy:''):(savedStrategy||t.strategy);return{...t,...(S.s.tradeRiskLevels[String(t.id)]||{}),strategy}});}
 async function load(){
- let cached=null;
- try{
-  cached=readOfflineSnapshot();
-  if(cached){
-   S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];
-   S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});
-   mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render(true);
-  }else{
-   $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
-  }
- }catch(cacheError){
-  console.warn('Cached dashboard could not be rendered; loading fresh cloud data instead.',cacheError);
-  cached=null;
-  try{$('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>'}catch(_){ }
+ const cached=readOfflineSnapshot();
+ if(cached){
+  S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];
+  S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});
+  mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render(true);
+ }else{
+  $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
  }
  try{
   const[a,b,c,d]=await Promise.all([
@@ -3477,14 +2324,11 @@ async function load(){
   }
   S.c=b.data||[];S.n=c.data||[];
   const sd=d.data?.data||{};applyCachedSettings(sd);
-
   S.x=readLocalExchangeRows();mergeImportedCashflows();buildTradeState(a.data||[]);
   writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
-  urls={};
-  try{render()}catch(renderError){console.error('Dashboard render failed',renderError);toast('Dashboard display error. Please refresh.');}
+  urls={};render();
 
-  // Refresh exchange history after the workspace is visible. A slow or failed
-  // history request must never block the dashboard or the other sections.
+  // Exchange history sync is deliberately kept off the critical dashboard path.
   (async()=>{
    try{
     const localRows=readLocalExchangeRows();
@@ -3495,7 +2339,7 @@ async function load(){
     writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
     render(true);
    }catch(exchangeError){
-    console.warn('Background exchange history sync failed; keeping current workspace data.',exchangeError);
+    console.warn('Background exchange history sync failed',exchangeError);
    }
   })();
 
