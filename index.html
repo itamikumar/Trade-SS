@@ -1157,7 +1157,6 @@ const DEF={account:'My Delta Account',instrument:'XAUTUSD',currency:'INR',initca
  plan:{primary:'Trend pullback at key levels',secondary:'Breakout of Asian range',htf:'Daily / H4 trend direction',etf:'M15 / M5',sessions:'London open & New York overlap',indicators:'EMA 50/200, previous day high/low, round numbers, order blocks',entry:'1) HTF trend agrees  2) Price reacts at key level  3) Candle confirmation on entry TF',exit:'SL beyond structure. Move to break-even at 1R. Partial profit at 1.5R, rest at TP.',riskPct:1,dailyLossPct:3,weeklyLossPct:6,maxTrades:3,minRR:2,slDist:5,dailyTgt:1,monthlyTgt:5,yearlyTgt:60}};
 let workspaceCalendarHandlerBound=false,user=null,S={t:[],c:[],n:[],x:[],s:DEF},urls={},tab='Dashboard',analyticsPeriod='all',analyticsStrategy='all',Y=+today().slice(0,4),M=+today().slice(5,7),dashboardCalYear=+today().slice(0,4),dashboardCalMonth=+today().slice(5,7),queue=[],cur=null,q='',fo='',tradeMonth='all',tradeYear='all',ec=null,en=null;
 const selectedTrades=new Set(),selectedCash=new Set();
-let behaviourDate='';
 function toggleEntry(kind,id,checked){const set=kind==='trade'?selectedTrades:selectedCash;checked?set.add(String(id)):set.delete(String(id));updateSelectionUI()}
 function toggleAllEntries(kind,checked){
  const rows=kind==='trade'?filteredTrades().filter(t=>!t.is_imported):S.c;
