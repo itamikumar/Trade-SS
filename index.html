@@ -2129,28 +2129,62 @@ function writeOfflineSnapshot(data){try{localStorage.setItem(offlineSnapshotKey(
 function applyCachedSettings(sd){S.s={...DEF,...(sd||{}),instrument:'XAUTUSD',currency:'INR',contract:XAUT_LOT_SIZE,strategies:Array.isArray(sd?.strategies)?sd.strategies:DEF.strategies,plan:{...DEF.plan,...((sd||{}).plan||{})},strategyRules:{...((sd||{}).strategyRules||{})},importedScreenshots:{...((sd||{}).importedScreenshots||{})},tradeRiskLevels:{...((sd||{}).tradeRiskLevels||{})},tradeStrategies:{...((sd||{}).tradeStrategies||{})}}}
 function buildTradeState(rawTrades){const manualTrades=(rawTrades||[]).map(t=>{const copy={...t};NUM.forEach(k=>{if(copy[k]!=null)copy[k]=Number(copy[k])});return copy});const importedTrades=makeImportedTrades().map(t=>({...t,image_path:S.s.importedScreenshots[String(t.id)]||null}));S.t=[...manualTrades,...importedTrades].map(t=>{const savedStrategy=S.s.tradeStrategies[String(t.id)]||'';const strategy=t.is_imported?((S.s.strategies||[]).includes(savedStrategy)?savedStrategy:''):(savedStrategy||t.strategy);return{...t,...(S.s.tradeRiskLevels[String(t.id)]||{}),strategy}});}
 async function load(){
- const[a,b,c,d]=await Promise.all([sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),sb.from('cashflow').select('*').order('flow_date',{ascending:false}),sb.from('notes').select('*').order('note_date',{ascending:false}),sb.from('settings').select('data').maybeSingle()]);
- const er=a.error||b.error||c.error||d.error;
- if(er){
-  const cached=readOfflineSnapshot();
-  if(!cached){toast('Cannot connect. Connect to the internet once to load and save your data.');return}
-  S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render();toast('Offline mode · Showing your last saved data');return;
+ const cached=readOfflineSnapshot();
+ if(cached){
+  S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];
+  S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});
+  mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render();
+ }else{
+  $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
  }
- S.c=b.data||[];S.n=c.data||[];
  try{
-  const localRows=readLocalExchangeRows();
-  if(localRows.length)await syncExchangeRowsToCloud(localRows);
-  S.x=await fetchCloudExchangeRows();
-  writeLocalExchangeRows(S.x);
- }catch(exchangeError){
-  S.x=readLocalExchangeRows();
-  toast('Exchange sync error: '+(exchangeError.message||exchangeError));
+  const[a,b,c,d]=await Promise.all([
+   sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),
+   sb.from('cashflow').select('*').order('flow_date',{ascending:false}),
+   sb.from('notes').select('*').order('note_date',{ascending:false}),
+   sb.from('settings').select('data').maybeSingle()
+  ]);
+  const er=a.error||b.error||c.error||d.error;
+  if(er){
+   if(!cached)throw er;
+   toast('Could not refresh. Showing your last saved data.');
+   return;
+  }
+  S.c=b.data||[];S.n=c.data||[];
+  const sd=d.data?.data||{};applyCachedSettings(sd);
+  S.x=readLocalExchangeRows();mergeImportedCashflows();buildTradeState(a.data||[]);
+  writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
+  urls={};render();
+
+  // Exchange history sync is deliberately kept off the critical dashboard path.
+  (async()=>{
+   try{
+    const localRows=readLocalExchangeRows();
+    if(localRows.length)await syncExchangeRowsToCloud(localRows);
+    const cloudRows=await fetchCloudExchangeRows();
+    S.x=cloudRows;writeLocalExchangeRows(cloudRows);
+    mergeImportedCashflows();buildTradeState(a.data||[]);
+    writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
+    render();
+   }catch(exchangeError){
+    console.warn('Background exchange history sync failed',exchangeError);
+   }
+  })();
+
+  // Signed screenshot URLs are also loaded after the dashboard is already visible.
+  const paths=S.t.map(t=>t.image_path).filter(Boolean);
+  if(paths.length){
+   sb.storage.from(BUCKET).createSignedUrls(paths,3600).then(({data:sg,error})=>{
+    if(error)return;
+    (sg||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl});
+    render();
+   }).catch(e=>console.warn('Screenshot URL refresh failed',e));
+  }
+ }catch(error){
+  console.error('Dashboard load failed',error);
+  if(!cached)toast('Could not load your data: '+(error.message||'Please check your connection.'));
  }
- const sd=d.data?.data||{};applyCachedSettings(sd);mergeImportedCashflows();buildTradeState(a.data||[]);
- writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
- urls={};const paths=S.t.map(t=>t.image_path).filter(Boolean);
- if(paths.length){try{const{data:sg,error}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);if(!error)(sg||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}catch(e){}}
- render()}
+}
 async function saveSet(){const{error}=await sb.from('settings').upsert({user_id:user.id,data:S.s},{onConflict:'user_id'});toast(error?'Could not save: '+error.message:'Saved')}
 async function renameTrade(id){
  const trade=S.t.find(t=>String(t.id)===String(id));if(!trade)return;
