@@ -2035,6 +2035,50 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 [data-theme="light"] #view .dash-weekly-performance{background:linear-gradient(145deg,#fff,#f4f7fb);border-color:#dce4ed}
 @media(max-width:760px){#view .dash-weekly-performance{width:170px;max-width:100%;margin-top:6px}}
 
+/* Final dashboard header placement: insights left, month/year controls at the far right. */
+#view .pro-dashboard .pro-dash-top{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-rows:auto!important;
+ align-items:start!important;
+ column-gap:8px!important;
+ row-gap:0!important;
+}
+#view .pro-dashboard .pro-dash-top>.dashboard-date-controls{
+ grid-column:2!important;
+ grid-row:1!important;
+ justify-self:end!important;
+ align-self:start!important;
+ width:max-content!important;
+ max-width:max-content!important;
+ margin:0 0 0 auto!important;
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+}
+#view .pro-dashboard .pro-dash-top>.pro-dash-insights{
+ grid-column:1!important;
+ grid-row:1!important;
+ justify-self:start!important;
+}
+@media(max-width:760px){
+ #view .pro-dashboard .pro-dash-top{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:start!important;
+ }
+ #view .pro-dashboard .pro-dash-top>.dashboard-date-controls{
+  grid-column:2!important;grid-row:1!important;
+  width:max-content!important;max-width:max-content!important;
+  align-items:flex-end!important;
+ }
+ #view .pro-dashboard .pro-dash-top>.pro-dash-insights{
+  grid-column:1!important;grid-row:1!important;
+ }
+}
+
 </style>
 </head>
 <body>
