@@ -1424,6 +1424,14 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
   will-change:transform;
   contain:layout paint;
 }
+@media(max-width:760px){
+  #app .calendar-trade-overlay .calendar-trade-window{
+    height:auto!important;min-height:0!important;max-height:86dvh!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch;padding:16px!important;
+    border-radius:20px 20px 0 0!important;
+  }
+}
 @media(prefers-reduced-motion:reduce){
   #app .calendar-trade-overlay .calendar-trade-window{
     animation:none!important;will-change:auto!important;
@@ -1980,27 +1988,31 @@ function openDashboardCalendarDetail(target){
  const list=document.createElement('div');list.className='calendar-trade-list';
  win.append(head,summary,list);overlay.appendChild(win);document.body.appendChild(overlay);
  const dismiss=()=>{overlay.remove();document.removeEventListener('keydown',onKey)};close.onclick=dismiss;overlay.addEventListener('click',ev=>{if(ev.target===overlay)dismiss()});
- const onKey=ev=>{if(ev.key==='Escape')dismiss()};document.addEventListener('keydown',onKey);close.focus();
- if(!trades.length){list.innerHTML='<div class="calendar-trade-empty"><span>NO TRADES RECORDED</span><strong>No trades in this period</strong><p>Trades added in the Trade section will appear here automatically when their trade date matches this calendar period.</p></div>'}
- else{
-  let index=0;
-  const appendTradeBatch=()=>{
-   if(!overlay.isConnected)return;
-   const end=Math.min(index+10,trades.length),batch=[];
-   for(;index<end;index++){
-    const t=trades[index],pnl=net(t),direction=t.direction|| (t.side==='Sell'?'Short':t.side==='Buy'?'Long':'—');
-    const label=t.name||t.symbol||'Trade',date=tradeDateValue(t)||'';
-    const meta=[date,t.strategy||'No strategy',direction].filter(Boolean).join(' · ');
-    const entry=Number(t.entry),exit=Number(t.exit),qty=Number(t.qty??t.quantity);
-    const details=[Number.isFinite(entry)&&entry>0?'Entry '+f(entry):'',Number.isFinite(exit)&&exit>0?'Exit '+f(exit):'',Number.isFinite(qty)&&qty>0?'Qty '+qty:''].filter(Boolean).join('  ·  ');
-    batch.push('<article class="calendar-trade-row"><div class="calendar-trade-main"><div><strong>'+esc(label)+'</strong><small>'+esc(meta)+'</small>'+(details?'<small>'+esc(details)+'</small>':'')+'</div><b class="'+(pnl>=0?'positive':'negative')+'">'+f(pnl)+'</b></div></article>');
-   }
-   list.insertAdjacentHTML('beforeend',batch.join(''));
-   if(index<trades.length)requestAnimationFrame(appendTradeBatch);
-  };
-  requestAnimationFrame(appendTradeBatch);
+  const onKey=ev=>{if(ev.key==='Escape')dismiss()};document.addEventListener('keydown',onKey);
+  try{close.focus({preventScroll:true})}catch(_){close.focus()}
+  if(!trades.length){list.innerHTML='<div class="calendar-trade-empty"><span>NO TRADES RECORDED</span><strong>No trades in this period</strong><p>Trades added in the Trade section will appear here automatically when their trade date matches this calendar period.</p></div>'}
+  else{
+   let index=0;
+   const appendTradeBatch=()=>{
+    if(!overlay.isConnected)return;
+    const batchEnd=Math.min(index+24,trades.length),batch=[];
+    for(;index<batchEnd;index++){
+     const t=trades[index],pnl=net(t),direction=t.direction|| (t.side==='Sell'?'Short':t.side==='Buy'?'Long':'—');
+     const label=t.name||t.symbol||'Trade',date=tradeDateValue(t)||'';
+     const meta=[date,t.strategy||'No strategy',direction].filter(Boolean).join(' · ');
+     const entry=Number(t.entry),exit=Number(t.exit),qty=Number(t.qty??t.quantity);
+     const details=[Number.isFinite(entry)&&entry>0?'Entry '+f(entry):'',Number.isFinite(exit)&&exit>0?'Exit '+f(exit):'',Number.isFinite(qty)&&qty>0?'Qty '+qty:''].filter(Boolean).join('  ·  ');
+     batch.push('<article class="calendar-trade-row"><div class="calendar-trade-main"><div><strong>'+esc(label)+'</strong><small>'+esc(meta)+'</small>'+(details?'<small>'+esc(details)+'</small>':'')+'</div><b class="'+(pnl>=0?'positive':'negative')+'">'+f(pnl)+'</b></div></article>');
+    }
+    list.insertAdjacentHTML('beforeend',batch.join(''));
+    if(index<trades.length)requestAnimationFrame(appendTradeBatch);
+   };
+   /* Start heavier list rendering after the sheet's entrance animation. */
+   const startTradeRendering=()=>requestAnimationFrame(appendTradeBatch);
+   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)startTradeRendering();
+   else win.addEventListener('animationend',startTradeRendering,{once:true});
+  }
  }
-}
 function openDashboardDetail(target){
  const overlay=document.createElement('div');overlay.className='dashboard-detail-overlay';
  const win=document.createElement('div');win.className='dashboard-detail-window';win.setAttribute('role','dialog');win.setAttribute('aria-modal','true');
