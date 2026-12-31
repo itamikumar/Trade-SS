@@ -2564,8 +2564,15 @@ function render(skipMotion=false){
  const previousTab=workspace.dataset.activeTab||'';
  const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
  workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
- workspace.innerHTML=V[tab]();
-  animateDonutCharts(workspace);
+ try{
+  const viewBuilder=V[tab];
+  if(typeof viewBuilder!=='function')throw new Error('The "'+tab+'" section is not available.');
+  workspace.innerHTML=viewBuilder();
+ }catch(viewError){
+  console.error('Section render failed: '+tab,viewError);
+  workspace.innerHTML='<section class="box" role="alert" style="padding:22px"><h2>Unable to display '+esc(tab)+'</h2><p class="muted">The rest of the app is still available. Please switch sections or refresh.</p><button type="button" onclick="render()">Retry section</button></section>';
+ }
+ try{animateDonutCharts(workspace)}catch(animationError){console.warn('Chart animation failed',animationError);}
  /* Startup/background data refreshes must never replay workspace entrance motion. */
  if(!skipMotion){
   if(previousTab&&previousTab!==tab){
@@ -2756,21 +2763,26 @@ async function load(){
   S.c=b.data||[];S.n=c.data||[];
   const sd=d.data?.data||{};applyCachedSettings(sd);
 
-  // Load the account's cloud CSV history before the first dashboard render.
-  // Previously this ran only after render(); a dashboard render exception could
-  // prevent imported trades, cash activity, and all dependent charts from loading.
-  S.x=readLocalExchangeRows();
-  try{
-   if(S.x.length)await syncExchangeRowsToCloud(S.x);
-   const cloudRows=await fetchCloudExchangeRows();
-   S.x=cloudRows;writeLocalExchangeRows(cloudRows);
-  }catch(exchangeError){
-   console.warn('Cloud exchange history could not be refreshed; using locally saved rows.',exchangeError);
-  }
-  mergeImportedCashflows();buildTradeState(a.data||[]);
+  S.x=readLocalExchangeRows();mergeImportedCashflows();buildTradeState(a.data||[]);
   writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
   urls={};
-  try{render()}catch(renderError){console.error('Dashboard render failed',renderError);toast('Your data loaded, but the dashboard could not display it. Please refresh.');}
+  try{render()}catch(renderError){console.error('Dashboard render failed',renderError);toast('Dashboard display error. Please refresh.');}
+
+  // Refresh exchange history after the workspace is visible. A slow or failed
+  // history request must never block the dashboard or the other sections.
+  (async()=>{
+   try{
+    const localRows=readLocalExchangeRows();
+    if(localRows.length)await syncExchangeRowsToCloud(localRows);
+    const cloudRows=await fetchCloudExchangeRows();
+    S.x=cloudRows;writeLocalExchangeRows(cloudRows);
+    mergeImportedCashflows();buildTradeState(a.data||[]);
+    writeOfflineSnapshot({t:a.data||[],c:S.c.filter(x=>!x.is_imported),n:S.n,s:sd});
+    render(true);
+   }catch(exchangeError){
+    console.warn('Background exchange history sync failed; keeping current workspace data.',exchangeError);
+   }
+  })();
 
   // Signed screenshot URLs are also loaded after the dashboard is already visible.
   const paths=S.t.map(t=>t.image_path).filter(Boolean);
