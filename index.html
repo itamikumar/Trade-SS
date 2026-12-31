@@ -2203,6 +2203,30 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .daily-pro-day.early-close{border:1px dashed #d6a64a!important;background:rgba(214,166,74,.10)!important}
  #view .daily-pro-day.weekend{border:1px dashed var(--muted)!important;background:color-mix(in srgb,var(--muted) 12%,var(--card))!important}
 }
+
+/* Keep every Daily calendar date tile square; fit content inside the tile. */
+#view .daily-pro-day,#view .daily-pro-blank{
+  aspect-ratio:1 / 1!important;
+  min-height:0!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:760px){
+  #view .daily-pro-day{padding:3px 1px!important;gap:2px!important;justify-content:flex-start!important}
+  #view .daily-pro-top{gap:1px!important}
+  #view .daily-pro-date{font-size:9px!important;line-height:1!important}
+  #view .daily-pro-count{font-size:5.5px!important;line-height:1!important}
+  #view .daily-pro-pnl{font-size:7px!important;line-height:1.05!important;letter-spacing:-.045em!important}
+  #view .daily-pro-foot,#view .daily-pro-foot span{font-size:5px!important;line-height:1!important;letter-spacing:-.04em!important}
+  #view .daily-pro-empty{font-size:5.5px!important;line-height:1!important;letter-spacing:-.04em!important;margin:auto 0!important}
+}
+@media(max-width:380px){
+  #view .daily-pro-date{font-size:8px!important}
+  #view .daily-pro-count{font-size:5px!important}
+  #view .daily-pro-pnl{font-size:6.5px!important}
+  #view .daily-pro-foot,#view .daily-pro-foot span{font-size:4.7px!important}
+  #view .daily-pro-empty{font-size:5px!important}
+}
 </style>
 </head>
 <body>
