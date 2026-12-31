@@ -1538,6 +1538,22 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  }
 }
 
+
+/* Donut charts: reveal each arc continuously, like drawing the circle by hand. */
+.pro-donut svg .chart-donut-segment{
+ stroke-linecap:round!important;
+ stroke-dasharray:0 100;
+ animation:chartDonutDraw 1900ms linear both!important;
+ animation-delay:var(--donut-delay,0ms)!important;
+}
+@keyframes chartDonutDraw{
+ from{stroke-dasharray:0 100}
+ to{stroke-dasharray:var(--donut-share,0) calc(100 - var(--donut-share,0))}
+}
+@media(prefers-reduced-motion:reduce){
+ .pro-donut svg .chart-donut-segment{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1717,7 +1733,7 @@ const months=()=>MN.map((_,i)=>per(...mr(Y,i+1)));
  function donutChart(items,centerLabel){
  const total=items.reduce((n,x)=>n+Math.max(0,Number(x.value)||0),0),radius=38;
  let offset=0,svg='<svg viewBox="0 0 120 120" role="img" aria-label="'+esc(centerLabel)+' distribution chart" style="width:132px;max-width:42%;height:auto;flex:0 0 auto"><circle cx="60" cy="60" r="'+radius+'" fill="none" stroke="#29384b" stroke-width="13"/>';
- if(total){items.forEach(x=>{const share=Math.max(0,Number(x.value)||0)/total*100;if(share>0){svg+='<circle class="chart-donut-segment" style="--donut-delay:'+(items.indexOf(x)*90)+'ms;--donut-share:'+share+'" cx="60" cy="60" r="'+radius+'" fill="none" stroke="'+x.color+'" stroke-width="13" pathLength="100" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 60 60)"><title>'+esc(x.label)+': '+x.value+'</title></circle>';offset+=share}})}
+ if(total){items.forEach(x=>{const share=Math.max(0,Number(x.value)||0)/total*100;if(share>0){svg+='<circle class="chart-donut-segment" style="--donut-delay:'+(items.indexOf(x)*140)+'ms;--donut-share:'+share+'" cx="60" cy="60" r="'+radius+'" fill="none" stroke="'+x.color+'" stroke-width="13" pathLength="100" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 60 60)"><title>'+esc(x.label)+': '+x.value+'</title></circle>';offset+=share}})}
  svg+='<text x="60" y="56" text-anchor="middle" fill="#edf3fa" font-size="19" font-weight="800">'+total+'</text><text x="60" y="70" text-anchor="middle" fill="#8c9bad" font-size="8">'+esc(centerLabel)+'</text></svg>';
  const legend=items.map(x=>'<div class="pro-donut-row"><i style="background:'+x.color+'"></i><span>'+esc(x.label)+'</span><b>'+x.value+'</b><small>'+(total?Math.round(x.value/total*100):0)+'%</small></div>').join('');
  return '<div class="pro-donut">'+svg+'<div class="pro-donut-legend">'+legend+'</div></div>';
