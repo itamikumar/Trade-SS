@@ -3064,6 +3064,81 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  }
 }
 
+
+/* Desktop: lock both dashboard cards to one shared top/bottom edge and reserve a clear selector zone. */
+@media(min-width:1100px){
+ #view .pro-dash-top{
+  display:grid!important;
+  grid-template-columns:minmax(340px,.92fr) minmax(0,1.55fr)!important;
+  grid-template-rows:258px!important;
+  column-gap:10px!important;row-gap:0!important;
+  align-items:stretch!important;
+  padding-top:0!important;padding-bottom:13px!important;
+ }
+ #view .pro-dash-top>.pro-dash-insights,
+ #view .pro-dash-top>.weekly-pnl-panel{
+  grid-row:1!important;
+  position:relative!important;top:0!important;bottom:auto!important;
+  align-self:stretch!important;justify-self:stretch!important;
+  height:258px!important;min-height:258px!important;max-height:258px!important;
+  margin:0!important;box-sizing:border-box!important;
+ }
+ #view .pro-dash-top>.pro-dash-insights{grid-column:1!important}
+ #view .pro-dash-top>.weekly-pnl-panel{
+  grid-column:2!important;width:100%!important;max-width:none!important;
+ }
+ #view .weekly-pnl-compact{
+  position:relative!important;display:block!important;
+  width:100%!important;height:258px!important;min-height:258px!important;
+  padding:48px 20px 8px!important;box-sizing:border-box!important;
+  overflow:hidden!important;
+ }
+ #view .weekly-pnl-compact>span:first-child{
+  position:absolute!important;top:15px!important;left:20px!important;
+  right:190px!important;max-width:calc(100% - 220px)!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:9px!important;line-height:12px!important;letter-spacing:.10em!important;
+ }
+ #view .weekly-pnl-compact>b{
+  position:absolute!important;top:14px!important;right:180px!important;
+  font-size:13px!important;line-height:16px!important;
+ }
+ #view .pro-dash-top>.dashboard-date-controls{
+  position:absolute!important;z-index:8!important;
+  top:12px!important;right:18px!important;left:auto!important;
+  width:154px!important;max-width:154px!important;
+  display:flex!important;flex-direction:row!important;
+  justify-content:flex-end!important;align-items:center!important;
+  gap:6px!important;margin:0!important;
+ }
+ #view .pro-dash-top>.dashboard-date-controls .dash-custom-select{
+  min-width:0!important;max-width:74px!important;
+ }
+ #view .pro-dash-top>.dashboard-date-controls .dash-select-trigger{
+  width:100%!important;min-width:0!important;padding:5px 6px!important;
+  font-size:9px!important;white-space:nowrap!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart{
+  position:relative!important;display:block!important;
+  width:100%!important;height:194px!important;margin:0!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{
+  display:block!important;width:100%!important;height:194px!important;
+  max-height:none!important;margin:0!important;overflow:visible!important;
+  transform:translateY(27px)!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-day-label{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-size:5.5px!important;font-weight:600!important;
+  letter-spacing:.075em!important;opacity:.72!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-trend-line{stroke-width:1.05!important;opacity:.78!important}
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-trend-point{
+  stroke-width:.7!important;transform-box:fill-box!important;
+  transform-origin:center!important;transform:scale(.58)!important;
+ }
+}
+
 </style>
 </head>
 <body>
