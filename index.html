@@ -2795,6 +2795,63 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .weekly-pnl-compact .weekly-mini-chart .weekly-axis{font-size:12px!important}
  #view .weekly-pnl-compact .weekly-mini-chart .weekly-value{font-size:10px!important}
 }
+
+/* Desktop website refinement only: larger Period Insights and a roomier weekly chart. */
+@media(min-width:1100px){
+ #view .pro-dash-top{
+  grid-template-columns:minmax(360px,1fr) minmax(0,1.65fr)!important;
+  column-gap:24px!important;row-gap:16px!important;
+ }
+ #view .pro-dash-top>.pro-dash-insights{
+  height:270px!important;min-height:270px!important;
+  padding:22px!important;
+ }
+ #view .pro-dash-insights .pro-insight-top{margin-bottom:16px!important}
+ #view .pro-dash-insights .pro-insight-top h3{font-size:18px!important}
+ #view .pro-dash-insights .pro-insight-grid{
+  grid-template-columns:minmax(170px,1fr) minmax(0,1fr)!important;
+  gap:20px!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut .pro-donut{
+  min-height:175px!important;gap:14px!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut .pro-donut svg{
+  width:190px!important;max-width:58%!important;height:auto!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut .pro-donut-row{font-size:11px!important;gap:7px!important}
+ #view .pro-dash-insights .pro-insight-donut .pro-donut-row b{font-size:12px!important}
+ #view .pro-dash-insights .pro-insight-donut .pro-donut-row small{font-size:10px!important}
+ #view .pro-dash-insights .pro-insight-stats{gap:12px!important}
+ #view .pro-dash-insights .pro-insight-stats strong{font-size:19px!important}
+ #view .pro-dash-insights .pro-insight-stats span{font-size:12px!important}
+ #view .pro-dash-insights .pro-insight-stats small{font-size:10px!important}
+ #view .pro-dash-insights .pro-insight-hours{margin-top:13px!important;padding-top:11px!important;gap:12px!important}
+ #view .pro-dash-insights .pro-insight-hours span,
+ #view .pro-dash-insights .pro-insight-hours strong{font-size:11px!important}
+ #view .pro-dash-top>.weekly-pnl-panel{
+  margin-top:5px!important;height:178px!important;min-height:178px!important;
+ }
+ #view .weekly-pnl-compact{
+  height:178px!important;min-height:178px!important;
+  padding:34px 20px 12px!important;
+ }
+ #view .weekly-pnl-compact>span:first-child{
+  top:10px!important;left:20px!important;font-size:11px!important;
+ }
+ #view .weekly-pnl-compact>b{top:8px!important;right:38px!important;font-size:19px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart{
+  display:flex!important;flex:1 1 auto!important;width:100%!important;
+  min-width:0!important;align-self:stretch!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{
+  display:block!important;width:100%!important;height:128px!important;
+  margin:0!important;overflow:visible!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-day-label{
+  font-size:8px!important;letter-spacing:0!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-value{font-size:9px!important}
+}
 </style>
 </head>
 <body>
