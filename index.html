@@ -1431,43 +1431,29 @@ input,select,textarea,.theme-switch,.trade-date-filters,.analytics-filters selec
 }
 
 
-/* Keep long month/year trade histories from blocking the sheet entrance. */
-#app .calendar-trade-list{contain:layout style}
-#app .calendar-trade-row{content-visibility:auto;contain-intrinsic-size:auto 62px;contain:layout paint}
-/* Match the calendar sheet motion to the smooth navigation indicator:
-   one compositor-only transform with the same short, clean easing. */
-@keyframes calendarTradeSheetRise{
-  from{transform:translate3d(0,10px,0)}
-  to{transform:translate3d(0,0,0)}
-}
-@keyframes calendarTradeFullSheetRise{
-  from{transform:translate3d(0,100%,0)}
-  to{transform:translate3d(0,0,0)}
-}
+/* Calendar day and year trade history use the same detail-sheet motion as Weekly. */
 #app .calendar-trade-overlay{
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+ background:rgba(7,13,24,.62)!important;
+ -webkit-backdrop-filter:blur(7px) saturate(115%)!important;
+ backdrop-filter:blur(7px) saturate(115%)!important;
 }
 #app .calendar-trade-overlay .calendar-trade-window{
-  animation:calendarTradeSheetRise 180ms cubic-bezier(.2,.75,.25,1) both!important;
-  transform:translate3d(0,0,0);
-  backface-visibility:hidden;
-  will-change:transform;
-  contain:layout paint;
+ animation:analyticsDialogIn .16s ease-out both!important;
 }
-@media(max-width:760px){
-  #app .calendar-trade-overlay .calendar-trade-window{
-    height:auto!important;min-height:0!important;max-height:86dvh!important;
-    overflow-y:auto!important;overscroll-behavior:contain!important;
-    -webkit-overflow-scrolling:touch;padding:16px!important;
-    border-radius:20px 20px 0 0!important;
-    animation:calendarTradeFullSheetRise 280ms cubic-bezier(.22,.8,.2,1) both!important;
-  }
+@media(max-width:600px){
+ #app .calendar-trade-overlay{
+  padding:10px 9px calc(10px + env(safe-area-inset-bottom,0px))!important;
+  align-items:flex-end!important;
+ }
+ #app .calendar-trade-overlay .calendar-trade-window{
+  width:100%!important;max-width:100%!important;
+  max-height:min(88dvh,820px)!important;
+  border-radius:18px 18px 12px 12px!important;
+  animation:analyticsDialogIn .22s cubic-bezier(.2,.75,.25,1) both!important;
+ }
 }
 @media(prefers-reduced-motion:reduce){
-  #app .calendar-trade-overlay .calendar-trade-window{
-    animation:none!important;will-change:auto!important;
-  }
+ #app .calendar-trade-overlay .calendar-trade-window{animation:none!important}
 }
 
 /* Native-feeling pull-to-refresh for the mobile app. */
@@ -3011,7 +2997,7 @@ Daily(){
 },
 Monthly(){const ms=months(),yr=per(`${Y}-01-01`,`${Y+1}-01-01`);return `<div class="box period-performance-box">${tbl(['Month',...PH],ms.map((r,i)=>prow(MN[i],r)).join('')+prow('Year total',yr,'tot'))}</div>`},
 Yearly(){const last=Math.max(+today().slice(0,4),...S.t.map(t=>+(t.trade_date||'0').slice(0,4)));let rows=prow('All-time',per('0000','9999'),'tot');
- for(let y=S.s.firstYear;y<=last;y++)rows+=prow(y,per(`${y}-01-01`,`${y+1}-01-01`));return `<div class="box period-performance-box">${tbl(['Year',...PH],rows)}</div>`},
+ for(let y=S.s.firstYear;y<=last;y++)rows+=prow(y,per(`${y}-01-01`,`${y+1}-01-01`)).replace('<tr class="">','<tr class="yearly-trade-row" data-calendar-year="'+y+'" tabindex="0" role="button" aria-label="View all trades from '+y+'">');return `<div class="box period-performance-box">${tbl(['Year',...PH],rows)}</div>`},
 Strategies(){
  const library=(S.s.strategies||[]).filter(Boolean),rules=S.s.strategyRules||{};
  const libraryCards=library.map(name=>'<article style="border:1px solid var(--line);border-radius:10px;padding:13px;background:var(--panel)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>'+esc(name)+'</b><button type="button" onclick="openStrategyEditor('+esc(JSON.stringify(name))+')">Edit rules</button></div><p class="muted" style="white-space:pre-wrap;margin:9px 0 0;font-size:12px">'+esc(rules[name]||'No rules added yet.')+'</p></article>').join('');
@@ -3336,11 +3322,18 @@ function openDashboardDetail(target){
  const onKey=ev=>{if(ev.key==='Escape')dismiss()};document.addEventListener('keydown',onKey);close.focus();
 }
 $('view').onclick=e=>{
+ const yearlyRow=e.target.closest('.yearly-trade-row');
+ if(tab==='Yearly'&&yearlyRow){e.preventDefault();e.stopPropagation();openDashboardCalendarDetail(yearlyRow);return}
  const expandable=e.target.closest('.pro-dashboard [data-dashboard-expand]');
  if(expandable){e.preventDefault();e.stopPropagation();if(expandable.classList.contains('calendar-day')||expandable.classList.contains('calendar-period'))openDashboardCalendarDetail(expandable);else openDashboardDetail(expandable);return}
  const card=e.target.closest('.card');if(card&&!e.target.closest('.trade-pick')){const t=S.t.find(x=>String(x.id)===card.dataset.id);if(t)openTradeDetails(t.id)}
 };
-$('view').onkeydown=e=>{const x=e.target.closest('.pro-dashboard [data-dashboard-expand]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDashboardDetail(x)}};
+$('view').onkeydown=e=>{
+ const yearlyRow=e.target.closest('.yearly-trade-row');
+ if(tab==='Yearly'&&yearlyRow&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDashboardCalendarDetail(yearlyRow);return}
+ const x=e.target.closest('.pro-dashboard [data-dashboard-expand]');
+ if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(x.classList.contains('calendar-day')||x.classList.contains('calendar-period'))openDashboardCalendarDetail(x);else openDashboardDetail(x)}
+};
 
 function setTheme(mode){if(mode!=='light'&&mode!=='dark')return;document.documentElement.setAttribute('data-theme',mode);try{localStorage.setItem('tradess-theme',mode)}catch(e){}syncThemeButtons()}
 function syncThemeButtons(){const mode=document.documentElement.getAttribute('data-theme')||'light';document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
