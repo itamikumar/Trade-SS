@@ -2366,6 +2366,18 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dash-top>.pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
  #view .weekly-pnl-compact .weekly-mini-chart{width:65px}
 }
+
+/* Weekly tracker only: enlarge the compact bar area to use the spare space around it. */
+#view .pro-dash-top>.weekly-pnl-panel{width:min(100%,360px)!important;max-width:360px!important}
+#view .weekly-pnl-compact{width:100%!important;min-height:43px!important;padding:6px 9px!important;gap:9px!important;box-sizing:border-box!important}
+#view .weekly-pnl-compact .weekly-mini-chart{flex:1 1 105px!important;width:auto!important;min-width:70px!important}
+#view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{height:34px!important}
+@media(max-width:760px){
+ #view .pro-dash-top>.weekly-pnl-panel{width:100%!important;max-width:360px!important}
+ #view .weekly-pnl-compact{min-height:39px!important;padding:5px 7px!important;gap:6px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart{flex:1 1 65px!important;min-width:55px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{height:30px!important}
+}
 </style>
 </head>
 <body>
