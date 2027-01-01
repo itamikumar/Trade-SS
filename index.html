@@ -2673,6 +2673,29 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 @media(prefers-reduced-motion:reduce){
  .dashboard-detail-overlay .weekly-day-row{transition:none!important}
 }
+/* Strategy leaderboard: keep every metric in a clear horizontal column. */
+.strategy-table-scroll{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;overscroll-behavior-inline:contain}
+.strategy-leaderboard table{width:max-content!important;min-width:900px!important;table-layout:auto!important}
+.strategy-leaderboard th,.strategy-leaderboard td{white-space:nowrap!important;vertical-align:middle!important;padding:12px 14px!important}
+.strategy-leaderboard th:nth-child(1),.strategy-leaderboard td:nth-child(1){min-width:190px!important}
+.strategy-leaderboard th:nth-child(2),.strategy-leaderboard td:nth-child(2){min-width:78px!important}
+.strategy-leaderboard th:nth-child(3),.strategy-leaderboard td:nth-child(3){min-width:112px!important}
+.strategy-leaderboard th:nth-child(4),.strategy-leaderboard td:nth-child(4){min-width:118px!important}
+.strategy-leaderboard th:nth-child(5),.strategy-leaderboard td:nth-child(5){min-width:100px!important}
+.strategy-leaderboard th:nth-child(6),.strategy-leaderboard td:nth-child(6),
+.strategy-leaderboard th:nth-child(7),.strategy-leaderboard td:nth-child(7){min-width:135px!important}
+.strategy-id{display:flex!important;flex-direction:row!important;align-items:center!important;gap:9px!important;min-width:170px!important}
+.strategy-id>div{min-width:0!important}
+.strategy-id b{white-space:nowrap!important}
+.strategy-id small{white-space:nowrap!important}
+.strategy-winrate{flex-direction:row!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+.strategy-winrate b{min-width:42px!important}
+@media(max-width:560px){
+ .strategy-table-head{flex-direction:row!important;align-items:center!important}
+ .strategy-table-scroll{margin:0!important}
+ .strategy-leaderboard th,.strategy-leaderboard td{padding:11px 12px!important}
+ .strategy-leaderboard table{min-width:900px!important}
+}
 </style>
 </head>
 <body>
