@@ -2995,6 +2995,75 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  }
 }
 
+
+/* Final desktop-only alignment correction for the dashboard's two top cards. */
+@media(min-width:1100px){
+ #view .pro-dash-top{
+  display:grid!important;
+  grid-template-columns:minmax(360px,1fr) minmax(0,1.65fr)!important;
+  grid-template-rows:270px!important;
+  column-gap:12px!important;row-gap:0!important;
+  align-items:stretch!important;
+  position:relative!important;
+ }
+ #view .pro-dash-top>.pro-dash-insights{
+  grid-column:1!important;grid-row:1!important;
+  height:270px!important;min-height:270px!important;
+  margin:0!important;align-self:stretch!important;
+ }
+ #view .pro-dash-top>.weekly-pnl-panel{
+  grid-column:2!important;grid-row:1!important;
+  height:270px!important;min-height:270px!important;
+  width:100%!important;max-width:none!important;
+  margin:0!important;align-self:stretch!important;
+ }
+ #view .weekly-pnl-compact{
+  height:270px!important;min-height:270px!important;
+  padding:42px 22px 8px!important;
+  align-items:stretch!important;box-sizing:border-box!important;
+ }
+ /* Keep the month/year controls inside the weekly card, clear of its heading. */
+ #view .pro-dash-top>.dashboard-date-controls{
+  position:absolute!important;z-index:5;
+  top:12px!important;right:22px!important;left:auto!important;
+  grid-column:auto!important;grid-row:auto!important;
+  margin:0!important;justify-content:flex-end!important;
+  align-items:center!important;gap:8px!important;
+ }
+ #view .weekly-pnl-compact>span:first-child{
+  top:13px!important;left:22px!important;right:190px!important;
+  font-size:10px!important;line-height:13px!important;
+  letter-spacing:.105em!important;font-weight:650!important;
+ }
+ #view .weekly-pnl-compact>b{top:12px!important;right:155px!important;font-size:15px!important}
+ #view .weekly-pnl-compact>i{top:10px!important;right:12px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart{
+  display:block!important;position:relative!important;
+  width:100%!important;height:210px!important;min-width:0!important;
+  margin:0!important;align-self:stretch!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{
+  display:block!important;width:100%!important;height:210px!important;
+  max-height:none!important;margin:0!important;overflow:visible!important;
+  transform:translateY(30px)!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-axis-line{
+  stroke-width:.65!important;opacity:.42!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-trend-line{
+  stroke-width:1.15!important;opacity:.82!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-trend-point{
+  stroke-width:.8!important;transform-box:fill-box!important;
+  transform-origin:center!important;transform:scale(.68)!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-day-label{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-size:6px!important;font-weight:600!important;
+  letter-spacing:.07em!important;opacity:.72!important;
+ }
+}
+
 </style>
 </head>
 <body>
