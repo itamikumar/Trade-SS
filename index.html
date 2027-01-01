@@ -2843,7 +2843,7 @@ const tbl=(h,rows)=>`<div class="scroll"><table class="tbl"><tr>${h.map(x=>`<th>
 
 function analyticsView(){
  const selectedRange=mr(Y,M),selectedMonth=MN[M-1]+' '+Y;
- const now=new Date(),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+ const now=new Date(),todayDate=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
  const selectedYearStart=String(Y)+'-01-01',selectedYearEnd=String(Y+1)+'-01-01';
  const selectedMonthEnd=selectedRange[1];
  const periodReturn=(label,start,end)=>{
@@ -2851,7 +2851,7 @@ function analyticsView(){
   const opening=bal(start),pct=opening>0?periodNet/opening*100:null;
   return '<article class="pro-return-card"><span>'+label+'</span><strong class="'+(periodNet>=0?'positive':'negative')+'">'+(pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%')+'</strong><small>'+cl(periodNet)+' net realized · Opening capital '+f(opening)+'</small></article>';
  };
- const returnPerformance='<section class="pro-return-section"><div class="pro-return-heading"><div><span class="eyebrow">ACCOUNT GROWTH</span><h3>Percentage generated</h3><p>Realized net trading return against opening account capital.</p></div><span class="pro-return-filter">Daily: today · Monthly and yearly: selected period</span></div><div class="pro-return-grid">'+periodReturn('TODAY · '+today,today,(()=>{const d=new Date(now);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})())+periodReturn('MONTH · '+selectedMonth,selectedRange[0],selectedMonthEnd)+periodReturn('YEAR · '+Y,selectedYearStart,selectedYearEnd)+'</div></section>';
+ const returnPerformance='<section class="pro-return-section"><div class="pro-return-heading"><div><span class="eyebrow">ACCOUNT GROWTH</span><h3>Percentage generated</h3><p>Realized net trading return against opening account capital.</p></div><span class="pro-return-filter">Daily: today · Monthly and yearly: selected period</span></div><div class="pro-return-grid">'+periodReturn('TODAY · '+todayDate,todayDate,(()=>{const d=new Date(now);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})())+periodReturn('MONTH · '+selectedMonth,selectedRange[0],selectedMonthEnd)+periodReturn('YEAR · '+Y,selectedYearStart,selectedYearEnd)+'</div></section>';
  const a=S.t.filter(t=>t.trade_date>=selectedRange[0]&&t.trade_date<selectedRange[1]&&(analyticsStrategy==='all'||t.strategy===analyticsStrategy)).slice().sort((x,y)=>(x.trade_date||'').localeCompare(y.trade_date||'')||String(x.created_at||'').localeCompare(String(y.created_at||'')));
  const s=st(a),vals=a.map(net),wins=vals.filter(x=>x>0),losses=vals.filter(x=>x<0),grossWin=sum(wins),grossLoss=-sum(losses),fees=sum(a.map(t=>Math.abs(+(t.fees||0)))),funding=sum(a.map(t=>+(t.funding||0)));
  let eq=0,peak=0,maxDD=0,curve=[],drawdown=[],winRun=0,lossRun=0,maxWinRun=0,maxLossRun=0;
