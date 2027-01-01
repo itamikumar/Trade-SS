@@ -2378,6 +2378,16 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .weekly-pnl-compact .weekly-mini-chart{flex:1 1 65px!important;min-width:55px!important}
  #view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{height:30px!important}
 }
+
+/* Weekly tracker vertical fill only: use more of the open space below the date selectors. */
+#view .pro-dash-top>.weekly-pnl-panel{align-self:stretch!important;height:100%!important;min-height:100px!important;box-sizing:border-box!important}
+#view .weekly-pnl-compact{height:100%!important;min-height:100px!important;box-sizing:border-box!important;align-items:center!important}
+#view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{height:78px!important}
+@media(max-width:760px){
+ #view .pro-dash-top>.weekly-pnl-panel{min-height:100px!important}
+ #view .weekly-pnl-compact{min-height:100px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{height:76px!important}
+}
 </style>
 </head>
 <body>
