@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tradess-offline-shell-v1';
+const CACHE_NAME = 'tradess-offline-shell-v2';
 const APP_URL = new URL('./', self.registration.scope).href;
 const INDEX_URL = new URL('index.html', self.registration.scope).href;
 const CDN_HOSTS = new Set(['unpkg.com', 'cdn.jsdelivr.net']);
