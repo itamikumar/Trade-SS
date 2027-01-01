@@ -3216,8 +3216,18 @@ function render(skipMotion=false){
  const previousTab=workspace.dataset.activeTab||'';
  const previousIndex=TABS.indexOf(previousTab),nextIndex=TABS.indexOf(tab);
  workspace.classList.remove('view-enter','view-slide-forward','view-slide-backward');
- workspace.innerHTML=V[tab]();
+ try{
+  const viewMarkup=V[tab]();
+  if(typeof viewMarkup!=='string'||!viewMarkup.trim())throw new Error('The '+tab+' view returned no content.');
+  workspace.innerHTML=viewMarkup;
   animateDonutCharts(workspace);
+ }catch(viewError){
+  console.error('Workspace view render failed ('+tab+')',viewError);
+  workspace.innerHTML='<section class="box" role="alert" style="margin:18px auto;max-width:760px;padding:22px"><h2 style="margin:0 0 8px">The '+esc(tab)+' section could not be displayed.</h2><p class="muted" style="margin:0 0 14px">Your login is still active. The app encountered this rendering error:</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--loss);font-size:12px">'+esc(viewError&&viewError.message?viewError.message:String(viewError))+'</pre><button class="primary" type="button" onclick="render(true)">Retry section</button></section>';
+  workspace.dataset.activeTab=tab;
+  syncThemeButtons();
+  return;
+ }
  /* Startup/background data refreshes must never replay workspace entrance motion. */
  if(!skipMotion){
   if(previousTab&&previousTab!==tab){
@@ -3425,14 +3435,14 @@ function applyCachedSettings(sd){S.s={...DEF,...(sd||{}),instrument:'XAUTUSD',cu
 function buildTradeState(rawTrades){const manualTrades=(rawTrades||[]).map(t=>{const copy={...t};NUM.forEach(k=>{if(copy[k]!=null)copy[k]=Number(copy[k])});return copy});const importedTrades=makeImportedTrades().map(t=>({...t,image_path:S.s.importedScreenshots[String(t.id)]||null}));S.t=[...manualTrades,...importedTrades].map(t=>{const savedStrategy=S.s.tradeStrategies[String(t.id)]||'';const strategy=t.is_imported?((S.s.strategies||[]).includes(savedStrategy)?savedStrategy:''):(savedStrategy||t.strategy);return{...t,...(S.s.tradeRiskLevels[String(t.id)]||{}),strategy}});}
 async function load(){
  const cached=readOfflineSnapshot();
- if(cached){
-  S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];
-  S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});
-  mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render(true);
- }else{
-  $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
- }
  try{
+  if(cached){
+   S.c=Array.isArray(cached.c)?cached.c:[];S.n=Array.isArray(cached.n)?cached.n:[];
+   S.x=readLocalExchangeRows();applyCachedSettings(cached.s||{});
+   mergeImportedCashflows();buildTradeState(cached.t||[]);urls={};render(true);
+  }else{
+   $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
+  }
   const[a,b,c,d]=await Promise.all([
    sb.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false}),
    sb.from('cashflow').select('*').order('flow_date',{ascending:false}),
