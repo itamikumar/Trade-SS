@@ -2286,18 +2286,18 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 @media(max-width:760px){#view .long-range-performance{padding:12px;border-radius:14px}#view .long-range-head h3{font-size:16px}#view .long-range-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#view .long-range-metrics>div{padding:8px}#view .long-range-chart{padding:9px}#view .long-range-chart-head{flex-direction:column;gap:6px}#view .long-range-legend{justify-content:flex-start}}
 
 
-#view .weekly-pnl-panel{margin:10px 0 13px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0;overflow:hidden}
-#view .weekly-pnl-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#view .weekly-pnl-head h3{font-size:14px;margin:3px 0 1px;letter-spacing:-.02em}
-#view .weekly-pnl-head small,#view .weekly-pnl-total span{font-size:9px;color:var(--muted)}
-#view .weekly-pnl-total{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-#view .weekly-pnl-total b{font-size:16px;font-variant-numeric:tabular-nums}
-#view .weekly-pnl-svg{display:block;width:100%;height:88px;margin-top:2px;overflow:visible}
-#view .weekly-zero{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 3}
+#view .weekly-pnl-panel{width:min(100%,330px);margin:5px 0 0;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);min-width:0;overflow:hidden}
+#view .weekly-pnl-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#view .weekly-pnl-head h3{font-size:10px;margin:1px 0;letter-spacing:-.01em}
+#view .weekly-pnl-head small,#view .weekly-pnl-total span{font-size:7px;color:var(--muted)}
+#view .weekly-pnl-total{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+#view .weekly-pnl-total b{font-size:11px;font-variant-numeric:tabular-nums}
+#view .weekly-pnl-svg{display:block;width:100%;height:39px;margin-top:0;overflow:visible}
+#view .weekly-zero{stroke:var(--line);stroke-width:1;stroke-dasharray:2 2}
 #view .weekly-gain{fill:var(--win)}#view .weekly-loss{fill:var(--loss)}
-#view .weekly-axis{fill:var(--muted);font-size:10px;font-weight:800;letter-spacing:.04em}
-#view .weekly-value{fill:var(--text);font-size:9px;font-weight:700;font-variant-numeric:tabular-nums}
-@media(max-width:760px){#view .weekly-pnl-panel{padding:9px 10px;margin:8px 0 11px}#view .weekly-pnl-svg{height:76px}#view .weekly-pnl-head h3{font-size:13px}}
+#view .weekly-axis{fill:var(--muted);font-size:9px;font-weight:800;letter-spacing:.02em}
+#view .weekly-value{fill:var(--text);font-size:8px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:760px){#view .weekly-pnl-panel{width:100%;max-width:290px;padding:4px 6px;margin:4px 0 0}#view .weekly-pnl-svg{height:35px}}
 </style>
 </head>
 <body>
@@ -2552,8 +2552,8 @@ function analyticsView(){
   const longRangePerformance='<section class="long-range-performance"><div class="long-range-head"><div><span class="eyebrow">LONG-RANGE PERFORMANCE ENGINE</span><h3>Monthly &amp; yearly performance analytics</h3><p>Current-year profitability, cumulative growth and execution consistency.</p></div><span class="long-range-tag">'+Y+' DATA</span></div><div class="long-range-metrics"><div><span>NET REALIZED P/L</span><b class="'+(hNet>=0?'positive':'negative')+'">'+cl(hNet)+'</b></div><div><span>CLOSED TRADES</span><b>'+hCount+'</b></div><div><span>MONTHS ANALYSED</span><b>'+hMonths.length+'</b></div><div><span>AVERAGE / MONTH</span><b class="'+(hAvg>=0?'positive':'negative')+'">'+cl(hAvg)+'</b></div></div><article class="long-range-chart"><div class="long-range-chart-head"><div><span>01 / MONTHLY SERIES</span><h4>Monthly net P/L &amp; cumulative trajectory</h4><small>Bars represent each month; line tracks cumulative realized P/L.</small></div><div class="long-range-legend"><i class="period-gain"></i> Profit <i class="period-loss"></i> Loss <i class="period-cumulative-key"></i> Cumulative</div></div>'+(hMonths.length?hMonthlySvg:'<div class="chart-empty">Monthly history appears after closed trades are recorded.</div>')+'</article><article class="long-range-chart"><div class="long-range-chart-head"><div><span>02 / ANNUAL SERIES</span><h4>Yearly profitability &amp; win-rate profile</h4><small>Annual net result with win-rate markers.</small></div><div class="long-range-legend"><i class="period-gain"></i> Profit <i class="period-loss"></i> Loss <i class="period-win-dot"></i> Win rate</div></div>'+(hYears.length?hYearSvg:'<div class="chart-empty">Yearly history appears after closed trades are recorded.</div>')+'</article><p class="long-range-foot">Shows only trades recorded in the selected dashboard year ('+Y+'), after fees and funding. The active strategy filter applies to both charts.</p></section>';
 
   
-  return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top"><div class="analytics-filters dashboard-date-controls"><div class="dash-custom-select" id="dashMonthSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;month&quot;)">'+MN[M-1]+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options" id="dashMonthOptions" role="listbox">'+MN.map((name,i)=>'<button type="button" role="option" aria-selected="'+(M===i+1)+'" onclick="setDashboardMonthChoice('+(i+1)+')">'+name+'</button>').join('')+'</div></div><div class="dash-custom-select dash-year-select" id="dashYearSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;year&quot;)">'+Y+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options dash-year-options" id="dashYearOptions" role="listbox">'+Array.from({length:101},(_,i)=>2000+i).map(y=>'<button type="button" role="option" aria-selected="'+(Y===y)+'" onclick="setDashboardYearChoice('+y+')">'+y+'</button>').join('')+'</div></div></div>'+dashboardInsights+'</div>'+
- weeklyPerformance+'\n'+returnPerformance+'\n'+
+  return '<section class="analytics-shell pro-dashboard"><div class="pro-dash-top"><div class="analytics-filters dashboard-date-controls"><div class="dash-custom-select" id="dashMonthSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;month&quot;)">'+MN[M-1]+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options" id="dashMonthOptions" role="listbox">'+MN.map((name,i)=>'<button type="button" role="option" aria-selected="'+(M===i+1)+'" onclick="setDashboardMonthChoice('+(i+1)+')">'+name+'</button>').join('')+'</div></div><div class="dash-custom-select dash-year-select" id="dashYearSelect"><button type="button" class="dash-select-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDashboardDropdown(&quot;year&quot;)">'+Y+' <span class="dash-select-arrow">▾</span></button><div class="dash-select-options dash-year-options" id="dashYearOptions" role="listbox">'+Array.from({length:101},(_,i)=>2000+i).map(y=>'<button type="button" role="option" aria-selected="'+(Y===y)+'" onclick="setDashboardYearChoice('+y+')">'+y+'</button>').join('')+'</div></div>'+weeklyPerformance+'</div>'+dashboardInsights+'</div>'+
+ returnPerformance+'\n'+
  '<div class="pro-dash-kpis">'+
  '<article class="pro-dash-kpi balance" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Current account balance"><span>Current account balance</span><strong>'+f(currentBalance())+'</strong><small>Latest recorded exchange balance</small></article>'+
  '<article class="pro-dash-kpi" data-dashboard-expand tabindex="0" role="button" data-dashboard-title="Realized net P/L"><span>Realized net P/L</span><strong class="'+(s.net>=0?'positive':'negative')+'">'+cl(s.net)+'</strong><small>'+s.n+' closed trades · selected month</small></article>'+
