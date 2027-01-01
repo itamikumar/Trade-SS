@@ -2757,6 +2757,44 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  .strategy-leaderboard table{min-width:900px!important}
  .strategy-table-scroll{overflow-x:auto!important}
 }
+
+/* Desktop website only: expand Period Insights and Live Weekly Tracker into the available header space. */
+@media(min-width:1100px){
+ #view .pro-dash-top{
+  grid-template-columns:minmax(290px,0.9fr) minmax(0,1.6fr)!important;
+  column-gap:20px!important;row-gap:12px!important;
+ }
+ #view .pro-dash-top>.pro-dash-insights{
+  grid-column:1!important;grid-row:1 / span 2!important;
+  width:100%!important;height:220px!important;min-width:0!important;max-width:none!important;
+  padding:18px!important;justify-self:stretch!important;border-radius:16px!important;
+ }
+ #view .pro-dash-insights .pro-insight-top{margin-bottom:12px!important}
+ #view .pro-dash-insights .pro-insight-top h3{font-size:16px!important}
+ #view .pro-dash-insights .pro-insight-grid{
+  grid-template-columns:minmax(130px,.9fr) minmax(0,1.1fr)!important;
+  gap:16px!important;align-items:center!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut .pro-donut{min-height:145px!important;gap:12px!important}
+ #view .pro-dash-insights .pro-insight-donut .pro-donut svg{width:132px!important;max-width:52%!important;height:auto!important}
+ #view .pro-dash-insights .pro-insight-stats{gap:10px!important}
+ #view .pro-dash-insights .pro-insight-stats strong{font-size:17px!important}
+ #view .pro-dash-insights .pro-insight-stats span{font-size:11px!important}
+ #view .pro-dash-insights .pro-insight-hours{margin-top:10px!important;padding-top:9px!important;gap:10px!important}
+ #view .pro-dash-insights .pro-insight-hours span,
+ #view .pro-dash-insights .pro-insight-hours strong{font-size:10px!important}
+ #view .pro-dash-top>.weekly-pnl-panel{
+  grid-column:2!important;grid-row:2!important;width:100%!important;max-width:none!important;
+  min-height:150px!important;height:150px!important;align-self:stretch!important;margin:0!important;
+ }
+ #view .weekly-pnl-compact{min-height:150px!important;height:150px!important;padding:30px 16px 10px!important}
+ #view .weekly-pnl-compact>span:first-child{top:9px!important;left:16px!important;font-size:11px!important;line-height:14px!important}
+ #view .weekly-pnl-compact>b{top:7px!important;right:34px!important;font-size:18px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart{width:100%!important;min-width:0!important}
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{height:108px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-axis{font-size:12px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-value{font-size:10px!important}
+}
 </style>
 </head>
 <body>
