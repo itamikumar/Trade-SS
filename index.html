@@ -2238,6 +2238,23 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .daily-pro-pnl{font-size:6px!important}
  #view .daily-pro-foot,#view .daily-pro-empty{font-size:5px!important}
 }
+
+/* Monthly and yearly performance: preserve real table rows and columns on narrow screens. */
+#view .period-performance-box{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+#view .period-performance-box .scroll{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#view .period-performance-box table.tbl{display:table!important;width:max-content!important;min-width:760px!important;max-width:none!important;table-layout:auto!important;border-collapse:collapse!important}
+#view .period-performance-box table.tbl tr{display:table-row!important}
+#view .period-performance-box table.tbl th,
+#view .period-performance-box table.tbl td{display:table-cell!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;vertical-align:middle!important;padding:9px 11px!important;text-align:right!important;font-size:12px!important;line-height:1.35!important}
+#view .period-performance-box table.tbl th:first-child,
+#view .period-performance-box table.tbl td:first-child{text-align:left!important;min-width:100px!important}
+@media(max-width:760px){
+ #view .period-performance-box{padding:10px!important}
+ #view .period-performance-box table.tbl{min-width:740px!important}
+ #view .period-performance-box table.tbl th,
+ #view .period-performance-box table.tbl td{padding:10px 9px!important;font-size:11px!important}
+}
+
 </style>
 </head>
 <body>
@@ -2548,9 +2565,9 @@ Daily(){
  '<article class="daily-pro-panel"><div class="daily-pro-panel-head"><div><span class="eyebrow">BEST / WORST SESSION</span><h3>Performance extremes</h3></div></div><div class="daily-pro-extremes"><div><span>Best day</span><b class="positive">'+(best?cl(best.pnl):'—')+'</b><small>'+(best?best.date:'No trades')+'</small></div><div><span>Worst day</span><b class="negative">'+(worst?cl(worst.pnl):'—')+'</b><small>'+(worst?worst.date:'No trades')+'</small></div></div></article></div></div>'+
  '<article class="daily-pro-panel daily-pro-recent"><div class="daily-pro-panel-head"><div><span class="eyebrow">RECENT ACTIVITY</span><h3>Latest active days</h3></div><span class="panel-chip">Up to 6 days</span></div>'+(recent?'<div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>Trades</th><th>Wins</th><th>Losses</th><th>Net P/L</th></tr></thead><tbody>'+recent+'</tbody></table></div>':'<div class="chart-empty">No trades recorded in this month.</div>')+'</article></section>';
 },
-Monthly(){const ms=months(),yr=per(`${Y}-01-01`,`${Y+1}-01-01`);return `<div class="box">${tbl(['Month',...PH],ms.map((r,i)=>prow(MN[i],r)).join('')+prow('Year total',yr,'tot'))}</div>`},
+Monthly(){const ms=months(),yr=per(`${Y}-01-01`,`${Y+1}-01-01`);return `<div class="box period-performance-box">${tbl(['Month',...PH],ms.map((r,i)=>prow(MN[i],r)).join('')+prow('Year total',yr,'tot'))}</div>`},
 Yearly(){const last=Math.max(+today().slice(0,4),...S.t.map(t=>+(t.trade_date||'0').slice(0,4)));let rows=prow('All-time',per('0000','9999'),'tot');
- for(let y=S.s.firstYear;y<=last;y++)rows+=prow(y,per(`${y}-01-01`,`${y+1}-01-01`));return `<div class="box">${tbl(['Year',...PH],rows)}</div>`},
+ for(let y=S.s.firstYear;y<=last;y++)rows+=prow(y,per(`${y}-01-01`,`${y+1}-01-01`));return `<div class="box period-performance-box">${tbl(['Year',...PH],rows)}</div>`},
 Strategies(){
  const library=(S.s.strategies||[]).filter(Boolean),rules=S.s.strategyRules||{};
  const libraryCards=library.map(name=>'<article style="border:1px solid var(--line);border-radius:10px;padding:13px;background:var(--panel)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>'+esc(name)+'</b><button type="button" onclick="openStrategyEditor('+esc(JSON.stringify(name))+')">Edit rules</button></div><p class="muted" style="white-space:pre-wrap;margin:9px 0 0;font-size:12px">'+esc(rules[name]||'No rules added yet.')+'</p></article>').join('');
