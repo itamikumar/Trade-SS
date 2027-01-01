@@ -2415,6 +2415,65 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
 #view .weekly-pnl-compact .weekly-mini-chart .weekly-trend-line{stroke-dasharray:1;stroke-dashoffset:1;animation:weeklyTrendDraw 1500ms cubic-bezier(.2,.72,.18,1) 120ms both;will-change:stroke-dashoffset}
 @keyframes weeklyTrendDraw{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#view .weekly-pnl-compact .weekly-mini-chart .weekly-trend-line{animation:none;stroke-dashoffset:0}}
+
+/* App-wide chart motion: shared chart classes animate wherever they are rendered. */
+#view .ch .chart-bar,
+#view svg .chart-bar{
+ transform-box:fill-box;
+ animation:appChartBarGrow 1050ms cubic-bezier(.18,.78,.2,1) both;
+ animation-delay:var(--bar-delay,0ms);
+ will-change:transform,opacity;
+}
+#view .ch .chart-bar-positive,
+#view svg .chart-bar-positive{transform-origin:left center}
+#view .ch .chart-bar-negative,
+#view svg .chart-bar-negative{transform-origin:right center}
+@keyframes appChartBarGrow{from{transform:scaleX(0);opacity:.25}to{transform:scaleX(1);opacity:.9}}
+#view .ch .chart-line-stroke,
+#view svg .chart-line-stroke,
+#view svg .weekly-trend-line{
+ stroke-dasharray:1;
+ stroke-dashoffset:1;
+ animation:appChartLineDraw 1550ms cubic-bezier(.2,.72,.18,1) 100ms both;
+ will-change:stroke-dashoffset;
+}
+@keyframes appChartLineDraw{to{stroke-dashoffset:0}}
+#view .ch .chart-line-area,
+#view svg .chart-line-area{opacity:0;animation:appChartAreaReveal 900ms ease-out 650ms both}
+@keyframes appChartAreaReveal{to{opacity:1}}
+#view .ch .chart-hit,
+#view svg .chart-hit,
+#view svg .weekly-trend-point{
+ transform-box:fill-box;
+ transform-origin:center;
+ animation:appChartPointReveal 520ms cubic-bezier(.18,.78,.2,1) both;
+ animation-delay:180ms;
+}
+@keyframes appChartPointReveal{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}
+#view .ch .chart-gridline,
+#view .ch .chart-zero,
+#view .ch .chart-axis,
+#view .ch .chart-label,
+#view .ch .chart-value,
+#view svg .weekly-axis-line,
+#view svg .weekly-day-label{
+ animation:appChartAxisReveal 500ms ease-out both;
+}
+@keyframes appChartAxisReveal{from{opacity:0}to{opacity:1}}
+#view svg .chart-donut-segment{
+ animation:appChartDonutReveal 1500ms cubic-bezier(.18,.78,.2,1) both;
+}
+@keyframes appChartDonutReveal{from{opacity:.25}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ #view .ch .chart-bar,#view svg .chart-bar,
+ #view .ch .chart-line-stroke,#view svg .chart-line-stroke,#view svg .weekly-trend-line,
+ #view .ch .chart-line-area,#view svg .chart-line-area,
+ #view .ch .chart-hit,#view svg .chart-hit,#view svg .weekly-trend-point,
+ #view .ch .chart-gridline,#view .ch .chart-zero,#view .ch .chart-axis,#view .ch .chart-label,#view .ch .chart-value,
+ #view svg .weekly-axis-line,#view svg .weekly-day-label,#view svg .chart-donut-segment{
+  animation:none!important;will-change:auto;opacity:1;stroke-dashoffset:0;
+ }
+}
 </style>
 </head>
 <body>
