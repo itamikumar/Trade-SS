@@ -3316,9 +3316,47 @@ function setTheme(mode){if(mode!=='light'&&mode!=='dark')return;document.documen
 function syncThemeButtons(){const mode=document.documentElement.getAttribute('data-theme')||'light';document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
 (function(){let saved='light';try{saved=localStorage.getItem('tradess-theme')||'light'}catch(e){}document.documentElement.setAttribute('data-theme',saved==='dark'?'dark':'light')})();
 /* ---------- auth + data ---------- */
-async function showFor(session){user=session?session.user:null;$('sessionRestore').hidden=true;$('login').hidden=!!user;$('app').hidden=!user;if(user)await load()}
-sb.auth.getSession().then(({data,error})=>{if(error)throw error;return showFor(data.session)}).catch(error=>{$('sessionRestore').hidden=true;$('login').hidden=false;$('app').hidden=true;console.error('Session restore failed',error)});
-sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')showFor(null)});
+let authTransition=0,lastLoadedUserId=null;
+async function showFor(session){
+ const transition=++authTransition,nextUser=session&&session.user?session.user:null;
+ $('sessionRestore').hidden=true;
+ if(!nextUser){
+  user=null;lastLoadedUserId=null;
+  $('login').hidden=false;$('app').hidden=true;
+  return;
+ }
+ user=nextUser;
+ $('login').hidden=true;$('app').hidden=false;
+ if(lastLoadedUserId!==nextUser.id){
+  lastLoadedUserId=nextUser.id;
+  $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)">Loading your trading workspace…</div>';
+  await load();
+ }
+ if(transition!==authTransition)return;
+}
+const authBootVersion=authTransition;
+sb.auth.onAuthStateChange((event,session)=>{
+ // Defer UI work until Supabase releases its internal auth lock.
+ if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='SIGNED_OUT'){
+  const observedVersion=++authTransition;
+  Promise.resolve().then(()=>{
+   if(observedVersion!==authTransition)return;
+   if(event==='SIGNED_OUT')showFor(null);
+   else if(session)showFor(session);
+   else if(event==='INITIAL_SESSION')showFor(null);
+  });
+ }
+});
+sb.auth.getSession().then(({data,error})=>{
+ if(error)throw error;
+ if(authTransition!==authBootVersion)return;
+ return showFor(data.session);
+}).catch(error=>{
+ if(authTransition!==authBootVersion)return;
+ $('sessionRestore').hidden=true;$('login').hidden=false;$('app').hidden=true;
+ $('loginErr').textContent='Could not restore your session: '+(error.message||'Please refresh and try again.');
+ console.error('Session restore failed',error);
+});
 $('loginBtn').onclick=async()=>{
  $('loginErr').textContent='';
  const btn=$('loginBtn');
@@ -3341,11 +3379,13 @@ $('signupBtn').onclick=async()=>{
  const email=$('email').value.trim(),password=$('pass').value;
  if(!email||!password){$('loginErr').textContent='Enter your email and password to create an account.';return}
  $('signupBtn').disabled=true;
- const{data,error}=await sb.auth.signUp({email,password});
- $('signupBtn').disabled=false;
- if(error){$('loginErr').textContent=error.message;return}
- if(data.session){await showFor(data.session);return}
- $('loginErr').textContent='Account request submitted. Check your email for the confirmation link, then return here to log in.';
+ try{
+  const{data,error}=await sb.auth.signUp({email,password});
+  if(error)throw error;
+  if(data.session){await showFor(data.session);return}
+  $('loginErr').textContent='Account request submitted. Check your email for the confirmation link, then return here to log in.';
+ }catch(error){$('loginErr').textContent='Could not create account: '+(error.message||'Please try again.')}
+ finally{$('signupBtn').disabled=false}
 };
 $('pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 window.__tradeLoginReady=true;
@@ -3437,7 +3477,10 @@ async function load(){
   }
  }catch(error){
   console.error('Dashboard load failed',error);
-  if(!cached)toast('Could not load your data: '+(error.message||'Please check your connection.'));
+  if(!cached){
+   $('view').innerHTML='<div style="padding:28px 16px;text-align:center;color:var(--muted)"><strong style="display:block;color:var(--text);margin-bottom:7px">You are signed in, but your workspace could not load.</strong><span>'+esc(error.message||'Please check your connection and refresh.')+'</span><button class="primary" type="button" style="display:block;margin:14px auto 0" onclick="load()">Retry loading workspace</button></div>';
+   toast('Workspace loading failed. Your login is still active.');
+  }
  }
 }
 async function saveSet(){const{error}=await sb.from('settings').upsert({user_id:user.id,data:S.s},{onConflict:'user_id'});toast(error?'Could not save: '+error.message:'Saved')}
