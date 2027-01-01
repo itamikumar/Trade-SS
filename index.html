@@ -2516,6 +2516,23 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .weekly-day-status{font-size:8px}
 }
 
+/* In the expanded weekly report, keep only the summary data (the chart stays on the dashboard). */
+#view .dashboard-detail-content .weekly-pnl-compact{display:none!important}
+#view .dashboard-detail-content .weekly-detail{display:block!important;padding:1px!important}
+#view .dashboard-detail-content .weekly-report-heading h3{font-size:14px!important;font-weight:650!important;letter-spacing:-.01em}
+#view .dashboard-detail-content .weekly-net-card{padding:8px 10px!important;margin-bottom:8px!important}
+#view .dashboard-detail-content .weekly-net-card>span{font-size:10px!important;font-weight:550!important}
+#view .dashboard-detail-content .weekly-net-card strong{font-size:17px!important;font-weight:700!important}
+#view .dashboard-detail-content .weekly-detail-grid>div{padding:6px 9px!important;min-height:32px!important}
+#view .dashboard-detail-content .weekly-detail-grid span{font-size:10px!important;line-height:1.2!important}
+#view .dashboard-detail-content .weekly-detail-grid b{font-size:11px!important;font-weight:650!important}
+#view .dashboard-detail-content .weekly-daily-section{margin-top:10px!important}
+#view .dashboard-detail-content .weekly-day-table-head,#view .dashboard-detail-content .weekly-day-row{grid-template-columns:minmax(0,1.15fr) minmax(38px,.55fr) minmax(68px,.85fr) minmax(52px,.65fr)!important;gap:5px!important;padding:6px 8px!important}
+#view .dashboard-detail-content .weekly-day-table-head{font-size:8px!important;letter-spacing:.035em!important}
+#view .dashboard-detail-content .weekly-day-row{min-height:32px!important}
+#view .dashboard-detail-content .weekly-day-date b,#view .dashboard-detail-content .weekly-day-result{font-size:10px!important;font-weight:600!important}
+#view .dashboard-detail-content .weekly-day-date small,#view .dashboard-detail-content .weekly-day-trades,#view .dashboard-detail-content .weekly-day-status{font-size:9px!important}
+@media(max-width:560px){#view .dashboard-detail-content .weekly-day-table-head,#view .dashboard-detail-content .weekly-day-row{grid-template-columns:minmax(0,1.05fr) minmax(34px,.5fr) minmax(62px,.8fr) minmax(48px,.6fr)!important;gap:4px!important;padding:6px 6px!important}}
 /* Compact, professional weekly expanded report */
 #view .dashboard-detail-content .weekly-detail{padding:2px 1px!important}
 #view .weekly-report-heading{margin:0 0 9px!important}
