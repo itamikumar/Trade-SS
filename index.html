@@ -2852,6 +2852,69 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  }
  #view .weekly-pnl-compact .weekly-mini-chart .weekly-value{font-size:9px!important}
 }
+
+/* Desktop-only visual redesign: make the Period Insights donut the hero, and use the weekly card's full height. */
+@media(min-width:1100px){
+ /* Keep the existing Period Insights card footprint; enlarge the actual donut inside it. */
+ #view .pro-dash-insights .pro-insight-grid{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:8px!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut{width:100%!important;min-width:0!important}
+ #view .pro-dash-insights .pro-insight-donut .pro-donut{
+  min-height:0!important;height:176px!important;width:100%!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:24px!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut .pro-donut>svg{
+  display:block!important;flex:0 0 172px!important;
+  width:172px!important;height:172px!important;max-width:none!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut .pro-donut-legend{
+  flex:1 1 auto!important;min-width:110px!important;gap:13px!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut .pro-donut-row{
+  grid-template-columns:9px minmax(0,1fr) auto auto!important;
+  gap:8px!important;font-size:12px!important;
+ }
+ #view .pro-dash-insights .pro-insight-donut .pro-donut-row i{width:9px!important;height:9px!important}
+ #view .pro-dash-insights .pro-insight-donut .pro-donut-row b{font-size:13px!important}
+ #view .pro-dash-insights .pro-insight-donut .pro-donut-row small{font-size:11px!important}
+ #view .pro-dash-insights .pro-insight-stats{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;width:100%!important;
+ }
+ #view .pro-dash-insights .pro-insight-stats>div{
+  padding:8px 10px!important;border:1px solid rgba(145,163,184,.18)!important;
+  border-radius:9px!important;background:rgba(8,17,29,.18)!important;
+ }
+ #view .pro-dash-insights .pro-insight-stats strong{font-size:18px!important}
+ #view .pro-dash-insights .pro-insight-hours{margin-top:8px!important;padding-top:8px!important}
+ /* Weekly tracker: give the plot the vertical room instead of leaving blank bands. */
+ #view .pro-dash-top>.weekly-pnl-panel{
+  height:220px!important;min-height:220px!important;
+ }
+ #view .weekly-pnl-compact{
+  height:220px!important;min-height:220px!important;
+  padding:42px 22px 12px!important;align-items:stretch!important;
+ }
+ #view .weekly-pnl-compact>span:first-child{top:13px!important;left:22px!important;font-size:12px!important}
+ #view .weekly-pnl-compact>b{top:11px!important;right:42px!important;font-size:20px!important}
+ #view .weekly-pnl-compact>i{top:10px!important;right:14px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart{
+  flex:1 1 auto!important;width:100%!important;min-width:0!important;
+  height:164px!important;align-self:stretch!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-pnl-svg{
+  display:block!important;width:100%!important;height:164px!important;
+  max-height:none!important;margin:0!important;overflow:visible!important;
+  preserveAspectRatio:none!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-day-label{
+  font-size:7px!important;letter-spacing:0!important;
+ }
+ #view .weekly-pnl-compact .weekly-mini-chart .weekly-value{font-size:8px!important}
+}
 </style>
 </head>
 <body>
