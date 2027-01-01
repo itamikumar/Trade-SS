@@ -3238,6 +3238,34 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .weekly-pnl-compact .weekly-mini-chart .weekly-y-axis{stroke:var(--muted)!important;stroke-width:.72!important;opacity:.42!important}
  #view .weekly-pnl-compact .weekly-mini-chart .weekly-trend-point{r:1.05px!important;stroke-width:.35!important;opacity:.9!important;filter:drop-shadow(0 0 1px rgba(100,210,195,.22))!important}
 }
+
+/* Desktop-only daily calendar refinement: compact horizontal date tiles with readable status labels. */
+@media(min-width:1100px){
+ #view .dashboard-calendar-grid{grid-template-columns:minmax(0,1.28fr) minmax(0,.86fr) minmax(0,.86fr)!important;gap:9px!important;align-items:start!important}
+ #view .dashboard-calendar-grid>.calendar-panel{min-width:0!important}
+ #view .dashboard-calendar-grid .calendar-panel:first-child{padding:11px!important}
+ #view .dashboard-calendar-grid .calendar-weekdays,
+ #view .dashboard-calendar-grid .calendar-days{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important}
+ #view .dashboard-calendar-grid .calendar-weekdays span{font-size:8px!important;letter-spacing:.035em!important;padding:3px 0 5px!important}
+ #view .dashboard-calendar-grid .calendar-day,
+ #view .dashboard-calendar-grid .calendar-pad{
+  min-width:0!important;width:100%!important;min-height:54px!important;height:54px!important;
+  padding:5px 5px!important;gap:3px!important;border-radius:7px!important;
+  box-sizing:border-box!important;justify-content:space-between!important;
+ }
+ #view .dashboard-calendar-grid .calendar-day b{font-size:10px!important;line-height:1!important}
+ #view .dashboard-calendar-grid .calendar-day-return{font-size:8px!important;line-height:1.05!important;white-space:nowrap!important}
+ #view .dashboard-calendar-grid .calendar-day small{
+  display:block!important;max-width:100%!important;font-size:7px!important;
+  line-height:1.05!important;letter-spacing:0!important;font-weight:800!important;
+  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+ }
+ #view .dashboard-calendar-grid .calendar-future{opacity:.62!important;filter:none!important}
+ #view .dashboard-calendar-grid .calendar-holiday{background:rgba(160,178,201,.17)!important;border-color:rgba(160,178,201,.48)!important}
+ #view .dashboard-calendar-grid .calendar-future small{color:#9bb6d7!important}
+ #view .dashboard-calendar-grid .calendar-holiday small{color:#d3deec!important}
+}
+
 </style>
 </head>
 <body>
@@ -3449,7 +3477,7 @@ function analyticsView(){
  const observed=(y,m,d,name)=>{const x=new Date(y,m-1,d);addComexHoliday(x,name);if(x.getDay()===6){const o=new Date(x);o.setDate(o.getDate()-1);addComexHoliday(o,name+' (observed)')}else if(x.getDay()===0){const o=new Date(x);o.setDate(o.getDate()+1);addComexHoliday(o,name+' (observed)')}};
  for(let hy=dashboardCalYear-1;hy<=dashboardCalYear+1;hy++){observed(hy,1,1,'New Year');addComexHoliday(new Date(hy,0,nthWeekday(hy,1,1,3)),'Martin Luther King Jr. Day');addComexHoliday(new Date(hy,1,nthWeekday(hy,2,1,3)),'Presidents Day');const gf=easterDay(hy);gf.setDate(gf.getDate()-2);addComexHoliday(gf,'Good Friday');addComexHoliday(new Date(hy,4,lastWeekday(hy,5,1)),'Memorial Day');observed(hy,6,19,'Juneteenth');observed(hy,7,4,'Independence Day');addComexHoliday(new Date(hy,8,nthWeekday(hy,9,1,1)),'Labor Day');addComexHoliday(new Date(hy,10,nthWeekday(hy,11,4,4)),'Thanksgiving');observed(hy,12,25,'Christmas')}
  const dayCount=new Date(dashboardCalYear,dashboardCalMonth,0).getDate(),offset=new Date(dashboardCalYear,dashboardCalMonth-1,1).getDay();
- const dailyCells=Array.from({length:offset},()=>'<span class="calendar-pad"></span>').join('')+Array.from({length:dayCount},(_,i)=>{const d=dashboardCalYear+'-'+pad(dashboardCalMonth)+'-'+pad(i+1),future=d>today(),has=!future&&Object.prototype.hasOwnProperty.call(dayPL,d),v=dayPL[d]||0,opening=bal(d),pct=has&&opening>0?v/opening*100:null,pctLabel=pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%',dt=new Date(dashboardCalYear,dashboardCalMonth-1,i+1),holiday=comexHolidayMap[d],closed=!!holiday||dt.getDay()===0||dt.getDay()===6,label=future?'FUTURE':closed?'HOLIDAY':'NO TRADES';return '<div class="calendar-day '+(future?'calendar-future':has?calTone(v,true):closed?'calendar-holiday':'calendar-none')+'" '+(future?'aria-disabled="true"':'data-dashboard-expand tabindex="0" role="button" data-calendar-strategy="'+esc(analyticsStrategy)+'" data-dashboard-title="'+d+' · '+(has?'Daily return '+pctLabel+' · Daily P/L':label)+'"')+' title="'+d+' · '+(future?'Future date — not yet a completed trading day':has?esc(pctLabel)+' return · '+esc(f(v))+' net P/L · Opening capital '+esc(f(opening)):label+(holiday?' · '+holiday:''))+'"><b>'+(i+1)+'</b>'+(has?'<strong class="calendar-day-return">'+esc(pctLabel)+'</strong><small>'+esc(calMoney(v))+'</small>':'<small>'+label+'</small>')+'</div>'}).join('');
+ const dailyCells=Array.from({length:offset},()=>'<span class="calendar-pad"></span>').join('')+Array.from({length:dayCount},(_,i)=>{const d=dashboardCalYear+'-'+pad(dashboardCalMonth)+'-'+pad(i+1),future=d>today(),has=!future&&Object.prototype.hasOwnProperty.call(dayPL,d),v=dayPL[d]||0,opening=bal(d),pct=has&&opening>0?v/opening*100:null,pctLabel=pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%',dt=new Date(dashboardCalYear,dashboardCalMonth-1,i+1),holiday=comexHolidayMap[d],closed=!!holiday||dt.getDay()===0||dt.getDay()===6,label=future?'FUT':closed?'HOL':'NO TRADES';return '<div class="calendar-day '+(future?'calendar-future':has?calTone(v,true):closed?'calendar-holiday':'calendar-none')+'" '+(future?'aria-disabled="true"':'data-dashboard-expand tabindex="0" role="button" data-calendar-strategy="'+esc(analyticsStrategy)+'" data-dashboard-title="'+d+' · '+(has?'Daily return '+pctLabel+' · Daily P/L':label)+'"')+' title="'+d+' · '+(future?'Future date — not yet a completed trading day':has?esc(pctLabel)+' return · '+esc(f(v))+' net P/L · Opening capital '+esc(f(opening)):label+(holiday?' · '+holiday:''))+'"><b>'+(i+1)+'</b>'+(has?'<strong class="calendar-day-return">'+esc(pctLabel)+'</strong><small>'+esc(calMoney(v))+'</small>':'<small>'+label+'</small>')+'</div>'}).join('');
  const monthCells=MN.map((name,i)=>{const k=dashboardCalYear+'-'+pad(i+1),has=Object.prototype.hasOwnProperty.call(monthPL,k),v=monthPL[k]||0,opening=bal(k),pct=has&&opening>0?v/opening*100:null,pctLabel=pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%';return '<div class="calendar-period '+calTone(v,has)+'" data-dashboard-expand tabindex="0" role="button" data-calendar-month="'+(i+1)+'" data-calendar-strategy="'+esc(analyticsStrategy)+'" data-dashboard-title="'+name+' '+dashboardCalYear+' monthly return '+pctLabel+'" title="'+name+' '+dashboardCalYear+' · '+(has?esc(pctLabel)+' return · '+esc(f(v))+' net P/L · Opening capital '+esc(f(opening)):'No trades')+'"><b>'+name.slice(0,3)+'</b>'+(has?'<strong class="calendar-period-return">'+esc(pctLabel)+'</strong><small>'+esc(calMoney(v))+'</small>':'<strong>—</strong>')+'</div>'}).join('');
  const firstYear=Math.min(+(S.s.firstYear||dashboardCalYear),...calendarTrades.map(x=>+x.date.slice(0,4)),dashboardCalYear),lastYear=Math.max(dashboardCalYear,...calendarTrades.map(x=>+x.date.slice(0,4)));
  const yearCells=Array.from({length:Math.max(1,lastYear-firstYear+1)},(_,i)=>{const y=String(firstYear+i),has=Object.prototype.hasOwnProperty.call(yearPL,y),v=yearPL[y]||0,opening=bal(y+'-01-01'),pct=has&&opening>0?v/opening*100:null,pctLabel=pct==null?'—':(pct>0?'+':'')+pct.toFixed(2)+'%';return '<div class="calendar-period '+calTone(v,has)+'" data-dashboard-expand tabindex="0" role="button" data-calendar-year="'+y+'" data-calendar-strategy="'+esc(analyticsStrategy)+'" data-dashboard-title="'+y+' yearly return '+pctLabel+'" title="'+y+' · '+(has?esc(pctLabel)+' return · '+esc(f(v))+' net P/L · Opening capital '+esc(f(opening)):'No trades')+'"><b>'+y+'</b>'+(has?'<strong class="calendar-period-return">'+esc(pctLabel)+'</strong><small>'+esc(calMoney(v))+'</small>':'<strong>—</strong>')+'</div>'}).join('');
