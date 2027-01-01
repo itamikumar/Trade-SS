@@ -2349,6 +2349,23 @@ button,input,select,textarea,.kpi,.quant-metric,.analytics-panel,.box,.card,.dro
  #view .pro-dash-top>.pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
  #view .weekly-pnl-compact .weekly-mini-chart{width:65px}
 }
+
+/* Correct dashboard sides: Period Insights on the left; month/year and weekly tracker on the right. */
+#view .pro-dash-top{grid-template-columns:190px minmax(0,1fr)!important}
+#view .pro-dash-top>.pro-dash-insights{grid-column:1!important;grid-row:1 / span 2!important;justify-self:start!important}
+#view .pro-dash-top>.dashboard-date-controls{grid-column:2!important;grid-row:1!important;justify-self:start!important}
+#view .pro-dash-top>.weekly-pnl-panel{grid-column:2!important;grid-row:2!important;justify-self:start!important}
+@media(max-width:760px){
+ #view .pro-dash-top{grid-template-columns:148px minmax(0,1fr)!important}
+ #view .pro-dash-top>.pro-dash-insights{grid-column:1!important;grid-row:1 / span 2!important;width:148px!important;height:148px!important;min-width:148px!important;max-width:148px!important;justify-self:start!important}
+ #view .pro-dash-top>.dashboard-date-controls{grid-column:2!important;grid-row:1!important;justify-self:start!important;flex-wrap:wrap!important}
+ #view .pro-dash-top>.weekly-pnl-panel{grid-column:2!important;grid-row:2!important;justify-self:start!important}
+}
+@media(max-width:360px){
+ #view .pro-dash-top{grid-template-columns:132px minmax(0,1fr)!important}
+ #view .pro-dash-top>.pro-dash-insights{width:132px!important;height:132px!important;min-width:132px!important;max-width:132px!important}
+ #view .weekly-pnl-compact .weekly-mini-chart{width:65px}
+}
 </style>
 </head>
 <body>
